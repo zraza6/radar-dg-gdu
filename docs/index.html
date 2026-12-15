@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seeing through the rain</title>
+<meta name="claude:search" content="Animated, interactive website about how self-driving car sensors (camera, LiDAR, radar, ultrasonic) cope with rain, fog, snow, night, glare, occlusion and radar interference. Visitors pick driving scenarios, change the weather and watch an emergency-braking simulation, play with a live radar spectrum classified by a neural network running in the browser, tune a CFAR detector and explore benchmark results. Dark, night-road look, like an ADAS engineering showcase or a science explainer site.">
+<meta name="description" content="Interactive study of automotive perception in bad weather: scenario simulator, live radar AI, CFAR lab and domain-generalisation results.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0e13;--p:#111821;--p2:#18212c;--line:#243040;--ink:#e9eef4;--ink2:#9aa7b5;
+--radar:#3b9cff;--lidar:#ff7a3d;--cam:#f5c84c;--us:#b48cff;--ok:#2fd28a;--bad:#ff4d5e;--accent:#3b9cff;--fd:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--fd);line-height:1.08;margin:0}
+h2{font-size:clamp(28px,4.4vw,44px);letter-spacing:-.015em}
+h3{font-size:18px}
+p{margin:0}
+a{color:var(--radar)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.lead{color:var(--ink2);font-size:17px;max-width:68ch;margin-top:10px}
+.muted{color:var(--ink2);font-size:13px}
+button,select{font:inherit;color:var(--ink)}
+.btn{background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:#3a4a5e}.btn.pri{background:var(--accent);border-color:var(--accent);color:#04111f;font-weight:600}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.card{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:16px}
+section{padding:72px 0}
+.kick{color:var(--accent);font-weight:600;font-size:14px;margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:rgba(10,14,19,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:56px}
+nav .logo{font-family:var(--fd);font-weight:700;white-space:nowrap;color:var(--ink);text-decoration:none;flex:none}
+nav .logo span{color:var(--radar)}
+nav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}nav .links a:first-child{margin-left:auto}
+nav .links a{flex:none;color:var(--ink2);text-decoration:none;padding:8px 10px;border-radius:8px;white-space:nowrap;font-size:14px}
+nav .links a:hover,nav .links a.on{color:var(--ink);background:var(--p2)}
+</style>
+<nav><div class="wrap"><a class="logo" href="#top">see<span>/</span>rain</a>
+<div class="links"><a href="#scenarios">Scenarios</a><a href="#lab">Radar AI lab</a><a href="#cfar">CFAR lab</a><a href="#results">Results</a><a href="#physics">Physics</a><a href="#about">About</a></div></div></nav>
+
+<style>
+#top{position:relative;min-height:min(88vh,760px);display:grid;align-items:end;overflow:hidden;border-bottom:1px solid var(--line)}
+#heroCanvas,#heroVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#heroVideo{opacity:0;transition:opacity 1.2s}
+#top::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,19,.15) 0%,rgba(10,14,19,.35) 50%,var(--bg) 100%)}
+.hero{position:relative;z-index:2;padding:48px 20px 56px;max-width:1240px;margin:0 auto;width:100%}
+.hero h1{font-size:clamp(40px,7vw,84px);letter-spacing:-.025em;max-width:14ch}
+.hero h1 em{font-style:normal;color:var(--radar)}
+.hero .lead{font-size:clamp(16px,2vw,19px);color:#c7d1dc}
+.hero .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:28px;max-width:860px}
+.stat{background:rgba(17,24,33,.75);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-family:var(--fd);font-size:clamp(20px,3vw,28px)}
+.stat span{color:var(--ink2);font-size:12.5px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#listen{display:none}
+#caption{min-height:26px;margin-top:12px;color:#c7d1dc;font-size:17px;max-width:60ch}#caption b{color:var(--radar);font-weight:600}
+</style>
+<header id="top">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <video id="heroVideo" muted loop playsinline autoplay preload="auto" aria-hidden="true"><source src="assets/hero.mp4" type="video/mp4"></video>
+  <div class="hero">
+    <div class="kick">Automotive perception · domain generalisation · student project</div>
+    <h1>Seeing through the <em>rain</em>, fog, snow and dark</h1>
+    <p class="lead">Cameras, LiDAR, radar and ultrasonic sensors each fail in different ways. Pick a driving scenario, change the weather and watch which sensor still sees the danger in time. Then play with a radar neural network that runs live in your browser.</p>
+    <div class="row"><a class="btn pri" href="#scenarios">Try the scenarios</a><a class="btn" href="#lab">Open the radar AI lab</a><button class="btn" id="listen" type="button">▶ Listen to the intro</button></div>
+    <audio id="narr" src="assets/narration.mp3" preload="metadata"></audio>
+    <p id="caption" aria-live="polite"></p>
+    <div class="stats">
+      <div class="stat"><b>9</b><span>driving scenarios</span></div>
+      <div class="stat"><b>4</b><span>sensor types modelled</span></div>
+      <div class="stat"><b>66 → 93 %</b><span>radar AI on unseen rain</span></div>
+      <div class="stat"><b>live</b><span>int8 CNN in the browser</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.gallery{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin-top:24px}
+.sc{flex:0 0 min(260px,72vw);scroll-snap-align:start;border-radius:14px;overflow:hidden;background:var(--p);border:1px solid var(--line);cursor:pointer;text-align:left;padding:0;color:var(--ink)}
+.sc.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.sc .img{height:120px;background-size:cover;background-position:center;position:relative}
+.sc .img i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:38px;opacity:.9}
+.sc .t{padding:10px 12px 12px}.sc .t b{display:block;font-size:15px}.sc .t span{color:var(--ink2);font-size:13px}
+.sim{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:8px}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
+#scene{width:100%;aspect-ratio:3/4;display:block;border-radius:12px;background:#06090d}
+@media(max-width:900px){#scene{aspect-ratio:4/5}}
+.ctrl{display:grid;gap:12px;align-content:start}
+.ctrlrow{display:grid;grid-template-columns:120px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:14px}
+.ctrlrow output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ctrlrow label{color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--p2);border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13.5px;min-height:36px}
+.chip.on{background:var(--ink);color:#0a0e13;border-color:var(--ink)}
+.sens{display:grid;gap:8px}
+.srow{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px}
+.srow .bar{height:12px;background:var(--p2);border-radius:4px;overflow:hidden;position:relative}
+.srow .bar div{height:100%;border-radius:0 4px 4px 0;transition:width .35s}
+.srow .bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);text-decoration:none}
+.srow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.verdict{border-radius:14px;padding:14px 16px;border:1px solid var(--line);background:var(--p2)}
+.verdict b{font-family:var(--fd);font-size:22px;display:block}
+.verdict.ok{border-color:rgba(47,210,138,.5);background:rgba(47,210,138,.08)}.verdict.ok b{color:var(--ok)}
+.verdict.bad{border-color:rgba(255,77,94,.5);background:rgba(255,77,94,.08)}.verdict.bad b{color:var(--bad)}
+.lesson{border-left:3px solid var(--accent);padding:6px 0 6px 12px;color:#c7d1dc;font-size:15px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--ink2);font-size:14px}
+</style>
+<section id="scenarios"><div class="wrap">
+  <div class="kick">1 · Scenario simulator</div>
+  <h2>Who sees the danger first?</h2>
+  <p class="lead">Each scenario sets the weather, the light, the road user and the speed. Press <b>Drive</b>: the car approaches, the fused sensors detect the hazard, emergency braking (AEB) reacts after 0.5 s, and you see whether it stops in time. Change any slider to try your own case.</p>
+  <div class="gallery" id="gallery" role="list"></div>
+  <div class="sim">
+    <div class="card" style="padding:10px">
+      <canvas id="scene" aria-label="Animated bird's-eye view of the driving scenario"></canvas>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn pri" id="drive" type="button">▶ Drive</button>
+        <button class="btn" id="reset" type="button">↺ Reset</button>
+        <div class="chips" id="views" style="margin-left:auto;align-items:center"></div>
+      </div>
+    </div>
+    <div class="ctrl">
+      <div class="card ctrl">
+        <h3 id="scTitle">Scenario</h3>
+        <p class="lesson" id="scLesson"></p>
+        <div class="ctrlrow"><label for="sSpeed">Speed</label><input id="sSpeed" type="range" min="5" max="130" step="5"><output id="oSpeed"></output></div>
+        <div class="ctrlrow"><label for="sRain">Rain</label><input id="sRain" type="range" min="0" max="100" step="1"><output id="oRain"></output></div>
+        <div class="ctrlrow"><label for="sFog">Fog visibility</label><input id="sFog" type="range" min="0" max="100" step="1"><output id="oFog"></output></div>
+        <div class="ctrlrow"><label for="sSnow">Snow</label><input id="sSnow" type="range" min="0" max="20" step="0.5"><output id="oSnow"></output></div>
+        <div class="ctrlrow"><label for="sInt">Radar interference</label><input id="sInt" type="range" min="0" max="25" step="1"><output id="oInt"></output></div>
+        <div class="ctrlrow"><label>Light</label><div class="chips" id="light"></div><span></span></div>
+        <div class="ctrlrow"><label>Target</label><select id="sTarget" class="btn" style="padding:8px"></select><span></span></div>
+        <div class="chips" id="toggles"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px">Detection range for this target</h3>
+        <div class="sens" id="sens"></div>
+        <p class="muted" style="margin-top:8px">White tick = distance needed to stop. Bar = how far each sensor detects the target now.</p>
+      </div>
+      <div class="verdict" id="verdict"><b>–</b><span class="muted"></span></div>
+    </div>
+  </div>
+  <details><summary>How the sensors are modelled</summary><p class="muted" style="margin-top:8px;max-width:90ch">
+  First-order, illustrative models. <b>Radar (77 GHz)</b>: rain and wet-snow attenuation from ITU-R P.838-3 (k = 1.132, α = 0.7177), point-target range law z⁻⁴, interference treated as a raised noise floor, occluded targets seen only through under-body multipath at reduced range.
+  <b>LiDAR (905 nm)</b>: rain ≈ 35 dB/km at 25 mm/h with exponent 0.6, snow 3× stronger, fog from the Kim visibility model, window wetting up to 3 dB, extended-target law z⁻², blind behind occluders.
+  <b>Camera</b>: limited by meteorological visibility (fog, rain, snow combined), by headlight reach at night and almost blind against low sun.
+  <b>Ultrasonic</b>: about 5 m regardless of light. Braking: 0.5 s system latency, 8 / 6 / 3 m/s² on dry / wet / snowy road. Clear-weather ranges per target are typical values, not specifications of any product.</p></details>
+</div></section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:24px}
+@media(max-width:980px){.lab{grid-template-columns:minmax(0,1fr)}}
+.lab canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:10px;background:#000;image-rendering:pixelated}
+.probs{display:grid;gap:7px;margin-top:8px}
+.prow{display:grid;grid-template-columns:86px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:13.5px}
+.prow .bar{height:12px;background:var(--p2);border-radius:4px;overflow:hidden}.prow .bar div{height:100%;border-radius:0 4px 4px 0;transition:width .25s}
+.prow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.pred{font-family:var(--fd);font-size:22px;margin-top:2px}
+.pred.ok{color:var(--ok)}.pred.bad{color:var(--bad)}
+.axis{display:flex;justify-content:space-between;color:var(--ink2);font-size:12px;margin-top:4px}
+</style>
+<section id="lab" style="background:linear-gradient(180deg,var(--bg),#0c121a)"><div class="wrap">
+  <div class="kick">2 · Radar AI lab</div>
+  <h2>A real neural network, running in your browser</h2>
+  <p class="lead">This is the radar simulator from the repo, ported to JavaScript, and the two trained classifiers, quantised to int8. Both were trained <b>without ever seeing rain</b>. The left one is a standard model; the right one was trained with physics-based weather randomisation. Switch rain on and watch them disagree.</p>
+  <div class="card" style="margin-top:20px;display:grid;gap:12px">
+    <div class="ctrlrow" style="grid-template-columns:120px minmax(0,1fr)"><label>Object</label><div class="chips" id="labObj"></div></div>
+    <div class="ctrlrow" style="grid-template-columns:120px minmax(0,1fr)"><label>Effects</label><div class="chips" id="labFx"></div></div>
+    <div class="ctrlrow" style="grid-template-columns:120px minmax(0,1fr)"><label>Sensor</label><div class="chips" id="labSensor"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="labNew" type="button">New random object</button><button class="btn" id="labPause" type="button">Pause</button><span class="muted" id="labInfo" style="align-self:center"></span></div>
+  </div>
+  <div class="lab">
+    <div class="card"><h3>Range-Doppler spectrum</h3><canvas id="rdc" width="32" height="32" aria-label="Live range-Doppler map"></canvas><div class="axis"><span>← approaching</span><span>Doppler</span><span>receding →</span></div><p class="muted" style="margin-top:6px">Vertical: range. Each column is a velocity. Limbs and wheel spokes smear energy sideways (micro-Doppler).</p></div>
+    <div class="card"><h3>Micro-Doppler over time</h3><canvas id="spg" width="96" height="32" style="aspect-ratio:3/1;image-rendering:auto" aria-label="Scrolling Doppler spectrogram"></canvas><div class="axis"><span>past</span><span>time →</span><span>now</span></div>
+      <p class="muted" style="margin-top:6px">Doppler energy (vertical) per frame. Walking gives a periodic ripple, a bicycle a broad band, a car a thin line.</p></div>
+    <div class="card"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px">
+      <div><div class="muted">Standard model</div><div class="pred" id="pStd">–</div><div class="probs" id="probStd"></div></div>
+      <div><div class="muted">Weather-randomised</div><div class="pred" id="pRob">–</div><div class="probs" id="probRob"></div></div></div>
+      <p class="muted" style="margin-top:12px" id="labAcc"></p></div>
+  </div>
+</div></section>
+
+<style>
+.cf{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:24px}
+@media(max-width:900px){.cf{grid-template-columns:minmax(0,1fr)}}
+#cfarc{width:100%;aspect-ratio:16/8;display:block}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kp div{background:var(--p2);border-radius:10px;padding:8px 10px}.kp b{font-family:var(--fd);font-size:24px;display:block}
+</style>
+<section id="cfar"><div class="wrap">
+  <div class="kick">3 · Classical detection</div>
+  <h2>CFAR: the detector before the AI</h2>
+  <p class="lead">A radar first decides <i>where</i> something is: each cell is compared with the noise around it (constant false-alarm rate). Two close targets, a clutter edge and interference make that hard. Tune it and count hits, misses and false alarms.</p>
+  <div class="cf">
+    <div class="card"><canvas id="cfarc" aria-label="Range profile with CFAR threshold"></canvas>
+      <div class="legendrow muted" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"><span><span class="dot" style="background:#5b6b7d"></span>signal</span><span><span class="dot" style="background:var(--cam)"></span>threshold</span><span><span class="dot" style="background:var(--ok)"></span>hit</span><span><span class="dot" style="background:var(--bad)"></span>false alarm</span><span>▼ true target</span></div></div>
+    <div class="card ctrl">
+      <div class="chips" id="cfMethod"></div>
+      <div class="ctrlrow"><label for="cfG">Guard cells</label><input id="cfG" type="range" min="0" max="6" value="2"><output id="oG"></output></div>
+      <div class="ctrlrow"><label for="cfT">Training cells</label><input id="cfT" type="range" min="2" max="32" value="12"><output id="oT"></output></div>
+      <div class="ctrlrow"><label for="cfP">False-alarm rate</label><input id="cfP" type="range" min="1" max="8" step="0.5" value="4"><output id="oP"></output></div>
+      <div class="ctrlrow"><label for="cfI">Interference</label><input id="cfI" type="range" min="0" max="20" value="0"><output id="oI"></output></div>
+      <div class="kp"><div><b id="kH">0</b><span class="muted">hits / 4</span></div><div><b id="kM">0</b><span class="muted">misses</span></div><div><b id="kF">0</b><span class="muted">false alarms</span></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cfNew" type="button">New noise</button><button class="btn" id="cfAnim" type="button">Animate: on</button></div>
+      <p class="muted">Try OS-CFAR with the two close targets, or more training cells near the clutter edge.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:24px}
+@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr)}}
+.rbars{display:grid;gap:14px}
+.rg h3{font-size:15px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.rg h3 span{color:var(--ink2);font-family:Inter;font-weight:400;font-size:12.5px}
+.rb{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px;margin:3px 0;cursor:pointer}
+.rb .bar{height:12px;background:var(--p2);border-radius:4px;overflow:hidden}.rb .bar div{height:100%;border-radius:0 4px 4px 0;transition:width .5s}
+.rb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.cm{display:grid;grid-template-columns:86px repeat(4,minmax(0,1fr));gap:3px;font-size:12.5px;margin-top:10px}
+.cm div{padding:8px 2px;text-align:center;border-radius:4px}
+.cm .h{color:var(--ink2);padding:4px 2px}
+@media(max-width:600px){.rb{grid-template-columns:104px minmax(0,1fr) 78px}}
+</style>
+<section id="results" style="background:#0c121a"><div class="wrap">
+  <div class="kick">4 · Benchmark results</div>
+  <h2>Physics fills the gap the data leaves</h2>
+  <p class="lead">Leave-one-domain-out: train on four sensor/weather domains, test on the fifth. Mean of 3 seeds, 4 classes (chance 25 %). Tap a bar to see its confusion matrix.</p>
+  <div class="res">
+    <div class="card rbars" id="rbars"></div>
+    <div class="card"><h3 id="cmTitle">Confusion matrix</h3><p class="muted" id="cmSub"></p><div class="cm" id="cm"></div>
+      <p class="lesson" style="margin-top:14px">Unseen rain: the standard model calls most pedestrians and static objects "cyclist", because spray spreads energy along Doppler like spinning wheel spokes. Gated Domain Units can only recombine what the sources contain; weather randomisation adds the missing physics.</p></div>
+  </div>
+</div></section>
+
+<style>
+.ph{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:24px}
+@media(max-width:900px){.ph{grid-template-columns:minmax(0,1fr)}}
+#phc{width:100%;aspect-ratio:16/9;display:block}
+</style>
+<section id="physics"><div class="wrap">
+  <div class="kick">5 · Physics</div>
+  <h2>Why wavelength decides who survives the weather</h2>
+  <p class="lead">Radar uses ~4 mm radio waves, about the size of a raindrop or larger. LiDAR and cameras use light under a micrometre, which drops, fog and snowflakes scatter strongly. Sonar uses sound and only reaches a few metres.</p>
+  <div class="ph">
+    <div class="card"><canvas id="phc" aria-label="Detection range versus weather for four sensors"></canvas>
+      <div class="muted" id="phLegend" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"></div></div>
+    <div class="card ctrl">
+      <div class="ctrlrow" style="grid-template-columns:90px minmax(0,1fr)"><label>Weather</label><div class="chips" id="phW"></div></div>
+      <div class="ctrlrow" style="grid-template-columns:90px minmax(0,1fr)"><label>Target</label><div class="chips" id="phT"></div></div>
+      <p class="lesson" id="phNote"></p>
+      <p class="muted">Measured studies are more nuanced than this propagation model: rain clutter and wet radomes hurt radar too, small-aperture LiDARs can be barely affected by light rain, and fog hurts LiDAR far more than rain.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:24px}
+@media(max-width:900px){.ab{grid-template-columns:minmax(0,1fr)}}
+.ab ol{margin:8px 0 0;padding-left:20px;color:#c7d1dc;font-size:14.5px}.ab li{margin:6px 0}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--ink2);font-size:13px}
+</style>
+<section id="about" style="background:#0c121a"><div class="wrap">
+  <div class="kick">6 · About</div>
+  <h2>The project behind the site</h2>
+  <div class="ab">
+    <div class="card"><p>A small, fully reproducible study of <b>domain generalisation for radar perception</b>: an FMCW radar simulator with micro-Doppler and five sensor/weather domains, a leave-one-domain-out benchmark of standard training, <b>Gated Domain Units</b> and physics-informed weather randomisation, plus a first-order radar-vs-LiDAR link budget. All sensor data is simulated.</p>
+      <p style="margin-top:12px">Made by <b>Serafim Raza</b>, 3rd-year student at the Faculty of Automation and Computer Science, Technical University of Cluj-Napoca.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><a class="btn pri" id="repoLink" href="https://github.com/">Code on GitHub</a><a class="btn" href="#top">Back to top</a></div></div>
+    <div class="card"><h3>Key references</h3><ol>
+      <li>Föll, Dubatovka et al. <i>Gated Domain Units for Multi-Source Domain Generalization.</i> TMLR 2023. <a href="https://arxiv.org/abs/2206.12444">arXiv</a></li>
+      <li>Zhang et al. (Bosch Research). <i>Rethinking Radar 3D Perception: Representation Learning from Raw Spectra.</i> 2026. <a href="https://arxiv.org/abs/2611.12334">arXiv</a></li>
+      <li>Paek, Kong, Wijaya. <i>K-Radar: 4D Radar Object Detection in Various Weather Conditions.</i> NeurIPS 2022. <a href="https://arxiv.org/abs/2206.08171">arXiv</a></li>
+      <li>ITU-R P.838-3. <i>Specific attenuation model for rain.</i> 2005.</li>
+      <li>Zhang et al. <i>Perception and Sensing for Autonomous Vehicles Under Adverse Weather Conditions: A Survey.</i> <a href="https://arxiv.org/abs/2112.08936">arXiv</a></li>
+      <li>Goodin et al. <i>Predicting the Influence of Rain on LIDAR in ADAS.</i> Electronics 2019.</li></ol></div>
+  </div>
+</div></section>
+<footer><div class="wrap">Seeing through the rain · simulated data, first-order physics, illustrative ranges · MIT licence</div></footer>
+
+<script src="assets/radar.js"></script>
+<script src="assets/models.js"></script>
+<script src="assets/results.js"></script>
+<script src="assets/media.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
