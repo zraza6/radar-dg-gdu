@@ -44,7 +44,7 @@ nav .links a{flex:none;color:var(--ink2);text-decoration:none;padding:8px 10px;b
 nav .links a:hover,nav .links a.on{color:var(--ink);background:var(--p2)}
 </style>
 <nav><div class="wrap"><a class="logo" href="#top">Seeing through the rain</a>
-<div class="links"><a href="#scenarios">Scenarios</a><a href="#lab">Radar AI lab</a><a href="#cfar">CFAR lab</a><a href="#results">Results</a><a href="#physics">Physics</a><a href="#about">About</a></div></div></nav>
+<div class="links"><a href="#scenarios">Scenarios</a><a href="#lab">Radar AI lab</a><a href="#cfar">CFAR lab</a><a href="#results">Results</a><a href="#physics">Physics</a><a href="#beyond">Beyond cars</a><a href="#about">About</a></div></div></nav>
 
 <style>
 #top{position:relative;min-height:min(94vh,860px);display:grid;align-items:end;overflow:hidden;border-bottom:1px solid var(--line)}
@@ -69,7 +69,7 @@ nav .links a:hover,nav .links a.on{color:var(--ink);background:var(--p2)}
   <video id="heroVideo" muted loop playsinline autoplay preload="auto" aria-hidden="true"><source src="assets/hero.mp4" type="video/mp4"></video>
   <div class="hero">
     <h1>Seeing through the rain</h1>
-    <p class="lead">The wiper clears the glass for a second. The radar never needed it. This site lets you drive through rain, fog, snow, darkness and glare, watch which sensor still sees the danger in time, and test a radar neural network live in your browser: trained without ever seeing rain, it goes from 66 % to 93 % on rain once it learns the physics of it.</p>
+    <p class="lead">The wiper clears the glass for a second. The radar never needed it. Cars, drones, ships, warehouse robots and trains all have to see through rain, fog, snow, dust and darkness. Pick a machine and a weather, watch which sensor still sees the danger in time, and test a radar neural network live in your browser: trained without ever seeing rain, it goes from 66 % to 93 % on rain once it learns the physics of it.</p>
     <div class="row"><a class="btn pri" href="#scenarios">Try a scenario</a><a class="btn" href="#lab">Open the radar lab</a><button class="btn" id="listen" type="button">▶ Listen to the intro</button></div>
     <audio id="narr" src="assets/narration.mp3" preload="metadata"></audio>
     <p id="caption" aria-live="polite"></p>
@@ -110,14 +110,15 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--ink2);font-size:14px}
 </style>
 <section id="scenarios"><div class="wrap">
   <h2>Who sees the danger first?</h2>
-  <p class="lead">Each scenario sets the weather, the light, the road user and the speed. Press <b>Drive</b>: the car approaches, the fused sensors detect the hazard, emergency braking (AEB) reacts after 0.5 s, and you see whether it stops in time. Change any slider to try your own case.</p>
+  <p class="lead">Thirteen situations on roads, in the air, at sea, indoors and on rails. Each one sets the weather, the light, the hazard and the speed. Press <b>Run</b>: the machine moves, its sensors detect the hazard, it brakes after its own reaction time, and you see whether it stops in time. A ship and a train need far more room than a car, so the same sensor can be enough for one and hopeless for the other.</p>
+  <div class="chips" id="worlds" style="margin-top:20px"></div>
   <div class="gallery" id="gallery" role="list"></div>
   <div class="sim">
     <div class="card" style="padding:10px">
       <canvas id="scene" aria-label="Animated bird's-eye view of the driving scenario"></canvas>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-        <button class="btn pri" id="drive" type="button">▶ Drive</button>
-        <button class="btn" id="reset" type="button">↺ Reset</button>
+        <button class="btn pri" id="drive" type="button">Run</button>
+        <button class="btn" id="reset" type="button">Reset</button>
         <div class="chips" id="views" style="margin-left:auto;align-items:center"></div>
       </div>
     </div>
@@ -146,7 +147,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--ink2);font-size:14px}
   First-order, illustrative models. <b>Radar (77 GHz)</b>: rain and wet-snow attenuation from ITU-R P.838-3 (k = 1.132, α = 0.7177), point-target range law z⁻⁴, interference treated as a raised noise floor, occluded targets seen only through under-body multipath at reduced range.
   <b>LiDAR (905 nm)</b>: rain ≈ 35 dB/km at 25 mm/h with exponent 0.6, snow 3× stronger, fog from the Kim visibility model, window wetting up to 3 dB, extended-target law z⁻², blind behind occluders.
   <b>Camera</b>: limited by meteorological visibility (fog, rain, snow combined), by headlight reach at night and almost blind against low sun.
-  <b>Ultrasonic</b>: about 5 m regardless of light. Braking: 0.5 s system latency, 8 / 6 / 3 m/s² on dry / wet / snowy road. Clear-weather ranges per target are typical values, not specifications of any product.</p></details>
+  <b>Ultrasonic</b>: about 5 m regardless of light. Braking and reaction time depend on the machine: a car 0.5 s and 8, 6 or 3 m/s² on dry, wet or snowy road; a drone 0.3 s and about 5 m/s²; a warehouse robot 1.5 m/s²; a ferry 0.35 m/s² after 2 s; a train about 1 m/s². Marine radar uses the 9 GHz X-band (ITU-R P.838-3 at 10 GHz). Clear-weather ranges per target are typical values, not specifications of any product.</p></details>
 </div></section>
 
 <style>
@@ -247,6 +248,35 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--ink2);font-size:14px}
       <div class="ctrlrow" style="grid-template-columns:90px minmax(0,1fr)"><label>Target</label><div class="chips" id="phT"></div></div>
       <p class="lesson" id="phNote"></p>
       <p class="muted">Measured studies are more nuanced than this propagation model: rain clutter and wet radomes hurt radar too, small-aperture LiDARs can be barely affected by light rain, and fog hurts LiDAR far more than rain.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.bey{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
+@media(max-width:900px){.bey{grid-template-columns:minmax(0,1fr)}}
+.uses{display:grid;gap:22px}
+.uses h3{margin-bottom:6px}.uses p{color:#c9d3dd;max-width:62ch}
+.uses .k{color:var(--accent);font-weight:700;font-stretch:112%}
+#vit{width:100%;aspect-ratio:16/10;display:block;border-radius:6px;background:#121b24}
+</style>
+<section id="beyond"><div class="wrap">
+  <h2>The same radar, far from any road</h2>
+  <p class="lead">Radar does not care about light, smoke or steam, and it measures motion directly. That makes it useful wherever cameras are blind or not welcome.</p>
+  <div class="bey">
+    <div class="uses">
+      <div><h3>Weather radar, where rain is the signal</h3><p>For a car, rain is clutter. For a meteorological radar it is the measurement: reflectivity grows with drop size, roughly Z = 200·R<sup>1.6</sup> (Marshall–Palmer), so the echo strength gives the rain rate. The same physics that blinds a LiDAR feeds every rain map on your phone.</p></div>
+      <div><h3>Health care without cameras</h3><p>A 60 GHz radar on a bedroom wall sees a chest move by less than a millimetre. Breathing and even heartbeat show up in the phase of the echo, and a sudden fall shows up as a burst of Doppler. Nothing that looks like a photo is ever recorded, which matters in a bathroom or a care home. Try it on the right.</p></div>
+      <div><h3>Drones, ships and aircraft</h3><p>Drones use small radars to dodge cables and land in dust. Ships rely on X-band radar in fog, and airports track every aircraft and vehicle on the ground with surface-movement radar, whatever the visibility.</p></div>
+      <div><h3>Industry</h3><p>Radar level gauges measure how full a silo or a tank is through dust, foam and steam, and radar speed sensors work on dirty conveyor belts where optical sensors get covered in seconds.</p></div>
+    </div>
+    <div class="card ctrl">
+      <h3>Vital signs from radar phase</h3>
+      <canvas id="vit" aria-label="Chest motion and radar phase over time"></canvas>
+      <div class="ctrlrow"><label for="vB">Breathing</label><input id="vB" type="range" min="6" max="30" value="14"><output id="oB"></output></div>
+      <div class="ctrlrow"><label for="vH">Heart rate</label><input id="vH" type="range" min="45" max="140" value="72"><output id="oH"></output></div>
+      <div class="ctrlrow"><label for="vF">Frequency</label><div class="chips" id="vF"></div><span></span></div>
+      <p class="muted">The echo phase changes by 4π·d/λ when the chest moves by d. At 60 GHz (λ = 5 mm), 1 mm of breathing turns the phase by about 2.5 rad. The heartbeat adds a ripple of roughly 0.1 mm on top.</p>
     </div>
   </div>
 </div></section>

@@ -25,15 +25,16 @@ This repo is a small but complete study of that question:
 
 **Live:** `https://<your-github-username>.github.io/radar-dg-gdu/` (GitHub Pages, served from `/docs`).
 
-A single-page, animated site with six parts:
+A single-page, animated site with seven parts:
 
 | Section | What you can do |
 |---|---|
-| **Scenario simulator** | 9 driving cases (highway rain, night pedestrian, dense fog, snowstorm, low-sun glare, child behind a parked car, tunnel with radar interference, reversing in a car park, deer at night). Change speed, rain, fog, snow, light, interference, the target and the sensor set, then press **Drive**: the car approaches, the fused sensors detect the hazard and AEB brakes, or not. |
+| **Scenario simulator** | 13 cases on roads, in the air, at sea, indoors and on rails: highway rain, night pedestrian, dense fog, snowstorm, low-sun glare, child behind a parked car, tunnel with radar interference, reversing in a car park, deer at night, a drone flying at a power line in fog, a ferry and a kayak at night (X-band marine radar), a warehouse robot in dust, and a train at a snowy level crossing. Each machine has its own reaction time and braking, so the same sensor range can be enough for a car and hopeless for a train. |
 | **Radar AI lab** | The repo's simulator ported to JavaScript plus the **two trained CNNs, quantised to int8, running live in the browser**. Turn rain on: the standard model says "cyclist", the weather-randomised one still says "pedestrian". Includes a live range-Doppler map and a scrolling micro-Doppler spectrogram. |
 | **CFAR lab** | CA / GO / OS-CFAR on a range profile with two close targets, a clutter edge and interference. Count hits, misses and false alarms. |
 | **Results** | All benchmark numbers, with a confusion matrix for every model and domain. |
 | **Physics** | Detection range vs rain, fog, snow and night for camera, LiDAR, radar and ultrasonic, with a hover read-out. |
+| **Beyond cars** | Radar in weather forecasting, health care (live demo: breathing and heartbeat from the phase of a 24/60/77 GHz echo), drones, ships, airports and industry. |
 | **About** | Project summary and references. |
 
 ![website: scenario simulator](figures/site_scenarios.png)

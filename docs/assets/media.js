@@ -11,7 +11,11 @@ globalThis.RADAR_MEDIA = {
 "occluded-child": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_190939_583568fd-198b-468d-a6d8-f348f34bba3b.png",
 "tunnel": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_185939_c6281021-2502-436d-97e8-4a4cb7da9dc8.png",
 "parking": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_185940_5586452f-1470-47ed-8b83-f87c4de8c809.png",
-"deer": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_185939_055c0dab-c53c-4c7f-8ea3-11654d6da161.png"
+"deer": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_185939_055c0dab-c53c-4c7f-8ea3-11654d6da161.png",
+"drone-wire": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_203347_c4038a1f-7875-41c5-ae5f-227f7e4eeac6.png",
+"harbour": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_203348_06b4a280-4fcc-484e-bb61-1b931a2d57cc.png",
+"warehouse": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_203350_8d19e9a0-b7f7-4c29-a988-a378f8d8eb74.png",
+"rail": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_203351_7c92719b-9db6-4923-b714-5238d18eafeb.png"
 },
 "hero_video": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_185953_61653942-3c10-48fb-b0df-a7d55081b77d.mp4",
 "hero_image": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_182514_4745ff7f-aa6d-4343-a63d-d2ef5b452449.png",
