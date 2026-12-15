@@ -2,8 +2,10 @@
 {
 const $ = (s) => document.querySelector(s);
 const TAU = Math.PI * 2;
+{ const arc = CanvasRenderingContext2D.prototype.arc; // never throw on a tiny negative radius from rounding
+  CanvasRenderingContext2D.prototype.arc = function (x, y, r, a, b, ccw) { return arc.call(this, x, y, Math.max(0, r), a, b, ccw); }; }
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const COL = { cam: "#f5c84c", lidar: "#ff7a3d", radar: "#3b9cff", us: "#b48cff", ok: "#2fd28a", bad: "#ff4d5e", ink: "#e9eef4", ink2: "#9aa7b5", line: "#243040" };
+const COL = { cam: "#e8d27a", lidar: "#ff7d5c", radar: "#4cc3ff", us: "#b99cff", ok: "#43d39a", bad: "#ff5d6c", ink: "#eef2f5", ink2: "#a9b6c3", line: "#34485a" };
 
 function fit(c) { // size a canvas to its CSS box at device pixel ratio
   const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
@@ -87,65 +89,97 @@ function aeb(w, D) {
   return { stop, ok, vImpact: ok ? 0 : vi * 3.6, a, margin: D - stop };
 }
 
-/* ======================= hero ======================= */
+const MEDIA = (window.RADAR_MEDIA && window.RADAR_MEDIA.remote) || { scenarios: {} };
+const S = { sc: null, w: {}, on: new Set(["cam", "lidar", "radar", "us"]), confirm: false, cones: true, fx: true,
+
+  d: 0, v: 0, phase: "idle", detAt: null, detBy: [], tDet: 0, travelled: 0, impactV: 0 };
+
+/* ======================= hero: the windshield ======================= */
+// One orchestrated moment: rain builds up on the glass and blurs the road, the wiper
+// clears it for a second, and the radar overlay stays sharp the whole time.
 (function hero() {
   const c = $("#heroCanvas"), vid = $("#heroVideo");
-  let run = true, t = 0, last = 0;
-  vid.addEventListener("loadeddata", () => { vid.style.opacity = 1; });
+  const scene = document.createElement("canvas"), small = document.createElement("canvas"), mask = document.createElement("canvas"), tmp = document.createElement("canvas");
+  let run = true, t = 0, last = 0, useVideo = false, drops = [];
   const rv = window.RADAR_MEDIA && window.RADAR_MEDIA.remote.hero_video;
   if (rv) { const so = document.createElement("source"); so.src = rv; so.type = "video/mp4"; vid.appendChild(so); vid.load(); }
-  const drops = Array.from({ length: 420 }, () => ({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 0.8 }));
+  vid.addEventListener("playing", () => { useVideo = true; });
+  vid.play && vid.play().catch(() => {});
+  function drawScene(x, w, h) {
+    if (useVideo && vid.readyState >= 2) {
+      const r = Math.max(w / vid.videoWidth, h / vid.videoHeight), vw = vid.videoWidth * r, vh = vid.videoHeight * r;
+      x.drawImage(vid, (w - vw) / 2, (h - vh) / 2, vw, vh); return;
+    }
+    const vx = w * (w > 760 ? 0.72 : 0.62), vy = h * (w > 760 ? 0.46 : 0.26);
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0e1822"); g.addColorStop(0.5, "#22303e"); g.addColorStop(1, "#141b23");
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 28; i++) { // street lamps (sodium)
+      const p = i / 28, side = i % 2 ? 1 : -1, d = 1 - p, px = vx + side * (w * 0.62) * d * d + side * 6, py = vy - h * 0.34 * d * d - 4;
+      const r = 2 + 26 * d * d; const lg = x.createRadialGradient(px, py, 0, px, py, r * 3);
+      lg.addColorStop(0, "rgba(255,190,90,0.95)"); lg.addColorStop(0.25, "rgba(240,162,59,0.35)"); lg.addColorStop(1, "rgba(240,162,59,0)");
+      x.fillStyle = lg; x.beginPath(); x.arc(px, py, r * 3, 0, TAU); x.fill();
+    }
+    x.fillStyle = "#11171e"; x.beginPath(); x.moveTo(vx - 6, vy); x.lineTo(vx + 6, vy); x.lineTo(w * 1.2, h); x.lineTo(-w * 0.2, h); x.fill();
+    const rg = x.createLinearGradient(0, vy, 0, h); rg.addColorStop(0, "rgba(240,162,59,0.05)"); rg.addColorStop(1, "rgba(240,162,59,0.16)"); x.fillStyle = rg; x.fill();
+    x.strokeStyle = "rgba(235,240,245,0.6)";
+    for (let k = 0; k < 12; k++) { const p = ((k / 12 + t * 0.09) % 1), p2 = Math.min(1, p + 0.03);
+      x.lineWidth = 1 + 6 * p; x.beginPath(); x.moveTo(vx, vy + (h - vy) * p * p); x.lineTo(vx, vy + (h - vy) * p2 * p2); x.stroke(); }
+    // tail lights of a car ahead and a pedestrian silhouette
+    const cy = vy + (h - vy) * 0.05, cx = vx + w * 0.035;
+    x.fillStyle = "#0b1016"; x.fillRect(cx - 26, cy - 22, 52, 22);
+    for (const dx of [-22, 16]) { const lg = x.createRadialGradient(cx + dx + 3, cy - 10, 0, cx + dx + 3, cy - 10, 26); lg.addColorStop(0, "rgba(255,70,70,0.95)"); lg.addColorStop(1, "rgba(255,70,70,0)"); x.fillStyle = lg; x.beginPath(); x.arc(cx + dx + 3, cy - 10, 26, 0, TAU); x.fill(); }
+    const px = vx - w * 0.07, py = vy + (h - vy) * 0.2;
+    x.fillStyle = "#0a0e13"; x.beginPath(); x.arc(px, py - 52, 7, 0, TAU); x.fill(); x.fillRect(px - 7, py - 45, 14, 30);
+    x.strokeStyle = "#0a0e13"; x.lineWidth = 5; const sw = Math.sin(t * 4) * 7; x.beginPath(); x.moveTo(px, py - 16); x.lineTo(px - sw, py); x.moveTo(px, py - 16); x.lineTo(px + sw, py); x.stroke();
+    S.heroTargets = [{ x: cx, y: cy - 11, w: 66, h: 34, label: "car", d: 74 }, { x: px, y: py - 30, w: 30, h: 66, label: "pedestrian", d: 41 }];
+  }
   function frame(ts) {
     if (!run) return;
     const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts; t += reduced ? 0 : dt;
-    const { x, w, h } = fit(c), vx = w * 0.5, vy = h * 0.42;
-    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#070b10"); g.addColorStop(0.42, "#0d1a28"); g.addColorStop(1, "#05080c");
-    x.fillStyle = g; x.fillRect(0, 0, w, h);
-    // city glow
-    for (let i = 0; i < 40; i++) { const bx = (i * 97.3 % 1) * w, bh = 20 + (i * 53.7 % 1) * h * 0.16;
-      x.fillStyle = "rgba(30,48,70,0.5)"; x.fillRect(bx, vy - bh, w * 0.03, bh);
-      x.fillStyle = "rgba(245,200,76,0.18)"; for (let k = 0; k < 4; k++) x.fillRect(bx + 4, vy - bh + 6 + k * 9, 3, 3); }
-    // road
-    x.fillStyle = "#0b1118"; x.beginPath(); x.moveTo(vx - 8, vy); x.lineTo(vx + 8, vy); x.lineTo(w * 1.1, h); x.lineTo(-w * 0.1, h); x.fill();
-    // wet reflections
-    const rg = x.createLinearGradient(0, vy, 0, h); rg.addColorStop(0, "rgba(59,156,255,0)"); rg.addColorStop(1, "rgba(59,156,255,0.06)");
-    x.fillStyle = rg; x.fill();
-    // lane dashes
-    x.strokeStyle = "rgba(220,230,240,0.55)";
-    for (let k = 0; k < 14; k++) {
-      const p = ((k / 14 + t * 0.12) % 1), p2 = Math.min(1, p + 0.025), y1 = vy + (h - vy) * p * p, y2 = vy + (h - vy) * p2 * p2;
-      x.lineWidth = 1 + 5 * p; x.beginPath(); x.moveTo(vx, y1); x.lineTo(vx, y2); x.stroke();
+    const { x, w, h } = fit(c);
+    for (const k of [scene, mask, tmp]) { if (k.width !== Math.round(w)) { k.width = Math.round(w); k.height = Math.round(h); } }
+    small.width = Math.max(1, Math.round(w / 10)); small.height = Math.max(1, Math.round(h / 10));
+    const sx = scene.getContext("2d"); drawScene(sx, w, h);
+    // blurred copy: down- and up-sample (cheap blur)
+    const smx = small.getContext("2d"); smx.imageSmoothingEnabled = true; smx.drawImage(scene, 0, 0, small.width, small.height);
+    x.imageSmoothingEnabled = true; x.drawImage(small, 0, 0, w, h);
+    // wiper: pivot bottom centre-left, sweeps every 3.4 s
+    const per = 3.4, ph = (t % per) / per, swing = ph < 0.42 ? Math.sin(Math.PI * ph / 0.42) : 0;
+    const piv = { x: w * 0.36, y: h * 1.04 }, L = Math.hypot(w, h) * 0.78, ang = Math.PI * (1.03 + 0.9 * swing);
+    // mask: cleared glass fades back to wet
+    const mx = mask.getContext("2d");
+    mx.globalCompositeOperation = "destination-out"; mx.fillStyle = `rgba(0,0,0,${reduced ? 0 : 0.012})`; mx.fillRect(0, 0, w, h);
+    mx.globalCompositeOperation = "source-over";
+    if (swing > 0.01 || reduced) { mx.fillStyle = "#000"; mx.beginPath(); mx.moveTo(piv.x, piv.y);
+      const a0 = reduced ? Math.PI : ang - 0.06, a1 = reduced ? Math.PI * 2 : ang + 0.06;
+      mx.arc(piv.x, piv.y, L, a0, a1); mx.closePath(); mx.fill(); }
+    // sharp scene through the mask
+    const tx = tmp.getContext("2d"); tx.globalCompositeOperation = "source-over"; tx.clearRect(0, 0, w, h); tx.drawImage(scene, 0, 0, w, h);
+    tx.globalCompositeOperation = "destination-in"; tx.drawImage(mask, 0, 0, w, h); x.drawImage(tmp, 0, 0, w, h);
+    // drops: spawn, get wiped
+    if (!reduced) for (let i = 0; i < 6; i++) drops.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 3.5 });
+    if (drops.length > 1400) drops.splice(0, drops.length - 1400);
+    if (swing > 0.01) drops = drops.filter((p) => { const a = Math.atan2(p.y - piv.y, p.x - piv.x); const aa = a < 0 ? a + 2 * Math.PI : a; return !(Math.abs(aa - ang) < 0.07 && Math.hypot(p.x - piv.x, p.y - piv.y) < L); });
+    for (const p of drops) { x.fillStyle = "rgba(220,235,250,0.16)"; x.beginPath(); x.arc(p.x, p.y, p.r, 0, TAU); x.fill(); x.fillStyle = "rgba(255,255,255,0.38)"; x.beginPath(); x.arc(p.x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.32, 0, TAU); x.fill(); }
+    // wiper blade
+    if (swing > 0.01) { x.strokeStyle = "#06090c"; x.lineCap = "round"; x.lineWidth = 9; x.beginPath(); x.moveTo(piv.x, piv.y); x.lineTo(piv.x + Math.cos(ang) * L, piv.y + Math.sin(ang) * L); x.stroke(); }
+    // radar overlay: always sharp
+    if (!useVideo && S.heroTargets) {
+      x.font = "600 13px Archivo, system-ui, sans-serif";
+      for (const o of S.heroTargets) { x.strokeStyle = "#4cc3ff"; x.lineWidth = 2; x.strokeRect(o.x - o.w / 2, o.y - o.h / 2, o.w, o.h);
+        x.fillStyle = "rgba(20,30,40,0.85)"; const lab = `${o.label}  ${o.d} m`, tw = x.measureText(lab).width + 12; x.fillRect(o.x - o.w / 2, o.y - o.h / 2 - 22, tw, 20);
+        x.fillStyle = "#4cc3ff"; x.fillText(lab, o.x - o.w / 2 + 6, o.y - o.h / 2 - 8); }
     }
-    // road users silhouettes
-    const ped = { x: vx - w * 0.06, y: vy + (h - vy) * 0.16, s: 0.5 }, car = { x: vx + w * 0.05, y: vy + (h - vy) * 0.08, s: 0.32 };
-    // radar pulse
-    const ph = (t * 0.45) % 1, ry = h - (h - vy) * ph;
-    const hit = (o) => Math.abs(ry - o.y) < 22;
-    x.fillStyle = hit(car) ? "rgba(59,156,255,0.9)" : "rgba(20,30,40,0.95)";
-    x.fillRect(car.x - 28 * car.s * 2, car.y - 22 * car.s * 2, 56 * car.s * 2, 22 * car.s * 2);
-    x.fillStyle = "rgba(255,77,94,0.85)"; x.fillRect(car.x - 26 * car.s * 2, car.y - 10 * car.s * 2, 8, 4); x.fillRect(car.x + 18 * car.s * 2, car.y - 10 * car.s * 2, 8, 4);
-    x.fillStyle = hit(ped) ? "rgba(59,156,255,0.95)" : "rgba(18,26,36,0.95)";
-    x.beginPath(); x.arc(ped.x, ped.y - 36 * ped.s * 2, 6, 0, TAU); x.fill(); x.fillRect(ped.x - 6, ped.y - 30 * ped.s * 2, 12, 26 * ped.s * 2);
-    x.strokeStyle = x.fillStyle; x.lineWidth = 4; x.beginPath();
-    const sw = Math.sin(t * 5) * 6; x.moveTo(ped.x, ped.y - 4 * ped.s); x.lineTo(ped.x - sw, ped.y + 10); x.moveTo(ped.x, ped.y - 4 * ped.s); x.lineTo(ped.x + sw, ped.y + 10); x.stroke();
-    for (let k = 0; k < 3; k++) {
-      const p = ((t * 0.45) + k / 3) % 1, yy = h - (h - vy) * p, rw = (1 - p) * w * 0.7 + 30;
-      x.strokeStyle = `rgba(59,156,255,${0.55 * (1 - p)})`; x.lineWidth = 2 + 3 * (1 - p);
-      x.beginPath(); x.ellipse(vx, yy, rw, rw * 0.12, 0, Math.PI * 1.08, Math.PI * 1.92); x.stroke();
-    }
-    // rain
-    x.strokeStyle = "rgba(170,195,220,0.28)"; x.lineWidth = 1;
-    for (const d of drops) { const y = ((d.y + t * 1.4 * d.s) % 1) * h, xx = d.x * w; x.beginPath(); x.moveTo(xx, y); x.lineTo(xx - 2, y + 14 * d.s); x.stroke(); }
     requestAnimationFrame(frame);
   }
   onVisible($("#top"), (v) => { if (v && !run) { run = true; requestAnimationFrame(frame); } else if (!v) run = false; });
   requestAnimationFrame(frame);
   // narration
   const a = $("#narr"), b = $("#listen");
-  a.addEventListener("loadedmetadata", () => { b.style.display = "inline-block"; b.textContent = `▶ Listen to the intro (${Math.round(a.duration)} s)`; });
-  b.addEventListener("click", () => { if (a.paused) { a.play().catch(() => {}); b.textContent = "❚❚ Pause"; } else { a.pause(); b.textContent = "▶ Listen to the intro"; } });
-  a.addEventListener("ended", () => { b.textContent = "▶ Listen again"; cap.textContent = ""; });
+  a.addEventListener("loadedmetadata", () => { b.style.display = "inline-flex"; b.textContent = `Listen to the intro (${Math.round(a.duration)} s)`; });
+  b.addEventListener("click", () => { if (a.paused) { a.play().catch(() => {}); b.textContent = "Pause the intro"; } else { a.pause(); b.textContent = "Listen to the intro"; } });
   const cap = $("#caption"), W = (window.RADAR_MEDIA && window.RADAR_MEDIA.captions) || [];
+  a.addEventListener("ended", () => { b.textContent = "Listen again"; cap.textContent = ""; });
   a.addEventListener("timeupdate", () => {
     let i = 0; while (i + 1 < W.length && W[i + 1][1] <= a.currentTime) i++;
     const s0 = Math.max(0, i - 6), s1 = Math.min(W.length, i + 5);
@@ -176,9 +210,6 @@ const SCENARIOS = [
 ];
 const SENSORS = [["cam", "Camera", COL.cam], ["lidar", "LiDAR", COL.lidar], ["radar", "Radar", COL.radar], ["us", "Ultrasonic", COL.us]];
 
-const MEDIA = (window.RADAR_MEDIA && window.RADAR_MEDIA.remote) || { scenarios: {} };
-const S = { sc: SCENARIOS[0], w: {}, on: new Set(["cam", "lidar", "radar", "us"]), confirm: false, cones: true, fx: true,
-  d: 0, v: 0, phase: "idle", detAt: null, detBy: [], tDet: 0, travelled: 0, impactV: 0 };
 
 (function scenarios() {
   const gal = $("#gallery");
@@ -305,7 +336,7 @@ const S = { sc: SCENARIOS[0], w: {}, on: new Set(["cam", "lidar", "radar", "us"]
     x.setLineDash([]); x.strokeStyle = "rgba(230,236,242,0.7)";
     x.beginPath(); x.moveTo(cx - roadW / 2, 0); x.lineTo(cx - roadW / 2, h); x.moveTo(cx + roadW / 2, 0); x.lineTo(cx + roadW / 2, h); x.stroke();
     // distance grid
-    x.fillStyle = COL.ink2; x.font = "12px Inter, sans-serif";
+    x.fillStyle = COL.ink2; x.font = "12px Archivo, system-ui, sans-serif";
     const stepM = view > 120 ? 50 : view > 40 ? 20 : 2;
     for (let m = stepM; m < view; m += stepM) { const yy = egoY - m * ppm; x.fillStyle = "rgba(154,167,181,0.18)"; x.fillRect(0, yy, cx - roadW / 2 - 4, 1); x.fillStyle = COL.ink2; x.fillText(`${m} m`, 6, yy - 4); }
     // target + occluder
@@ -354,11 +385,11 @@ const S = { sc: SCENARIOS[0], w: {}, on: new Set(["cam", "lidar", "radar", "us"]
     }
     // HUD
     x.fillStyle = "rgba(10,14,19,0.78)"; x.beginPath(); x.roundRect(8, 8, Math.min(w - 16, 300), 54, 10); x.fill();
-    x.fillStyle = COL.ink; x.font = "600 14px Inter, sans-serif";
-    const st = { idle: "Ready · press Drive", driving: "Driving…", detected: "Hazard detected · reacting", braking: "Emergency braking", stopped: "Stopped safely", impact: `Collision at ${Math.round(S.impactV)} km/h` }[S.phase];
+    x.fillStyle = COL.ink; x.font = "600 14px Archivo, system-ui, sans-serif";
+    const st = { idle: "Ready. Press Drive", driving: "Driving…", detected: "Hazard detected, reacting", braking: "Emergency braking", stopped: "Stopped safely", impact: `Collision at ${Math.round(S.impactV)} km/h` }[S.phase];
     x.fillStyle = S.phase === "impact" ? COL.bad : S.phase === "stopped" ? COL.ok : COL.ink; x.fillText(st, 18, 30);
-    x.fillStyle = COL.ink2; x.font = "13px Inter, sans-serif";
-    x.fillText(`${Math.round(S.v * 3.6)} km/h · gap ${S.d < 10 ? S.d.toFixed(1) : Math.round(S.d)} m${S.detAt ? ` · seen at ${S.detAt < 10 ? S.detAt.toFixed(1) : Math.round(S.detAt)} m` : ""}`, 18, 50);
+    x.fillStyle = COL.ink2; x.font = "13px Archivo, system-ui, sans-serif";
+    x.fillText(`${Math.round(S.v * 3.6)} km/h, gap ${S.d < 10 ? S.d.toFixed(1) : Math.round(S.d)} m${S.detAt ? `, seen at ${S.detAt < 10 ? S.detAt.toFixed(1) : Math.round(S.detAt)} m` : ""}`, 18, 50);
     requestAnimationFrame(frame);
   }
   onVisible(c, (v) => { if (v && !run) { run = true; last = performance.now(); requestAnimationFrame(frame); } else if (!v) run = false; });
@@ -412,7 +443,7 @@ const S = { sc: SCENARIOS[0], w: {}, on: new Set(["cam", "lidar", "radar", "us"]
     sx.putImageData(simg, 0, 0);
     // both networks
     const ps = R.softmax(R.infer(models.std, x)), pr = R.softmax(R.infer(models.rob, x));
-    const show = (el, p, out) => { const i = p.indexOf(Math.max(...p)); out.textContent = `${R.CLASSES[i]} · ${(p[i] * 100).toFixed(0)}%`; out.className = "pred " + (R.CLASSES[i] === L.cls ? "ok" : "bad"); bars(el, p, L.cls); };
+    const show = (el, p, out) => { const i = p.indexOf(Math.max(...p)); out.textContent = `${R.CLASSES[i]} ${(p[i] * 100).toFixed(0)}%`; out.className = "pred " + (R.CLASSES[i] === L.cls ? "ok" : "bad"); bars(el, p, L.cls); };
     show($("#probStd"), ps, $("#pStd")); show($("#probRob"), pr, $("#pRob"));
     $("#labInfo").textContent = `true class: ${L.cls}`;
   }
@@ -458,7 +489,7 @@ const S = { sc: SCENARIOS[0], w: {}, on: new Set(["cam", "lidar", "radar", "us"]
     x.clearRect(0, 0, w, h);
     x.fillStyle = "rgba(255,122,61,0.07)"; x.fillRect(X(170), 0, X(255) - X(170), h - 18);
     if (C.i) { x.fillStyle = "rgba(180,140,255,0.08)"; x.fillRect(X(90), 0, X(150) - X(90), h - 18); }
-    x.fillStyle = COL.ink2; x.font = "11px Inter, sans-serif"; x.fillText("clutter edge", X(172), 14); if (C.i) x.fillText("interference", X(92), 14);
+    x.fillStyle = COL.ink2; x.font = "11px Archivo, system-ui, sans-serif"; x.fillText("clutter edge", X(172), 14); if (C.i) x.fillText("interference", X(92), 14);
     x.strokeStyle = "#5b6b7d"; x.lineWidth = 1.2; x.beginPath(); for (let b = 0; b < NB; b++) b ? x.lineTo(X(b), Y(s[b])) : x.moveTo(X(b), Y(s[b])); x.stroke();
     x.strokeStyle = COL.cam; x.lineWidth = 2; x.beginPath(); let st = false; for (let b = 0; b < NB; b++) { if (isNaN(th[b])) { st = false; continue; } st ? x.lineTo(X(b), Y(th[b])) : x.moveTo(X(b), Y(th[b])); st = true; } x.stroke();
     for (const [t] of T) { x.fillStyle = COL.ink; x.beginPath(); x.moveTo(X(t), h - 4); x.lineTo(X(t) - 5, h - 13); x.lineTo(X(t) + 5, h - 13); x.fill(); }
@@ -476,7 +507,7 @@ const S = { sc: SCENARIOS[0], w: {}, on: new Set(["cam", "lidar", "radar", "us"]
   const Rz = window.RADAR_RESULTS; if (!Rz) return;
   const M = [["erm", "Standard (ERM)", "#8aa0b8"], ["gdu", "Gated Domain Units", "#b48cff"], ["erm+rand", "ERM + weather rand.", "#2fd28a"], ["gdu+rand", "GDU + weather rand.", "#f5c84c"]];
   const el = $("#rbars");
-  el.innerHTML = Rz.domains.map((d) => `<div class="rg"><h3>${d.name.replace("_", " · ")} <span>${d.desc}</span></h3>${M.map(([k, l, c]) => {
+  el.innerHTML = Rz.domains.map((d) => `<div class="rg"><h3>${d.name.replace("_", " ")} <span>${d.desc}</span></h3>${M.map(([k, l, c]) => {
     const r = Rz.models[k][d.name];
     return `<div class="rb" data-m="${k}" data-d="${d.name}" role="button" tabindex="0"><span>${l}</span><div class="bar"><div style="width:0%;background:${c}" data-w="${r.mean}"></div></div><em>${r.mean.toFixed(1)} ± ${r.std.toFixed(1)}</em></div>`;
   }).join("")}</div>`).join("");
@@ -519,7 +550,7 @@ const S = { sc: SCENARIOS[0], w: {}, on: new Set(["cam", "lidar", "radar", "us"]
     const { x, w, h } = fit(c), l = 44, b = 34, tp = 12, rp = 12, ax = AX[P.w];
     const ymax = Math.max(...["cam", "lidar", "radar"].map((k) => TARGETS[P.t][k])) * 1.08;
     const X = (u) => l + u * (w - l - rp), Y = (z) => h - b - z / ymax * (h - b - tp);
-    x.clearRect(0, 0, w, h); x.font = "12px Inter, sans-serif";
+    x.clearRect(0, 0, w, h); x.font = "12px Archivo, system-ui, sans-serif";
     for (let z = 0; z <= ymax; z += ymax > 200 ? 100 : 50) { x.strokeStyle = "#1c2633"; x.beginPath(); x.moveTo(l, Y(z)); x.lineTo(w - rp, Y(z)); x.stroke(); x.fillStyle = COL.ink2; x.fillText(`${z} m`, 4, Y(z) + 4); }
     x.fillStyle = COL.ink2;
     [0, 1].forEach((u) => { const t = ax.fmt(ax.xs(u)); x.textAlign = u === 0 ? "left" : "right"; x.fillText(t, X(u), h - b + 16); });
