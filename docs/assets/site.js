@@ -263,6 +263,8 @@ const SENSORS = [["cam", "Camera", COL.cam], ["lidar", "LiDAR", COL.lidar], ["ra
     tog.set(on); S.on = new Set(["cam", "lidar", "radar", "us"]); S.confirm = false;
     $("#scTitle").textContent = s.title; $("#scLesson").textContent = s.lesson;
     gal.querySelectorAll(".sc").forEach((b) => b.classList.toggle("on", b.dataset.id === s.id));
+    const sc = $("#scene"); sc.classList.remove("swap"); void sc.offsetWidth; sc.classList.add("swap");
+    $("#drive").disabled = false; $("#drive").textContent = "Run";
     update(); reset();
   }
 
@@ -292,7 +294,7 @@ const SENSORS = [["cam", "Camera", COL.cam], ["lidar", "LiDAR", COL.lidar], ["ra
     else { v.className = "verdict bad"; v.innerHTML = `<b>Impact at ${Math.round(A.vImpact)} km/h</b><span class="muted">Detected at ${ms(f.D)} m by ${by}, but stopping needs ${ms(A.stop)} m at ${A.a} m/s². Try lower speed, other sensors or better weather.</span>`; }
   }
   function reset() { S.d = S.sc.d0; S.v = S.w.speed / 3.6; S.phase = "idle"; S.detAt = null; S.travelled = 0; S.tDet = 0; S.impactV = 0; }
-  $("#drive").addEventListener("click", () => { reset(); S.phase = "driving"; });
+  $("#drive").addEventListener("click", () => { reset(); S.phase = "driving"; const b = $("#drive"); b.disabled = true; b.textContent = "Running"; });
   $("#reset").addEventListener("click", reset);
   S.reset = reset; S.update = update;
   load(SCENARIOS[0]);
@@ -309,8 +311,12 @@ const SENSORS = [["cam", "Camera", COL.cam], ["lidar", "LiDAR", COL.lidar], ["ra
     if (S.phase === "braking") S.v = Math.max(0, S.v - S.A.a * dt);
     const dd = S.v * dt; S.d -= dd; S.travelled += dd;
     const stopGap = S.sc.road === "parking" ? 0.25 : S.sc.vehicle === "robot" ? 0.4 : 1.2;
-    if (S.d <= stopGap && S.v > 0.05) { S.phase = "impact"; S.impactV = S.v * 3.6; S.d = stopGap; }
-    else if (S.v <= 0.01 && (S.phase === "braking")) S.phase = "stopped";
+    if (S.d <= stopGap && S.v > 0.05) { S.phase = "impact"; S.impactV = S.v * 3.6; S.d = stopGap; finish(); }
+    else if (S.v <= 0.01 && (S.phase === "braking")) { S.phase = "stopped"; finish(); }
+  }
+  function finish() {
+    const v = $("#verdict"); v.classList.remove("reveal"); void v.offsetWidth; v.classList.add("reveal");
+    const b = $("#drive"); b.disabled = false; b.textContent = "Run again";
   }
   function drawTarget(x, k, px, py, sc) {
     const t = TARGETS[k];
@@ -511,7 +517,7 @@ const SENSORS = [["cam", "Camera", COL.cam], ["lidar", "LiDAR", COL.lidar], ["ra
     sx.putImageData(simg, 0, 0);
     // both networks
     const ps = R.softmax(R.infer(models.std, x)), pr = R.softmax(R.infer(models.rob, x));
-    const show = (el, p, out) => { const i = p.indexOf(Math.max(...p)); out.textContent = `${R.CLASSES[i]} ${(p[i] * 100).toFixed(0)}%`; out.className = "pred " + (R.CLASSES[i] === L.cls ? "ok" : "bad"); bars(el, p, L.cls); };
+    const show = (el, p, out) => { const i = p.indexOf(Math.max(...p)); if (out.dataset.c !== R.CLASSES[i]) { out.dataset.c = R.CLASSES[i]; out.classList.remove("flip"); void out.offsetWidth; out.classList.add("flip"); } out.textContent = `${R.CLASSES[i]} ${(p[i] * 100).toFixed(0)}%`; out.className = "pred " + (R.CLASSES[i] === L.cls ? "ok" : "bad"); bars(el, p, L.cls); };
     show($("#probStd"), ps, $("#pStd")); show($("#probRob"), pr, $("#pRob"));
     $("#labInfo").textContent = `true class: ${L.cls}`;
   }

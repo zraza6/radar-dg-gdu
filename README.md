@@ -23,7 +23,9 @@ This repo is a small but complete study of that question:
 
 ## ▶ Interactive website
 
-**Live:** `https://<your-github-username>.github.io/radar-dg-gdu/` (GitHub Pages, served from `/docs`).
+**Live:** https://zraza6.github.io/radar-dg-gdu/ (GitHub Pages, served from `/docs`)
+
+**46-second tour:** [docs/assets/demo.mp4](docs/assets/demo.mp4), filmed frame by frame from the live site.
 
 A single-page, animated site with seven parts:
 
