@@ -140,6 +140,7 @@ const list = (a) => (a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " +
 function draw() {
   const c = $("#scpCanvas"), { x, w, h } = fitCanvas(c), r = P.r, st = P.st.stop;
   x.clearRect(0, 0, w, h);
+  if (w < 160 || h < 120 || !P.dlg.open) return;
   const SAFE = Math.max(16, Math.min(w, h) * 0.06);
   const max = niceMax(Math.max(r.camera, r.lidar, r.radar, st) * 1.08);
   const x0 = SAFE + 4, x1 = w - SAFE - 4, rowH = 10, gap = 8, top = h - SAFE - 3 * (rowH + gap) - 30;
@@ -167,4 +168,4 @@ function draw() {
   x.fillStyle = C.s0; x.font = `600 13px ${FONT_TEXT}`; x.textAlign = "center"; x.fillText(lab, Math.round(lx + lw / 2), Math.round(ly + lh / 2) + 0.5);
 }
 function niceMax(v) { const steps = [10, 20, 40, 60, 80, 100, 150, 200, 250, 300, 400, 500, 600, 800]; return steps.find((s) => s >= v) || Math.ceil(v / 100) * 100; }
-function roundRect(x, X, Y, W, H, r) { x.beginPath(); x.roundRect ? x.roundRect(X, Y, W, H, Math.min(r, H / 2, W / 2)) : x.rect(X, Y, W, H); }
+function roundRect(x, X, Y, W, H, r) { x.beginPath(); W = Math.max(0, W); H = Math.max(0, H); x.roundRect ? x.roundRect(X, Y, W, H, Math.max(0, Math.min(r, H / 2, W / 2))) : x.rect(X, Y, W, H); }

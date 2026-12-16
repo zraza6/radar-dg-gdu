@@ -320,6 +320,7 @@ dialog.sheet::backdrop { background: rgb(5 9 13 / .6); }
     padding: 0; width: min(46%, 600px); gap: 20px;
   }
   .hero-copy .t-lead { color: #d3dce4; }
+  .hero-copy h1 { font-size: min(var(--t-hero), 6.6vw); }
   .hero-scrim { background: linear-gradient(90deg, rgb(10 16 22 / .82) 0%, rgb(10 16 22 / .55) 36%, rgb(10 16 22 / 0) 62%), linear-gradient(0deg, rgb(10 16 22 / .6) 0%, rgb(10 16 22 / 0) 40%); }
   .hero-readout {
     display: grid; position: absolute; z-index: 3; right: calc(var(--gutter-x) + 40px); bottom: calc(var(--gutter-x) + 40px);
@@ -407,6 +408,7 @@ dialog.panel::backdrop { background: rgb(5 9 13 / .72); }
 @media (max-width: 599px) {
   dialog.panel { inset: auto 0 0 0; width: 100%; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 16px); border-radius: var(--r) var(--r) 0 0; }
   .panel-body { padding: 20px var(--gutter-x) calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .panel-media { aspect-ratio: 1 / 1; }
 }
 
 /* ---------- how a radar sees ---------- */
@@ -451,7 +453,7 @@ dialog.panel::backdrop { background: rgb(5 9 13 / .72); }
 .verdict .cls span { position: absolute; left: 0; top: 0; white-space: nowrap; }
 .verdict .conf { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
 .verdict .conf i { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: var(--ink-2); transition: transform var(--d-base) var(--ease-out); }
-.verdict .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.verdict .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .verdict.ok .conf i { background: var(--state-ok); } .verdict.bad .conf i { background: var(--state-bad); }
 .verdict.empty .cls { color: var(--ink-3); }
 .tally { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -476,7 +478,8 @@ dialog.panel::backdrop { background: rgb(5 9 13 / .72); }
 /* ---------- results ---------- */
 .res-top { display: grid; gap: 24px; align-items: end; }
 .odo { display: inline-flex; align-items: baseline; font-family: var(--font-display); font-weight: 640; font-stretch: 80%; font-size: clamp(96px, 22vw, 220px); line-height: .9; letter-spacing: -.02em; color: var(--sig-ours); }
-.odo .col { display: inline-block; height: 1em; overflow: hidden; position: relative; width: .62em; }
+.odo { font-variant-numeric: tabular-nums; }
+.odo .col { display: inline-block; height: 1em; overflow: hidden; position: relative; }
 .odo .col .reel { display: block; will-change: transform; }
 .odo .col .reel > span { display: block; height: 1em; line-height: 1em; text-align: center; }
 .odo .pct { font-size: .42em; margin-left: .06em; color: var(--sig-ours); }

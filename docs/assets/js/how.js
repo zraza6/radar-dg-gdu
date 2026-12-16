@@ -41,8 +41,10 @@ function drawChirp(x, w, h, t, hold) {
   if (head > X0 + per * 1.6) {
     const ax = X0 + per * 1.35, yTx = saw(ax, 0, 0), yRx = saw(ax, delay, shift);
     x.strokeStyle = C.ink2; x.lineWidth = 1; x.beginPath(); x.moveTo(ax, yTx); x.lineTo(ax, yRx); x.stroke();
-    label(x, "delay → distance", Math.min(ax + 10, X1 - 130), (yTx + yRx) / 2 - 10, C.ink1);
-    label(x, "shift → speed", Math.min(ax + 10, X1 - 130), (yTx + yRx) / 2 + 10, C.ink2);
+    const lx = Math.round(Math.min(ax + 12, X1 - 128)), ly = Math.round((yTx + yRx) / 2);
+    x.fillStyle = "rgba(15,23,32,0.88)"; x.beginPath(); x.roundRect ? x.roundRect(lx - 8, ly - 22, 132, 44, 8) : x.rect(lx - 8, ly - 22, 132, 44); x.fill();
+    label(x, "delay → distance", lx, ly - 9, C.ink1);
+    label(x, "shift → speed", lx, ly + 10, C.ink2);
   }
   label(x, "sent", X0 + 10, Y1 - 24, C.radar); label(x, "echo", X0 + delay + 10, Y1 - 8, C.ink1);
 }
@@ -59,28 +61,30 @@ function drawMap(x, w, h, t) {
 
 function drawNet(x, w, h, t) {
   if (!maps) maps = makeMaps(); if (!maps) return;
-  const S = Math.max(16, Math.min(w, h) * 0.06) + 4, F = maps.clear[Math.floor(t * 12) % 24];
-  const usable = w - 2 * S, pw = Math.min(usable * 0.26, h * 0.42), cell = pw / 32, py = Math.round(h / 2 - pw / 2), px = Math.round(S);
+  const S = Math.max(16, Math.min(w, h) * 0.06) + 4, F = maps.clear[Math.floor(t * 12) % 24], narrow = w < 560;
+  const usable = w - 2 * S, pulse = (t * 0.9) % 1;
+  // layout: wide = patch | blocks | outputs in one row; narrow = patch + blocks on top, outputs below
+  const pw = narrow ? Math.min(usable * 0.34, h * 0.36) : Math.min(usable * 0.26, h * 0.42);
+  const rowY = narrow ? S + 8 : h / 2 - pw / 2, px = Math.round(S), py = Math.round(rowY), cell = pw / 32;
   for (let n = 0; n < 32; n++) for (let m = 0; m < 32; m++) { x.fillStyle = ramp(F[n * 32 + m]); x.fillRect(Math.floor(px + m * cell), Math.floor(py + (31 - n) * cell), Math.ceil(cell), Math.ceil(cell)); }
-  label(x, "32 × 32 patch", px, py + pw + 18, C.ink3);
-  // three conv blocks as stacked slabs (16, 32, 64 channels)
-  const blocks = [[16, 0.8], [32, 0.6], [64, 0.42]], bx0 = px + pw + usable * 0.06, bw = usable * 0.08, gap = usable * 0.045;
-  const pulse = (t * 0.9) % 1;
+  label(x, "32 × 32 patch", px, py + pw + 16, C.ink3);
+  const blocks = [[16, 0.8], [32, 0.6], [64, 0.42]], area = narrow ? usable - pw : usable * 0.42;
+  const bw = Math.max(14, area * 0.14), gap = Math.max(18, area * 0.12), bx0 = px + pw + gap;
   blocks.forEach(([ch, s], i) => {
-    const bh = pw * s, bx = bx0 + i * (bw + gap), by = h / 2 - bh / 2, lit = Math.abs(pulse * 4 - (i + 1)) < 0.5;
-    for (let k = 3; k >= 0; k--) { x.fillStyle = k ? C.s3 : (lit ? C.radar : C.s2); x.globalAlpha = k ? 0.6 : 1; x.fillRect(Math.round(bx + k * 4), Math.round(by - k * 4), Math.round(bw), Math.round(bh)); }
-    x.globalAlpha = 1; label(x, String(ch), bx + bw / 2, by + bh + 18, C.ink3, "center");
+    const bh = pw * s, bx = bx0 + i * (bw + gap), by = py + pw / 2 - bh / 2, lit = Math.abs(pulse * 4 - (i + 1)) < 0.5;
+    for (let k = 3; k >= 0; k--) { x.fillStyle = k ? C.s3 : lit ? C.radar : C.s2; x.globalAlpha = k ? 0.6 : 1; x.fillRect(Math.round(bx + k * 4), Math.round(by - k * 4), Math.round(bw), Math.round(bh)); }
+    x.globalAlpha = 1; label(x, String(ch), bx + bw / 2, py + pw + 16, C.ink3, "center");
   });
-  // outputs
-  const ox = bx0 + 3 * (bw + gap) + gap * 0.4, oy0 = h / 2 - 64, P = [["Car", 0.02], ["Pedestrian", 0.94], ["Cyclist", 0.03], ["Static", 0.01]];
-  const barMax = w - S - ox - 110;
+  const P = [["Car", 0.02], ["Pedestrian", 0.94], ["Cyclist", 0.03], ["Static", 0.01]];
+  const ox = narrow ? S : bx0 + 3 * (bw + gap) + 8, oy0 = narrow ? py + pw + 44 : h / 2 - 60, rowH = narrow ? 26 : 32;
+  const barX = ox + 90, barMax = Math.max(40, w - S - barX - 8);
   P.forEach(([n, p], i) => {
-    const y = oy0 + i * 34, on = n === "Pedestrian";
-    label(x, n, ox, y + 5, on ? C.ink1 : C.ink3);
-    x.fillStyle = C.s3; x.fillRect(Math.round(ox + 86), Math.round(y), Math.max(4, barMax), 8);
-    x.fillStyle = on ? C.radar : C.n1; x.fillRect(Math.round(ox + 86), Math.round(y), Math.max(2, barMax * p * Math.min(1, pulse * 1.6)), 8);
+    const y = oy0 + i * rowH, on = n === "Pedestrian";
+    label(x, n, ox, y + 4, on ? C.ink1 : C.ink3);
+    x.fillStyle = C.s3; x.fillRect(Math.round(barX), Math.round(y), Math.round(barMax), 8);
+    x.fillStyle = on ? C.radar : C.n1; x.fillRect(Math.round(barX), Math.round(y), Math.max(2, Math.round(barMax * p * Math.min(1, pulse * 1.6 + (t > 5 ? 1 : 0)))), 8);
   });
-  label(x, "example output", ox, oy0 + 4 * 34 + 8, C.ink3);
+  label(x, "illustration of one output", ox, Math.min(h - S, oy0 + 4 * rowH + 6), C.ink3);
 }
 
 const DRAW = [drawChirp, drawMap, drawNet];
