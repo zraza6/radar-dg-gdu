@@ -114,3 +114,43 @@ export function car({ color = "#9aa3ab", facing = 1 } = {}) {
   if (facing < 0) g.rotation.y = Math.PI;
   return { group: g, wheels, lights: { head, tail, indicator: ind }, length: 4.5 };
 }
+
+/**
+ * A two-lane country road along +x: lanes z ∈ [−lane, 0] (oncoming) and [0, lane] (ego), reflector
+ * posts every `postEvery` m on both sides, and seeded trees beyond the verges. Returns the group and
+ * the post positions (for LiDAR boxes). Post spacing of 10 m is closer than on real roads: it is
+ * chosen so that visibility can be read off the scene (declared in the scene's sources).
+ */
+export function countryRoad({ x0 = -60, x1 = 320, lane = 3.5, rain = 0, postEvery = 10, seed = 7 } = {}) {
+  const g = new THREE.Group(), L = x1 - x0, cx = (x0 + x1) / 2;
+  const road = asphalt(rain), verge = new THREE.MeshStandardMaterial({ color: "#26301f", roughness: 1 });
+  const paint = new THREE.MeshStandardMaterial({ color: "#d9dde2", roughness: 0.6, emissive: "#2a2d31" });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  add(new THREE.PlaneGeometry(L, 2 * lane + 1).rotateX(-Math.PI / 2), road, cx, 0, 0);
+  add(new THREE.PlaneGeometry(L, 120).rotateX(-Math.PI / 2), verge, cx, -0.02, 0);
+  for (const z of [lane + 0.3, -lane - 0.3]) add(new THREE.PlaneGeometry(L, 0.12).rotateX(-Math.PI / 2), paint, cx, 0.005, z);
+  const dash = new THREE.PlaneGeometry(3, 0.12).rotateX(-Math.PI / 2), n = Math.floor(L / 12), mat4 = new THREE.Matrix4();
+  const dashes = new THREE.InstancedMesh(dash, paint, n);
+  for (let i = 0; i < n; i++) dashes.setMatrixAt(i, mat4.makeTranslation(x0 + 1.5 + i * 12, 0.005, 0));
+  g.add(dashes);
+  // reflector posts (1 m, white, with a reflective band)
+  const postGeo = box(0.12, 1.0, 0.12), postMat = new THREE.MeshStandardMaterial({ color: "#e4e7ea", roughness: 0.5 });
+  const bandMat = new THREE.MeshStandardMaterial({ color: "#f0a040", emissive: "#f0a040", emissiveIntensity: 0.25, roughness: 0.3 });
+  const posts = [];
+  for (let x = 0; x <= x1; x += postEvery) for (const z of [lane + 1.2, -lane - 1.2]) posts.push([x, z]);
+  const pm = new THREE.InstancedMesh(postGeo, postMat, posts.length), bm = new THREE.InstancedMesh(box(0.13, 0.18, 0.13), bandMat, posts.length);
+  posts.forEach(([x, z], i) => { pm.setMatrixAt(i, mat4.makeTranslation(x, 0.5, z)); bm.setMatrixAt(i, mat4.makeTranslation(x, 0.85, z)); });
+  g.add(pm, bm);
+  // trees: seeded positions beyond the verges, conical crowns on trunks
+  let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const crown = new THREE.ConeGeometry(1.6, 6, 7), trunk = new THREE.CylinderGeometry(0.18, 0.25, 2, 6);
+  const nT = Math.floor(L / 6), cm = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ color: "#1f3324", roughness: 1 }), nT);
+  const tm = new THREE.InstancedMesh(trunk, new THREE.MeshStandardMaterial({ color: "#3a2e24", roughness: 1 }), nT);
+  for (let i = 0; i < nT; i++) {
+    const side = rnd() < 0.5 ? -1 : 1, x = x0 + rnd() * L, z = side * (lane + 7 + rnd() * 30), k = 0.7 + rnd() * 0.7;
+    cm.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, 2 + 3 * k, z), new THREE.Quaternion(), new THREE.Vector3(k, k, k)));
+    tm.setMatrixAt(i, mat4.makeTranslation(x, 1, z));
+  }
+  g.add(cm, tm);
+  return { group: g, posts };
+}

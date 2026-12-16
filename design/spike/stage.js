@@ -1,7 +1,6 @@
 // Engine spike page: one renderer, render on demand, a deterministic timeline, HTML labels.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { create } from "../../docs/assets/scenes/scenes/highway-rain.js";
 
 const $ = (s) => document.querySelector(s);
 const NB = " ", NAME = { camera: "Camera", lidar: "LiDAR", radar: "Radar" }, COL = { camera: "#E9D27C", lidar: "#FF8A66", radar: "#56C2FF" };
@@ -12,7 +11,10 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDraw
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 2));
 renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.15;
 const camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.1, 2000);
+const sceneId = /^[a-z-]+$/.test(params.get("scene") || "") ? params.get("scene") : "highway-rain"; // strict: only a scene file name
+const { create } = await import(`../../docs/assets/scenes/scenes/${sceneId}.js`);
 const S = create({ budget: phone ? 25000 : 60000 });
+document.title = `Engine spike — ${S.meta.title}`; $("#t").textContent = S.meta.title;
 const controls = new OrbitControls(camera, canvas); controls.enabled = false; controls.maxPolarAngle = Math.PI * 0.48; controls.addEventListener("change", () => requestRender());
 
 const state = { t: +(params.get("t") || 0), playing: false, speed: 1, view: params.get("view") || "chase", last: 0 };
@@ -34,7 +36,7 @@ function placeCamera() {
 // HTML labels: projected each frame, hidden behind the camera or off screen
 const labelEls = new Map();
 function drawLabels() {
-  const w = view.clientWidth, h = view.clientHeight, seen = new Set(), placed = [];
+  const w = view.clientWidth, h = view.clientHeight, seen = new Set(), placed = [], lines = [];
   for (const l of S.labels(state.t)) {
     let el = labelEls.get(l.id);
     if (!el) { el = document.createElement("div"); el.className = "lbl"; if (l.sensor) el.style.color = COL[l.sensor]; $("#labels").append(el); labelEls.set(l.id, el); }
@@ -47,18 +49,17 @@ function drawLabels() {
     const hits = (yy) => placed.some((r) => lx < r.x + r.w + 4 && lx + bw + 4 > r.x && yy < r.y + r.h + 4 && yy + bh + 4 > r.y);
     for (let k = 0; k < 6 && hits(ly); k++) ly -= bh + 6;
     placed.push({ x: lx, y: ly, w: bw, h: bh });
+    if (y - (ly + bh) > 10) lines.push(`<line x1="${lx + bw / 2}" y1="${ly + bh}" x2="${x}" y2="${y}" stroke="${l.sensor ? COL[l.sensor] : "#B5C0CB"}" stroke-opacity="0.6" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2.5" fill="${l.sensor ? COL[l.sensor] : "#EEF2F6"}"/>`);
     el.style.transform = `translate(${lx}px, ${ly}px)`;
   }
   for (const [id, el] of labelEls) if (!seen.has(id)) el.style.display = "none";
+  $("#leaders").innerHTML = lines.join("");
 }
 function ui() {
   const p = S.plan, t = state.t, f = (t / p.duration) * 100;
   $("#time").textContent = `${t.toFixed(2)} s`; $("#fill").style.width = `${f}%`; $("#handle").style.left = `${f}%`;
   $("#track").setAttribute("aria-valuemax", p.duration.toFixed(2)); $("#track").setAttribute("aria-valuenow", t.toFixed(2));
-  const past = p.events.filter((e) => e.t <= t + 1e-9);
-  const lh = S.lidarHits();
-  $("#lidarNote").textContent = lh.hazard ? `LiDAR returns on the stopped car this sweep: ${lh.hazard}.` : `No LiDAR return on the stopped car yet: it is beyond the LiDAR range of ${Math.round(p.ranges.lidar)}${NB}m.`;
-  $("#sentence").textContent = past.length ? `At t${NB}=${NB}${past.at(-1).t.toFixed(2)}${NB}s: ${past.at(-1).label}. On a wet road at ${Math.round(p.speed * 3.6)}${NB}km/h the car needs ${Math.round(p.stopDistance)}${NB}m to stop.` : `A car has stopped ${S.params.hazard}${NB}m ahead in ${S.params.rain}${NB}mm/h of rain. Press play.`;
+  $("#sentence").textContent = S.sentence(t); $("#lidarNote").textContent = S.note(t);
 }
 function frame(now) {
   dirty = false;
@@ -75,9 +76,9 @@ function setPlaying(on) {
   if (on) { if (state.t >= S.plan.duration) state.t = 0; state.last = performance.now(); dirty = false; requestRender(); }
 }
 function replan() {
-  S.setParams({ rain: +$("#rain").value, hazard: +$("#hazard").value });
+  S.setParams(Object.fromEntries(S.meta.params.map((q) => [q.key, q.options ? $(`#p-${q.key}`).value : +$(`#p-${q.key}`).value])));
   state.t = Math.min(state.t, S.plan.duration);
-  $("#rainOut").textContent = `${S.params.rain}${NB}mm/h`; $("#hazOut").textContent = `${S.params.hazard}${NB}m`;
+  for (const q of S.meta.params) if (!q.options) $(`#o-${q.key}`).textContent = q.display ? q.display(S.params[q.key]) : `${S.params[q.key]}${NB}${q.unit}`;
   $("#track").querySelectorAll(".marker").forEach((m) => m.remove());
   for (const e of S.plan.events) {
     const m = document.createElement("div"); m.className = "marker"; m.title = e.label; m.style.left = `${(e.t / S.plan.duration) * 100}%`;
@@ -103,7 +104,10 @@ tr.addEventListener("keydown", (e) => {
   else if (e.key === "Home") state.t = 0; else if (e.key === "End") state.t = d; else if (e.key === " ") setPlaying(!state.playing); else return;
   e.preventDefault(); requestRender();
 });
-$("#rain").addEventListener("input", replan); $("#hazard").addEventListener("input", replan);
+$("#panel").innerHTML = S.meta.params.map((q) => q.options
+  ? `<div class="param"><label for="p-${q.key}">${q.label}</label><select class="speed" id="p-${q.key}" style="width:100%;margin-top:6px">${q.options.map(([v, n]) => `<option value="${v}"${v === q.value ? " selected" : ""}>${n}</option>`).join("")}</select></div>`
+  : `<div class="param"><label for="p-${q.key}">${q.label} <output id="o-${q.key}" class="num"></output></label><input id="p-${q.key}" type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.value}"></div>`).join("");
+for (const q of S.meta.params) $(`#p-${q.key}`).addEventListener(q.options ? "change" : "input", replan);
 new ResizeObserver(resize).observe(view);
 for (const x of $("#views").children) x.setAttribute("aria-pressed", String(x.dataset.v === state.view));
 replan(); resize();

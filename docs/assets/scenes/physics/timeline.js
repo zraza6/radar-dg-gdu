@@ -1,6 +1,7 @@
 // Scenario timeline: when each sensor detects the hazard, when the brakes engage, and whether the
 // vehicle stops or hits it. Pure functions of the scenario and parameters (deterministic, no state),
-// built on the first-order model in docs/assets/js/physics.js. Motion is closed-form, so any time t
+// built on the first-order model in docs/assets/js/physics.js. Distances are from the ego front
+// bumper to the hazard's rear (the point of contact). Motion is closed-form, so any time t
 // can be evaluated exactly (scrubbing is O(1)). Units: metres, seconds, m/s.
 import { ranges, stopping, weatherOf, VEHICLES } from "../../js/physics.js";
 
@@ -24,12 +25,12 @@ export function planScenario(s, opt = {}) {
   const xBrake = Number.isFinite(tBrake) ? v * tBrake : Infinity;
   const xStop = xBrake + (v * v) / (2 * a);
 
-  const x = (t) => {
+  const xFree = (t) => {
     if (t <= tBrake) return v * t;
     const tau = Math.min(t - tBrake, tStopRel);
     return xBrake + v * tau - 0.5 * a * tau * tau;
   };
-  const speedAt = (t) => (t <= tBrake ? v : Math.max(0, v - a * (t - tBrake)));
+  const speedFree = (t) => (t <= tBrake ? v : Math.max(0, v - a * (t - tBrake)));
   // first time the vehicle reaches position p (null if it never does)
   const timeAt = (p) => {
     if (p <= 0) return 0;
@@ -41,6 +42,9 @@ export function planScenario(s, opt = {}) {
 
   const impact = xStop >= hazard;
   const tEnd = impact ? timeAt(hazard) : tBrake + tStopRel;
+  // after an impact the vehicle stays at the contact point (collision dynamics are not modelled)
+  const x = (t) => (impact && t >= tEnd ? hazard : xFree(t));
+  const speedAt = (t) => (impact && t >= tEnd ? 0 : speedFree(t));
   const events = [];
   for (const k of SENSORS) {
     if (r[k] <= 0) continue;
@@ -52,7 +56,7 @@ export function planScenario(s, opt = {}) {
     events.push({ t: tBrake, id: "brakes-on", label: `Brakes on after ${lat} s` });
   }
   if (impact) {
-    const vImp = speedAt(tEnd) * 3.6;
+    const vImp = speedFree(tEnd) * 3.6;
     events.push({ t: tEnd, id: "impact", speedKmh: vImp, label: `Impact at ${fmt(vImp)} km/h` });
   } else {
     events.push({ t: tEnd, id: "stopped", gap: hazard - xStop, label: `Stopped ${fmt(hazard - xStop)} m before the ${noun(s)}` });
