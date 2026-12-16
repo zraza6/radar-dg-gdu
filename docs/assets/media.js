@@ -802,6 +802,11 @@ globalThis.RADAR_MEDIA = {
     "kb": 1599,
     "azimuth": 135
    },
+   "occluded-child": {
+    "src": "assets/models/occluded-child.glb",
+    "kb": 1888,
+    "azimuth": 135
+   },
    "sensor": {
     "src": "assets/models/sensor.glb",
     "kb": 1021
