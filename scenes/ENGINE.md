@@ -11,6 +11,13 @@ enough: one scene module, one physics module, a small page script.
 - `physics/rain.js` — Marshall–Palmer drop sizes, Atlas fall speeds, a drawn fraction that is
   stated on screen (`tests/test_rain.mjs`). Both references are registered (bibliographic details verified via Crossref);
   their coefficients are still to be read in the original articles.
+- `physics/lidar.js` — a 32-channel pattern (−16°…+15°, 0.2° steps over a 120° sector, typical)
+  cast against the ground and axis-aligned boxes; a return is kept only if it clears the site's
+  LiDAR link budget for that surface (reflectivity and incidence scale the clear-air range by
+  √(ρ·cos i)). `tests/test_lidar.mjs` checks that a ray straight at the car hits it up to exactly the
+  first-order LiDAR range and not 0.5 m beyond, at 0–80 mm/h. Near-range rain returns are
+  illustrative. Analytic ray–box tests were enough here; three-mesh-bvh is kept for scenes with
+  complex meshes.
 - `assets/library.js` — road, barrier, guard rail, gantry and a generic car, built in code at
   typical dimensions (`typical-dimensions` in the source register).
 - `scenes/highway-rain.js` — the first scenario scene: `setParams`, `setTime(t)`, `labels(t)`,
@@ -25,8 +32,7 @@ enough: one scene module, one physics module, a small page script.
 
 **Open items for the next iteration:**
 - the car is recognisable but blocky; add bevelled panels, wheel arches and a window line;
-- the radar beam cone reads as a dark wedge on the road in the driver view: try a lobe that stays
-  above the road surface and a fresnel-style edge;
+- the radar beam now fades along its length with brighter edges; still to try a lobe shape;
 - labels: leader lines when a label is pushed away from its anchor; phone short forms;
-- spray behind vehicles, wet-road reflections of lights, LiDAR points (three-mesh-bvh), camera inset;
+- spray behind vehicles, wet-road reflections of lights, camera inset;
 - quality tiers measured on the owner's phone; a performance test with CPU throttling.

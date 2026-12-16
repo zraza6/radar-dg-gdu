@@ -56,6 +56,8 @@ function ui() {
   $("#time").textContent = `${t.toFixed(2)} s`; $("#fill").style.width = `${f}%`; $("#handle").style.left = `${f}%`;
   $("#track").setAttribute("aria-valuemax", p.duration.toFixed(2)); $("#track").setAttribute("aria-valuenow", t.toFixed(2));
   const past = p.events.filter((e) => e.t <= t + 1e-9);
+  const lh = S.lidarHits();
+  $("#lidarNote").textContent = lh.hazard ? `LiDAR returns on the stopped car this sweep: ${lh.hazard}.` : `No LiDAR return on the stopped car yet: it is beyond the LiDAR range of ${Math.round(p.ranges.lidar)}${NB}m.`;
   $("#sentence").textContent = past.length ? `At t${NB}=${NB}${past.at(-1).t.toFixed(2)}${NB}s: ${past.at(-1).label}. On a wet road at ${Math.round(p.speed * 3.6)}${NB}km/h the car needs ${Math.round(p.stopDistance)}${NB}m to stop.` : `A car has stopped ${S.params.hazard}${NB}m ahead in ${S.params.rain}${NB}mm/h of rain. Press play.`;
 }
 function frame(now) {

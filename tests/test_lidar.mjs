@@ -1,0 +1,21 @@
+// LiDAR scan must agree with the site's first-order LiDAR range and be deterministic.
+import { SCENARIOS, ranges, weatherOf } from "../docs/assets/js/physics.js";
+import { pattern, scan, lidarWeather } from "../docs/assets/scenes/physics/lidar.js";
+const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
+const one = { dirs: new Float32Array([1, 0, 0]), count: 1 }; // a single ray straight ahead
+for (const rain of [0, 10, 25, 40, 80]) {
+  const s = SCENARIOS.find((x) => x.id === "highway-rain"), w = weatherOf(s, { rain });
+  const R = ranges(w, "car").lidar, weather = lidarWeather(rain, w.fog);
+  const box = (d) => [{ id: "car", rho: 1, min: [d, -0.5, -1], max: [d + 4.5, 0.5, 1] }];
+  const near = scan(one, [0, 0, 0], box(R - 0.5), { target: "car", weather, rain: 0, frame: 0, maxRange: 400 });
+  const far = scan(one, [0, 0, 0], box(R + 0.5), { target: "car", weather, rain: 0, frame: 0, maxRange: 400 });
+  ok(near.hits.car === 1, `rain ${rain}: no return at ${(R - 0.5).toFixed(1)} m (range ${R.toFixed(1)} m)`);
+  ok(!far.hits.car, `rain ${rain}: return beyond the range at ${(R + 0.5).toFixed(1)} m`);
+}
+const pat = pattern(), weather = lidarWeather(40), boxes = [{ id: "car", rho: 1, min: [30, 0, -1], max: [34.5, 1.45, 1] }];
+const a = scan(pat, [0, 1.75, 0], boxes, { target: "car", weather, rain: 40, frame: 3 }), b = scan(pat, [0, 1.75, 0], boxes, { target: "car", weather, rain: 40, frame: 3 });
+ok(a.n === b.n && a.points.every((v, i) => v === b.points[i]), "scan not deterministic");
+ok(a.kind.slice(0, a.n).some((k) => k === 2), "no rain returns at 40 mm/h");
+ok(scan(pat, [0, 1.75, 0], boxes, { target: "car", weather: lidarWeather(0), rain: 0, frame: 3 }).kind.every((k) => k !== 2), "rain returns in dry weather");
+if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+console.log(`test_lidar: ok (pattern ${pat.channels} × ${pat.cols} rays; 40 mm/h scan: ${a.n} returns, ${a.hits.car} on the car)`);

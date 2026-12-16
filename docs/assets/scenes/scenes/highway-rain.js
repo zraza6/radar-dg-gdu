@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { SCENARIOS, gRadar } from "../../js/physics.js";
 import { planScenario } from "../physics/timeline.js";
 import { rainPlan, sampleDrops } from "../physics/rain.js";
+import { pattern, scan, lidarWeather } from "../physics/lidar.js";
 import { dualCarriageway, gantry, car } from "../assets/library.js";
 
 export const meta = { id: "highway-rain", title: "Highway, heavy rain" };
@@ -11,6 +12,8 @@ const S = SCENARIOS.find((s) => s.id === meta.id);
 const LANE = 3.5, EGO_Z = 1.5 * LANE; // right lane of the ego carriageway
 const ONCOMING = [{ x0: 260, z: -1 - 0.5 * LANE, v: 100 / 3.6 }, { x0: 420, z: -1 - 1.5 * LANE, v: 90 / 3.6 }]; // illustrative traffic
 const BEAM = { az: 9, el: 4 }; // half-angles in degrees; typical front radar values, assumed
+const LIDAR = { dx: -2.2, y: 1.75, rate: 10 }; // roof mount behind the bumper, 10 Hz rotation; typical, assumed
+const REFL = { car: 1, barrier: 0.4, rail: 0.6, gantry: 0.5, ground: 0.15 }; // relative to the target car; assumed
 
 export const sources = {
   geometry: [{ what: "Lane width 3.5 m, car 4.5 × 1.8 × 1.45 m", src: "typical-dimensions", kind: "assumed" }],
@@ -25,6 +28,8 @@ export const sources = {
   visual: [
     { what: "Radar beam drawn as a visible volume (radar waves are invisible)", src: null, kind: "exaggerated" },
     { what: "Only a fraction of the drops is drawn; streak length is the fall in a 1/60 s shutter", src: null, kind: "exaggerated" },
+    { what: "LiDAR points enlarged to 3 px; near-range rain returns at an illustrative rate", src: null, kind: "exaggerated" },
+    { what: "Surface reflectivities relative to the car (road 0.15, barrier 0.4, rail 0.6)", src: null, kind: "assumed" },
   ],
 };
 
@@ -73,7 +78,17 @@ export function create({ budget = 60000 } = {}) {
 
   // radar beam: a flattened open cone from the bumper, length = radar range
   const beamGeo = new THREE.ConeGeometry(1, 1, 48, 1, true).translate(0, -0.5, 0).rotateZ(Math.PI / 2);
-  const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: "#56C2FF", transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  const beam = new THREE.Mesh(beamGeo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    uniforms: { uColor: { value: new THREE.Color("#56C2FF") } },
+    vertexShader: /* glsl */ `varying float vX; varying float vEdge;
+      void main() { vX = position.x; vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vec3 n = normalize(normalMatrix * normal); vEdge = 1.0 - abs(dot(n, normalize(-mv.xyz)));
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: /* glsl */ `uniform vec3 uColor; varying float vX; varying float vEdge;
+      void main() { float a = 0.2 * pow(1.0 - clamp(vX, 0.0, 1.0), 0.6) * (0.4 + 0.6 * pow(vEdge, 2.0));
+        gl_FragColor = vec4(uColor * a, a); }`,
+  }));
   scene.add(beam);
   // range walls across the ego carriageway, one per sensor
   const walls = Object.fromEntries([["camera", "#E9D27C"], ["lidar", "#FF8A66"], ["radar", "#56C2FF"]].map(([k, c]) => {
@@ -81,6 +96,24 @@ export function create({ budget = 60000 } = {}) {
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0.8 })));
     scene.add(m); return [k, m];
   }));
+
+  const lidarPat = pattern(), lidarGeo = new THREE.BufferGeometry();
+  lidarGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(lidarPat.count * 3), 3));
+  lidarGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(lidarPat.count * 3), 3));
+  const lidarPts = new THREE.Points(lidarGeo, new THREE.PointsMaterial({ size: 3, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }));
+  lidarPts.frustumCulled = false; scene.add(lidarPts);
+  const PCOL = [new THREE.Color("#7a4a3d"), new THREE.Color("#FF8A66"), new THREE.Color("#ffe1d6")]; // ground, objects, rain returns
+  let lidarInfo = { hits: {}, n: 0 };
+  function staticBoxes() {
+    const W = 2 * LANE, sh = 2.5;
+    return [
+      { id: "barrier", rho: REFL.barrier, min: [-60, 0, -0.75], max: [1000, 0.8, -0.25] },
+      { id: "rail", rho: REFL.rail, min: [-60, 0.45, W + sh + 0.27], max: [1000, 0.75, W + sh + 0.33] },
+      { id: "gantry", rho: REFL.gantry, min: [249.8, 0, -11.7], max: [250.2, 6.5, -11.3] },
+      { id: "gantry", rho: REFL.gantry, min: [249.8, 0, 10.3], max: [250.2, 6.5, 10.7] },
+      { id: "gantry", rho: REFL.gantry, min: [249.7, 6.1, -11.5], max: [250.3, 6.9, 10.5] },
+    ];
+  }
 
   function setParams(p = {}) {
     Object.assign(params, p);
@@ -104,6 +137,15 @@ export function create({ budget = 60000 } = {}) {
     ego.lights.tail.emissiveIntensity = braking && plan.speedAt(t) > 0 ? 2.2 : 0.25;
     haz.lights.indicator.emissiveIntensity = Math.floor(t * 1.5 * 2) % 2 === 0 ? 2.5 : 0; // hazard lights at 1.5 Hz
     ONCOMING.forEach((o, i) => { const xo = o.x0 - o.v * t; others[i].group.position.set(xo, 0, o.z); for (const w of others[i].wheels) w.rotation.z = xo / 0.32; });
+    // LiDAR: one sweep per 1/rate s; returns kept by the link budget (physics/lidar.js)
+    const carBox = (xf, z, dir, id) => dir > 0 ? { id, rho: REFL.car, min: [xf - 4.5, 0, z - 0.9], max: [xf, 1.45, z + 0.9] } : { id, rho: REFL.car, min: [xf, 0, z - 0.9], max: [xf + 4.5, 1.45, z + 0.9] };
+    const boxes = [...staticBoxes(), carBox(params.hazard, EGO_Z, 1, "hazard"), ...ONCOMING.map((o) => carBox(o.x0 - o.v * t, o.z, -1, "oncoming"))];
+    const sc = scan(lidarPat, [x + LIDAR.dx, LIDAR.y, EGO_Z], boxes, { target: S.target, weather: lidarWeather(params.rain, S.fog), rain: params.rain, frame: Math.floor(t * LIDAR.rate), maxRange: 250 });
+    lidarGeo.attributes.position.array.set(sc.points.subarray(0, sc.n * 3));
+    const col = lidarGeo.attributes.color.array;
+    for (let i = 0; i < sc.n; i++) { const c = PCOL[sc.kind[i]]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    lidarGeo.setDrawRange(0, sc.n); lidarGeo.attributes.position.needsUpdate = true; lidarGeo.attributes.color.needsUpdate = true;
+    lidarInfo = sc;
     const rr = plan.ranges.radar;
     beam.position.set(x, 0.5, EGO_Z);
     beam.scale.set(rr, rr * Math.tan((BEAM.el * Math.PI) / 180), rr * Math.tan((BEAM.az * Math.PI) / 180));
@@ -135,5 +177,6 @@ export function create({ budget = 60000 } = {}) {
 
   setParams();
   const setEgoVisible = (on) => { ego.group.visible = on; beam.visible = true; };
-  return { scene, setParams, setTime, setEgoVisible, labels, views, footnote, get plan() { return plan; }, params, sources };
+  const lidarHits = () => ({ hazard: lidarInfo.hits.hazard || 0, total: lidarInfo.n });
+  return { scene, setParams, setTime, setEgoVisible, lidarHits, labels, views, footnote, get plan() { return plan; }, params, sources };
 }
