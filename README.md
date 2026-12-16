@@ -25,7 +25,7 @@ This repo is a small but complete study of that question:
 
 **Live:** https://zraza6.github.io/radar-dg-gdu/ (GitHub Pages, served from `/docs`)
 
-**46-second tour:** [docs/assets/demo.mp4](docs/assets/demo.mp4), filmed frame by frame from the live site.
+**Promo (43 s, with music):** [docs/assets/promo.mp4](docs/assets/promo.mp4), made in Remotion from real captures of the site (`video/`). A plain 46 s tour is in [docs/assets/demo.mp4](docs/assets/demo.mp4).
 
 A single-page, animated site with seven parts:
 
