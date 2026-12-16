@@ -31,7 +31,7 @@ const FONT_D = `"${T.font.display}", system-ui, sans-serif`, FONT_T = `"${T.font
 
 // ---------------------------------------------------------------- shots
 type Move = "push" | "pull" | "left" | "right" | "rise" | "fall" | "arcL" | "arcR";
-type Shot = { from: number; to: number; src: string; start?: number; move: Move; focus?: [number, number]; zoom?: number; sweepIn?: boolean; still?: boolean };
+type Shot = { from: number; to: number; src: string; start?: number; move: Move; focus?: [number, number]; zoom?: number; shiftV?: number; sweepIn?: boolean; still?: boolean };
 
 export const shots = (): Shot[] => [
   // 0–3 s: the sensor, three cuts, the camera never rests
@@ -39,13 +39,13 @@ export const shots = (): Shot[] => [
   { from: 1, to: 2, src: "orbit.mp4", start: 1.6, move: "push" },
   { from: 2, to: VO_START, src: "orbit.mp4", start: 3.6, move: "arcR" },
   // "Rain changes what a car can see." the windshield clears
-  { from: VO_START, to: W("Cameras"), src: "cap/hero.mp4", start: 0, move: "push", sweepIn: true },
+  { from: VO_START, to: W("Cameras"), src: "cap/hero.mp4", start: 0, move: "push", sweepIn: true, shiftV: -0.12 },
   // "Cameras blur. LiDAR scatters."
-  { from: W("Cameras"), to: W("LiDAR"), src: "cap/heroRain.mp4", start: 0.4, move: "right" },
+  { from: W("Cameras"), to: W("LiDAR"), src: "cap/heroRain.mp4", start: 0.4, move: "right", shiftV: -0.12 },
   { from: W("LiDAR"), to: W("Radar"), src: "cap/physics.mp4", start: 0.6, move: "left", focus: [0.5, 0.42], zoom: 1.12 },
   // "Radar keeps its range, but the network behind it can still be fooled."
   { from: W("Radar"), to: W("but"), src: "cap/physics.mp4", start: 1.4, move: "rise", focus: [0.5, 0.42] },
-  { from: W("but"), to: W("This"), src: "cap/labVerdict.mp4", start: 0.6, move: "push", focus: [0.8, 0.73], zoom: 1.3 },
+  { from: W("but"), to: W("This"), src: "cap/labVerdict.mp4", start: 0.6, move: "push", focus: [0.8, 0.56], zoom: 1.3, shiftV: -0.24 },
   // "This project builds a radar from physics: chirps, echoes, and a map of distance against speed."
   { from: W("This"), to: W("chirps,"), src: "cap/chirp.mp4", start: 0, move: "push", sweepIn: true },
   { from: W("chirps,"), to: W("map"), src: "cap/chirp.mp4", start: 1.2, move: "left", focus: [0.3, 0.55], zoom: 1.2 },
@@ -58,9 +58,9 @@ export const shots = (): Shot[] => [
   { from: W("Train"), to: W("Test"), src: "cap/bars.mp4", start: 0.9, move: "right", focus: [0.4, 0.6], zoom: 1.1 },
   { from: W("Test"), to: W("On"), src: "cap/lab.mp4", start: 1.6, move: "arcL", focus: [0.3, 0.55], zoom: 1.16 },
   // "On unseen rain, the standard network gets two out of three right."
-  { from: W("On"), to: W("Add"), src: "cap/labVerdict.mp4", start: 0.4, move: "push", focus: [0.8, 0.73], zoom: 1.3 },
+  { from: W("On"), to: W("Add"), src: "cap/labVerdict.mp4", start: 0.4, move: "push", focus: [0.8, 0.56], zoom: 1.3, shiftV: -0.24 },
   // "Add the physics of rain to training, and it rises to ninety-three percent."
-  { from: W("Add"), to: W("rises"), src: "cap/labVerdict.mp4", start: 1.6, move: "left", focus: [0.86, 0.73], zoom: 1.6 },
+  { from: W("Add"), to: W("rises"), src: "cap/labVerdict.mp4", start: 1.6, move: "left", focus: [0.86, 0.56], zoom: 1.6, shiftV: -0.24 },
   { from: W("rises"), to: W("The"), src: "cap/results.mp4", start: 0, move: "pull", focus: [0.28, 0.5] },
   // "The same idea reaches drones near power lines, ships in fog, robots in dust and trains at night."
   { from: W("The"), to: W("drones"), src: "cap/bars.mp4", start: 2.2, move: "rise", sweepIn: true },
@@ -96,7 +96,8 @@ const ShotView: React.FC<{ shot: Shot; dur: number; prefix: string }> = ({ shot,
   // vertical captures use the phone layout, so landscape focus points and zooms do not apply
   const cam = camera(shot.move, u, vertical ? 1 : shot.zoom || 1);
   const [fx, fy] = vertical ? [0.5, 0.5] : shot.focus || [0.5, 0.5];
-  const tx = Math.round(cam.x * width), ty = Math.round(cam.y * height);
+  // vertical only: lift the capture so its key content sits above the caption band (site background below)
+  const tx = Math.round(cam.x * width), ty = Math.round((cam.y + (vertical ? shot.shiftV || 0 : 0)) * height);
   const src = shot.src.startsWith("cap/") ? shot.src.replace("cap/", `cap/${prefix}`) : shot.src;
   // incoming chapter: revealed by the radar sweep (clip), same curve and duration as the website
   const sw = shot.sweepIn ? interpolate(f, [0, sec(T.motion.sweep / 1000)], [0, 100], { ...clamp, easing: E_SWEEP }) : 100;
@@ -148,7 +149,7 @@ const BigNumber: React.FC<{ value: string; label: string; color: string; vertica
   return (
     <div style={{ position: "absolute", left: width * (vertical ? S.verticalSide : S.title), top: height * (vertical ? S.verticalTop + 0.02 : S.title),
       opacity: a, transform: `translateY(${Math.round((1 - a) * 24)}px)` }}>
-      <div style={{ fontFamily: FONT_D, fontWeight: T.type.data.wght, fontStretch: `${T.type.data.wdth}%`, fontSize: vertical ? 210 : 200, lineHeight: 0.9, color, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>{value}</div>
+      <div style={{ fontFamily: FONT_D, fontWeight: T.type.data.wght, fontStretch: `${T.type.data.wdth}%`, fontSize: vertical ? 210 : 200, lineHeight: 0.9, color, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em", textShadow: "0 4px 40px rgb(15 23 32 / .9)" }}>{value}</div>
       <div style={{ fontFamily: FONT_T, fontSize: vertical ? 40 : 34, color: C.ink1, marginTop: 14, maxWidth: vertical ? 760 : 620, lineHeight: 1.3,
         background: "rgb(15 23 32 / .7)", padding: "10px 18px", borderRadius: T.radius.md, display: "inline-block" }}>{label}</div>
     </div>
@@ -232,11 +233,9 @@ export const Promo: React.FC<{ vertical?: boolean }> = ({ vertical = false }) =>
       })}
       {/* story beats */}
       <Sequence from={sec(W("two"))} durationInFrames={sec(W("Add")) - sec(W("two"))}>
-        <BigNumber value={`${Math.round(66.3)}%`} label="standard network on rain it never saw" color={C.ink1} vertical={vertical} />
+        <BigNumber value={`${Math.round(66.3)}%`} label="standard network on simulated rain it never saw" color={C.ink1} vertical={vertical} />
       </Sequence>
-      <Sequence from={sec(W("ninety-three"))} durationInFrames={sec(W("The")) - sec(W("ninety-three"))}>
-        <BigNumber value="93%" label="trained with the physics of rain (simulated data)" color={C.sigOurs} vertical={vertical} />
-      </Sequence>
+      {/* the "93%" beat is the website's own odometer in the results shot (no second number on top of it) */}
       <Sequence from={sec(W("Seeing"))} durationInFrames={TOTAL - sec(W("Seeing"))}><Outro vertical={vertical} /></Sequence>
       <Sequence from={sec(VO_START)} durationInFrames={sec(W("Seeing")) - sec(VO_START)}><Corner vertical={vertical} /></Sequence>
       <Captions vertical={vertical} />

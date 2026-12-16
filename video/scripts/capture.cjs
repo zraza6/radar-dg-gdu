@@ -48,7 +48,7 @@ const SHOTS = {
     await labReady(p, L, L.vertical ? ".verdicts" : "#lab", L.vertical ? 420 : 30);
     for (let j = 0; j < k; j++) { await p.evaluate(() => document.querySelector("#lNew").click()); await p.evaluate(() => document.querySelector("#lRun").click()); await settle(p, 45); }
     // landscape: bring the verdict cards fully into view (they sit below the fold at 1440x810)
-    if (!L.vertical) await scrollTo(p, ".verdicts", 520);
+    if (!L.vertical) await scrollTo(p, ".verdicts", 380); // cards end at ~65% height, above the captions
     // no second Run: the map noise changes every frame, so a re-run can flip the verdict
   } },
   results: { frames: 135, setup: async (p) => { await settle(p, 70); await scrollTo(p, "#results", 100); } },
