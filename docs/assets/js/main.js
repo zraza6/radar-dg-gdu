@@ -11,6 +11,7 @@ import { initResults } from "./results.js";
 import { initPhysics } from "./physics-view.js";
 import { initBeyond } from "./beyond.js";
 import { initTour } from "./tour.js";
+import { initSensor } from "./sensor.js";
 
 const run = (name, fn) => { try { fn(); } catch (e) { console.error(`[${name}]`, e); } };
 
@@ -24,6 +25,7 @@ run("why", () => {
 });
 run("scenarios", initScenarios);
 run("how", initHow);
+run("sensor", initSensor);
 run("lab", initLab);
 run("cfar", initCfar);
 run("results", initResults);

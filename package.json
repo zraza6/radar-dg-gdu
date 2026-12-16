@@ -2,7 +2,6 @@
   "name": "radar-dg-gdu-site",
   "private": true,
   "description": "Build and test scripts for the website (docs/) and the shared brand tokens.",
-  "type": "module",
   "scripts": {
     "tokens": "node scripts/build_tokens.mjs",
     "stats": "node scripts/build_stats.mjs",

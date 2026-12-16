@@ -412,6 +412,14 @@ dialog.panel::backdrop { background: rgb(5 9 13 / .72); }
 }
 
 /* ---------- how a radar sees ---------- */
+.sensor { position: relative; margin: 0 0 var(--s-7); overflow: hidden; background: #0a0f15; --r: var(--r-xl); border-radius: var(--r); aspect-ratio: 4 / 5; }
+.sensor img, .sensor-orbit { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 28% 50%; }
+.sensor-orbit { opacity: 0; transition: opacity var(--d-base) var(--ease-out); }
+.sensor-orbit.on { opacity: 1; }
+.sensor::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgb(10 16 22 / .92) 0%, rgb(10 16 22 / .5) 34%, rgb(10 16 22 / 0) 58%); }
+.sensor figcaption { position: absolute; z-index: 1; left: var(--s-5); right: var(--s-5); bottom: var(--s-5); font-size: var(--t-lead); line-height: var(--t-lead-lh); color: var(--ink-1); max-width: 34ch; }
+@media (min-width: 600px) { .sensor { aspect-ratio: 16 / 9; } .sensor figcaption { left: auto; right: 48px; bottom: 48px; width: 36%; } .sensor::after { background: linear-gradient(270deg, rgb(10 16 22 / .9) 0%, rgb(10 16 22 / .55) 34%, rgb(10 16 22 / 0) 60%); } .sensor img, .sensor-orbit { object-position: 50% 50%; } }
+@media (min-width: 1280px) { .sensor { aspect-ratio: 21 / 9; } }
 .steps { display: grid; gap: 16px; }
 .step { display: grid; gap: 16px; }
 .step-vis { position: relative; aspect-ratio: 4 / 3; background: var(--surface-1); overflow: hidden; }

@@ -354,6 +354,76 @@ globalThis.RADAR_MEDIA = {
      ]
     }
    }
+  },
+  "hero": {
+   "w": 2688,
+   "h": 1520,
+   "ph": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAwCdASoYAA4APtE4sFMoIiWjmAEAGglnAAEd7+GgaTDeSEUJMgAA/v4Vlk9HOJKsekhYMpQdX5SNADMf5TWz/EpFdSScQcFNmiGk4vbgAA==",
+   "srcset": {
+    "avif": [
+     [
+      "assets/media/hero-road-720.avif",
+      720
+     ],
+     [
+      "assets/media/hero-road-1344.avif",
+      1344
+     ],
+     [
+      "assets/media/hero-road-2400.avif",
+      2400
+     ]
+    ],
+    "webp": [
+     [
+      "assets/media/hero-road-720.webp",
+      720
+     ],
+     [
+      "assets/media/hero-road-1344.webp",
+      1344
+     ],
+     [
+      "assets/media/hero-road-2400.webp",
+      2400
+     ]
+    ]
+   }
+  },
+  "sensor": {
+   "w": 2048,
+   "h": 1360,
+   "ph": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAwCdASoYABAAPtFUo0uoJKMhsAgBABoJQBOnKAAcbaCcTOgH4jYAAP7xC9PX8qZ1J5FwFnhGrpBbQET2cJ5IO0Vhd+LoVMKfr9jEDnBlzUIJS16aM+AA",
+   "srcset": {
+    "avif": [
+     [
+      "assets/media/sensor-720.avif",
+      720
+     ],
+     [
+      "assets/media/sensor-1344.avif",
+      1344
+     ],
+     [
+      "assets/media/sensor-2048.avif",
+      2048
+     ]
+    ],
+    "webp": [
+     [
+      "assets/media/sensor-720.webp",
+      720
+     ],
+     [
+      "assets/media/sensor-1344.webp",
+      1344
+     ],
+     [
+      "assets/media/sensor-2048.webp",
+      2048
+     ]
+    ]
+   }
   }
  },
  "remote": {
@@ -374,6 +444,9 @@ globalThis.RADAR_MEDIA = {
   },
   "hero_video": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_185953_61653942-3c10-48fb-b0df-a7d55081b77d.mp4",
   "hero_image": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_182514_4745ff7f-aa6d-4343-a63d-d2ef5b452449.png",
-  "concept_image": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_182517_5d6283af-836d-4a7f-a422-381604a872d3.png"
+  "concept_image": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_182517_5d6283af-836d-4a7f-a422-381604a872d3.png",
+  "hero_road": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_055442_15a4bdf5-6386-457f-b59a-bdc44e163264.png",
+  "sensor": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_055445_7858ac9b-05cc-4767-9e7e-9110c1a75383.png",
+  "sensor_orbit": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_055608_b37b86ff-b077-4f81-8adc-872716644aa4.mp4"
  }
 };

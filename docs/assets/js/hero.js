@@ -2,16 +2,17 @@
 // blur and draws the detection; on desktop the stage is pinned and the rain builds with scroll
 // while a readout shows each sensor's range shrinking (link budget of scripts/sensor_weather.py).
 import { $, C, DUR, FONT_TEXT, reduced, mulberry32, fitCanvas, loop, sweep, snap, isDesktop, TAU } from "./core.js";
-import { SCENARIOS, linkBudget, Z0 } from "./physics.js";
+import { linkBudget, Z0 } from "./physics.js";
 
-const SC = SCENARIOS.find((s) => s.id === "night-pedestrian");
-const IMG = { w: 1344, h: 752, posX: 0.5, posY: 0.6 };
+// hero still: generated night road (2688 × 1520), pedestrian with umbrella in the right third
+const SC = { box: [0.779, 0.4375, 0.856, 0.651] };
+const IMG = { w: 2688, h: 1520, posX: 0.5, posY: 0.6 };
 const NS = "http://www.w3.org/2000/svg";
 
 export function initHero() {
   const frame = $("#heroFrame"), sharp = $("#heroSharp"), band = $("#heroBand"), svg = $("#heroOverlay");
   const title = $("#heroTitle"), img = $("#heroImg"), drops = $("#heroDrops"), ph = $("#heroPh");
-  const M = window.RADAR_MEDIA && window.RADAR_MEDIA.local && window.RADAR_MEDIA.local.scenarios[SC.id];
+  const M = window.RADAR_MEDIA && window.RADAR_MEDIA.local && window.RADAR_MEDIA.local.hero;
   if (M && ph) ph.style.backgroundImage = `url(${M.ph})`;
   // headline: two fixed lines so animating the width axis can never re-wrap the text
   title.innerHTML = `<span style="display:block;white-space:nowrap">Seeing through</span><span style="display:block;white-space:nowrap">the rain</span>`;
@@ -21,6 +22,9 @@ export function initHero() {
   const pics = frame.querySelectorAll("picture");
   function view() {
     const W = frame.clientWidth, H = frame.clientHeight;
+    // portrait frames show the right part of the image so the pedestrian stays in view
+    IMG.posX = W / H < 1.1 ? 0.86 : W / H < 1.5 ? 0.7 : 0.5;
+    frame.querySelectorAll("img").forEach((im) => (im.style.objectPosition = `${IMG.posX * 100}% ${IMG.posY * 100}%`));
     // desktop: zoom about the left edge just enough that the pedestrian clears the headline column
     let z = 1; const ox = 0, oy = 0.62;
     if (isDesktop()) {
@@ -58,7 +62,7 @@ export function initHero() {
     if (smooth) for (const k of "xywh") smooth[k] += (b[k] - smooth[k]) * 0.25; else smooth = { ...b };
     const R = (v) => Math.round(v) + 0.5;
     const narrow = W < 520;
-    const label = narrow ? "Ped · 21 m" : "Pedestrian · 21 m";
+    const label = narrow ? "Ped · 35 m" : "Pedestrian · 35 m";
     const lh = 26, pad = 10, lw = label.length * 7.4 + pad * 2;
     let ly = b.y - lh - 6; if (ly < SAFE) ly = b.y + 6;
     let lx = Math.min(Math.max(b.x, SAFE), W - SAFE - lw);
