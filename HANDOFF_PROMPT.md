@@ -100,6 +100,24 @@ To do:
 - `models.js` (~339 KB gz) includes the parity set; the site could load a weights-only file to save ~66 KB (the export script writes `models.json`; the `.js` wrapper was made in an earlier chat).
 - Optional: a GitHub Action that runs `scripts/qa_screens.mjs` and uploads the screenshots.
 
+### 6.3 The video spec you must follow (from master prompt 8.7 and 5.4, condensed)
+- 1920×1080 at 30 fps, about 60 s, plus a 1080×1920 vertical cut. H.264 + AAC, loudness about −16 LUFS.
+- Camera rule from Serafim: the camera never rests on one thing for more than 1–1.5 s. Every shot moves continuously (push in, pull back, lateral drift, rise/fall, short arc), direction changes from shot to shot; average cut about 1.2 s. No static hold except the final logo (2 s). Moves stay small (scale 1.00 → 1.12, translate ≤ 4% of the frame) and are rounded to whole pixels every frame.
+- Safe areas: action safe 5%, title safe 10% (all text inside it). Vertical: text between 14% and 80% of the height and 8% from the sides. A `<SafeArea>`-style debug overlay must exist and be invisible in renders.
+- Every cut and every on-screen word lands on a word boundary of the voice-over (word timings in `docs/assets/tour.json`). Captions burnt in, two lines max, inside title safe.
+- The radar sweep (band 18% wide, easeSweep, 1.4 s) is the transition between the main chapters.
+- Music: royalty-free, ducked by 10 dB under the voice. Sound effects only on the sweep and the verdicts, at most 4 in total (optional).
+- Anti-jitter: only transform/opacity animate; fonts loaded before the first frame (`fonts.ts` uses delayRender); stills never change resolution inside a shot; no animated grain; captures made on a fixed clock with seeded randomness, so frame N is always identical.
+- Content order follows the voice: sensor orbit (0–3 s) → windshield clears ("Rain changes what a car can see") → physics instrument ("LiDAR scatters", "Radar keeps its range") → lab verdict where the standard model is fooled → chirp → map → network → results ("the hard test", 66% then 93%) → scenarios (drone, ship, warehouse robot, train on the matching words) → lab and physics ("Everything runs live in your browser. Try it, break it, and read the code.") → logo, "Seeing through the rain", zraza6.github.io/radar-dg-gdu, "Built by Serafim Raza, Automation, UTCN Cluj-Napoca".
+
+### 6.4 First steps for the new session, in order
+1. Clone `zraza6/radar-dg-gdu`, check out `redesign`, read this file and `README.md`.
+2. Run `npm test`, `python -m pytest -q tests` and `node tests/test_tokens.mjs`; report the results in Romanian.
+3. Reinstall the Emil Kowalski and Transitions.dev skills into `~/.claude/skills/` (section 5).
+4. `cd video && npm install`, serve `docs/` on :8765, finish the captures (6.1), render a few stills, show them to Serafim.
+5. Before any paid generation (music), give Serafim the cost and wait for his explicit "da".
+6. Render both cuts, QA, then ask Serafim before replacing `docs/assets/promo.mp4` and pushing to `main`.
+
 ## 7. Commands
 
 ```bash
