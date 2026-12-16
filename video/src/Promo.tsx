@@ -92,8 +92,10 @@ function camera(move: Move, u: number, zoom: number) {
 const ShotView: React.FC<{ shot: Shot; dur: number; prefix: string }> = ({ shot, dur, prefix }) => {
   const f = useCurrentFrame(), { width, height } = useVideoConfig();
   const u = Math.min(1, f / Math.max(1, dur));
-  const cam = camera(shot.move, u, shot.zoom || 1);
-  const [fx, fy] = shot.focus || [0.5, 0.5];
+  const vertical = prefix === "v-";
+  // vertical captures use the phone layout, so landscape focus points and zooms do not apply
+  const cam = camera(shot.move, u, vertical ? 1 : shot.zoom || 1);
+  const [fx, fy] = vertical ? [0.5, 0.5] : shot.focus || [0.5, 0.5];
   const tx = Math.round(cam.x * width), ty = Math.round(cam.y * height);
   const src = shot.src.startsWith("cap/") ? shot.src.replace("cap/", `cap/${prefix}`) : shot.src;
   // incoming chapter: revealed by the radar sweep (clip), same curve and duration as the website
