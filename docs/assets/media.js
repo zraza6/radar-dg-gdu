@@ -792,6 +792,11 @@ globalThis.RADAR_MEDIA = {
     "src": "assets/models/highway-rain.glb",
     "kb": 1687
    },
+   "night-pedestrian": {
+    "src": "assets/models/night-pedestrian.glb",
+    "kb": 1599,
+    "azimuth": 135
+   },
    "sensor": {
     "src": "assets/models/sensor.glb",
     "kb": 1021
