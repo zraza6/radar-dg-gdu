@@ -624,6 +624,29 @@
       "open_questions": [
         "full text not read; the 12 dB mitigation value remains an assumption"
       ]
+    },
+    {
+      "id": "chen-2006-microdoppler",
+      "type": "paper",
+      "title": "Micro-Doppler effect in radar: phenomenon, model, and simulation study",
+      "authors": [
+        "V. C. Chen",
+        "F. Li",
+        "S.-S. Ho",
+        "H. Wechsler"
+      ],
+      "year": 2006,
+      "identifier": "IEEE Transactions on Aerospace and Electronic Systems 42(1):2-21, doi:10.1109/TAES.2006.1603402",
+      "url": "https://doi.org/10.1109/TAES.2006.1603402",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record: journal, volume 42, issue 1, pages 2-21, year 2006, four authors. Abstract read through OpenAlex: besides the Doppler shift of the bulk motion, micro-motions of a target or its parts (vibration, rotation) induce Doppler modulations on the return, the micro-Doppler effect. Full text not read (closed access).",
+      "used_for": [
+        "night pedestrian scene: limb velocities shown as micro-Doppler arrows; the radar measures the component along its line of sight"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "full text not read; the walking rig's limb speeds are from our assumed gait, not from the paper"
+      ]
     }
   ]
 }

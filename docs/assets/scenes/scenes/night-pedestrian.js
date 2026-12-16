@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { SCENARIOS } from "../../js/physics.js";
 import { planScenario } from "../physics/timeline.js";
 import { cityStreet, car, pedestrian } from "../assets/library.js";
-import { radarBeam, rangeWalls, lidarCloud, carBox, SENSOR_NAME } from "../engine/parts.js";
+import { radarBeam, rangeWalls, lidarCloud, carBox, SENSOR_NAME, SENSOR_COLOR } from "../engine/parts.js";
 
 const NB = "\u202f";
 const S = SCENARIOS.find((s) => s.id === "night-pedestrian");
@@ -16,6 +16,7 @@ export const meta = {
     { key: "speed", label: "Speed", min: 30, max: 90, step: 5, unit: "km/h", value: S.speed },
     { key: "hazard", label: "Pedestrian steps out at", min: 20, max: 120, step: 5, unit: "m", value: 60 },
     { key: "brakeSensor", label: "Brakes on the detection of", options: [["radar", "Radar"], ["lidar", "LiDAR"], ["camera", "Camera"]], value: "radar" },
+    { key: "micro", label: "Limb velocities (micro-Doppler)", options: [["on", "Shown"], ["off", "Hidden"]], value: "on" },
   ],
 };
 const LANE = 3.5, EGO_Z = LANE / 2, WALK = 1.4, STEP_HZ = 0.9; // walking 1.4 m/s, gait cycle 0.9 Hz (≈1.8 steps/s); typical, assumed
@@ -29,6 +30,8 @@ export const sources = {
   physics: [
     { what: "Detection ranges at night (camera 45 m for a pedestrian, LiDAR 150 m, radar 120 m)", src: "sim-link-budget", kind: "simulated" },
     { what: "Walking speed 1.4 m/s and gait 0.9 Hz", src: null, kind: "assumed (typical values)" },
+    { what: "Moving limbs add Doppler modulations to the body's return (micro-Doppler)", src: "chen-2006-microdoppler", kind: "published" },
+    { what: "Limb speeds in the arrows: from the walking rig (assumed gait); the radar measures only the part along its line of sight", src: null, kind: "simulated" },
   ],
   behaviour: [{ what: "Reaction 0.5 s, 8 m/s² on a dry road", src: "assumption-braking", kind: "assumed" }],
   visual: [
@@ -57,6 +60,10 @@ export function create() {
   const parkedLeft = [10, 22, 40, 58].map(() => car({ color: "#353c44", facing: -1 }));
   scene.add(ego.group, person.group, ...parked.map((c) => c.group), ...parkedLeft.map((c) => c.group));
   const beam = radarBeam(); scene.add(beam);
+  // micro-Doppler: velocity arrows at the feet and hands (length = speed × ARROW_S), radar colour
+  const ARROW_S = 0.3, DT = 0.02;
+  const arrows = Array.from({ length: 4 }, () => { const a = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, SENSOR_COLOR.radar, 0.08, 0.05); scene.add(a); return a; });
+  let micro = { limb: 0, body: 0, radial: 0 };
   const walls = rangeWalls(scene, 2 * LANE), lidar = lidarCloud(scene);
   let kerbZ = LANE + 2.2;
 
@@ -87,8 +94,18 @@ export function create() {
     ego.lights.tail.emissiveIntensity = braking && plan.speedAt(t) > 0 ? 2.2 : 0.4;
     head.position.set(x - 0.1, 0.7, EGO_Z); head.target.position.set(x + 35, 0, EGO_Z);
     const z = pedZ(t), walking = Math.abs(z) < kerbZ;
-    person.group.position.set(params.hazard + 0.15, walking ? 0 : 0.15, z);
-    person.setPose(walking ? t * STEP_HZ : 0);
+    // limb positions a moment earlier, for the velocities (finite difference over DT)
+    const poseAt = (tt) => { const zz = pedZ(tt), w = Math.abs(zz) < kerbZ; person.group.position.set(params.hazard + 0.15, w ? 0 : 0.15, zz); person.setPose(w ? tt * STEP_HZ : 0); person.group.updateMatrixWorld(true); return person.ends(); };
+    const e0 = poseAt(Math.max(0, t - DT)), e1 = poseAt(t);
+    const radarAt = new THREE.Vector3(x, 0.5, EGO_Z), show = params.micro === "on" && walking && t >= DT;
+    micro = { limb: 0, body: walking ? WALK : 0, radial: 0 };
+    arrows.forEach((a, i) => {
+      const v = e1[i].clone().sub(e0[i]).divideScalar(DT), sp = v.length();
+      a.visible = show && sp > 0.05;
+      if (!a.visible) return;
+      a.position.copy(e1[i]); a.setDirection(v.clone().normalize()); a.setLength(Math.max(0.12, sp * ARROW_S), 0.08, 0.05);
+      if (sp > micro.limb) micro = { ...micro, limb: sp, radial: Math.abs(v.dot(e1[i].clone().sub(radarAt).normalize())) };
+    });
     // the six lamps nearest the car
     [...lampXs].sort((a, b) => Math.abs(a[0] - x - 20) - Math.abs(b[0] - x - 20)).slice(0, 6).forEach(([lx, lz], i) => lampLights[i].position.set(lx, 7.5, lz - Math.sign(lz) * 0.8));
     const boxes = [...worldBoxes, { id: "hazard", rho: 1, min: [params.hazard, 0, z - 0.25], max: [params.hazard + 0.3, 1.75, z + 0.25] },
@@ -118,9 +135,10 @@ export function create() {
       ? `At t${NB}=${NB}${past.at(-1).t.toFixed(2)}${NB}s: ${past.at(-1).label}. At ${params.speed}${NB}km/h on a dry road the car needs ${Math.round(plan.stopDistance)}${NB}m to stop.`
       : `At night, a pedestrian in dark clothes steps out ${params.hazard}${NB}m ahead. Press play.`;
   };
-  const note = () => plan.stopDistance > plan.ranges.camera
+  const microNote = () => params.micro === "on" && micro.limb > 0 ? ` Fastest limb now ${micro.limb.toFixed(1)}${NB}m/s (body ${micro.body.toFixed(1)}${NB}m/s); along the radar's line of sight only ${micro.radial.toFixed(1)}${NB}m/s, because the pedestrian crosses the beam.` : "";
+  const note = () => (plan.stopDistance > plan.ranges.camera
     ? `At ${params.speed}${NB}km/h the car needs ${Math.round(plan.stopDistance)}${NB}m to stop, more than the ${Math.round(plan.ranges.camera)}${NB}m the camera sees at night.`
-    : `At ${params.speed}${NB}km/h the stopping distance (${Math.round(plan.stopDistance)}${NB}m) is still shorter than the camera's night range (${Math.round(plan.ranges.camera)}${NB}m).`;
+    : `At ${params.speed}${NB}km/h the stopping distance (${Math.round(plan.stopDistance)}${NB}m) is still shorter than the camera's night range (${Math.round(plan.ranges.camera)}${NB}m).`) + microNote();
   const footnote = () => `To scale in metres. The camera's night range for a pedestrian (${Math.round(plan.ranges.camera)} m) is an assumed value for low beams and street lighting; LiDAR and radar bring their own illumination.`;
   const setEgoVisible = (on) => { ego.group.visible = on; };
 

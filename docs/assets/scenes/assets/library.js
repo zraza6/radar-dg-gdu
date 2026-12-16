@@ -259,7 +259,8 @@ export function pedestrian({ cloth = "#23272c", skin = "#8a6b5a" } = {}) {
     const a = cap(r, upper, mat); a.position.y = -upper / 2 - r; hip.add(a);
     const knee = new THREE.Group(); knee.position.y = -upper - 2 * r; hip.add(knee);
     const b = cap(r * 0.9, lower, mat); b.position.y = -lower / 2 - r; knee.add(b);
-    return { hip, knee };
+    const end = new THREE.Object3D(); end.position.y = -lower - 2 * r; knee.add(end); // foot or hand
+    return { hip, knee, end };
   };
   const legs = [limb(0, 0.92, -0.1, 0.07, 0.3, 0.3, clothM), limb(0, 0.92, 0.1, 0.07, 0.3, 0.3, clothM)];
   const arms = [limb(0, 1.45, -0.23, 0.05, 0.22, 0.2, clothM), limb(0, 1.45, 0.23, 0.05, 0.22, 0.2, clothM)];
@@ -275,7 +276,9 @@ export function pedestrian({ cloth = "#23272c", skin = "#8a6b5a" } = {}) {
     torso.position.y = 1.22 + 0.02 * Math.cos(2 * phase * 2 * Math.PI); // vertical bob twice per cycle
   }
   setPose(0);
-  return { group: g, setPose };
+  // world positions of the feet and hands (left foot, right foot, left hand, right hand)
+  const ends = () => [legs[0], legs[1], arms[0], arms[1]].map((l) => l.end.getWorldPosition(new THREE.Vector3()));
+  return { group: g, setPose, ends };
 }
 
 /** A generic panel van (5.2 × 2.0 × 2.2 m; typical). Origin at the front bumper, facing +x. */
