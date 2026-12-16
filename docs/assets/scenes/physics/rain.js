@@ -1,6 +1,7 @@
 // Rain drops for the scenes. Sizes follow the Marshall–Palmer distribution and fall speeds the
 // Atlas, Srivastava and Sekhon (1973) fit. Pure functions; positions are closed-form in time so
-// any frame can be evaluated exactly. Sources: research/sources.json (marshall-palmer-1948, atlas-1973).
+// any frame can be evaluated exactly. Sources: research/sources.json (marshall-palmer-1948, atlas-1973;
+// bibliographic details verified via Crossref, coefficients still to be read in the original articles).
 //   N(D) = N0 · exp(−Λ·D),  N0 = 8000 m⁻³·mm⁻¹,  Λ = 4.1 · R^(−0.21) mm⁻¹  (R in mm/h, D in mm)
 //   v(D) = 9.65 − 10.3 · exp(−0.6·D)  m/s   (D in mm, valid for about 0.1–6 mm)
 

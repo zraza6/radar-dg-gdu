@@ -392,6 +392,49 @@
       "open_questions": [
         "find a road-design standard for lane width and marking dimensions"
       ]
+    },
+    {
+      "id": "marshall-palmer-1948",
+      "type": "paper",
+      "title": "The distribution of raindrops with size",
+      "authors": [
+        "J. S. Marshall",
+        "W. Mc K. Palmer"
+      ],
+      "year": 1948,
+      "identifier": "Journal of Meteorology 5(4):165-166, doi:10.1175/1520-0469(1948)005<0165:TDORWS>2.0.CO;2",
+      "url": "https://doi.org/10.1175/1520-0469(1948)005%3C0165:TDORWS%3E2.0.CO;2",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record (api.crossref.org/works/<DOI>, HTTP 200): title, authors, journal, volume, issue, pages and year match. The article text itself was not read: doi.org redirects to journals.ametsoc.org, which is not reachable from the cloud session.",
+      "used_for": [
+        "rain drop-size distribution in the scenes: N(D) = N0 exp(-Lambda D), N0 = 8000 m^-3 mm^-1, Lambda = 4.1 R^-0.21 mm^-1"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "read N0 = 0.08 cm^-4 and Lambda = 41 R^-0.21 cm^-1 in the article (journals.ametsoc.org)"
+      ]
+    },
+    {
+      "id": "atlas-1973",
+      "type": "paper",
+      "title": "Doppler radar characteristics of precipitation at vertical incidence",
+      "authors": [
+        "D. Atlas",
+        "R. C. Srivastava",
+        "R. S. Sekhon"
+      ],
+      "year": 1973,
+      "identifier": "Reviews of Geophysics 11(1):1-35, doi:10.1029/RG011i001p00001",
+      "url": "https://doi.org/10.1029/RG011i001p00001",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record (HTTP 200): title, authors, journal, volume, issue, pages and year match; the abstract is a review of Doppler measurement of rain and snow. The article text was not read: doi.org redirects to agupubs.onlinelibrary.wiley.com, not reachable from the cloud session.",
+      "used_for": [
+        "rain drop fall speed in the scenes: v(D) = 9.65 - 10.3 exp(-0.6 D) m/s, D in mm"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "read the fall-speed fit in the article (agupubs.onlinelibrary.wiley.com)"
+      ]
     }
   ]
 }

@@ -9,8 +9,8 @@ enough: one scene module, one physics module, a small page script.
   Closed-form motion, so any time t is exact. Tested against the braking formula
   (`tests/test_scene_physics.mjs`: 13 scenarios × 5 distances × 3 braking sensors).
 - `physics/rain.js` — Marshall–Palmer drop sizes, Atlas fall speeds, a drawn fraction that is
-  stated on screen (`tests/test_rain.mjs`). Both references are still waiting for verification
-  (doi.org and Crossref are blocked in the cloud session).
+  stated on screen (`tests/test_rain.mjs`). Both references are registered (bibliographic details verified via Crossref);
+  their coefficients are still to be read in the original articles.
 - `assets/library.js` — road, barrier, guard rail, gantry and a generic car, built in code at
   typical dimensions (`typical-dimensions` in the source register).
 - `scenes/highway-rain.js` — the first scenario scene: `setParams`, `setTime(t)`, `labels(t)`,
