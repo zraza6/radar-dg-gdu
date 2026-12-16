@@ -26,6 +26,10 @@ enough: one scene module, one physics module, a small page script.
   real lamp lights moved to the lamps nearest the car, a low-beam spot light, an articulated
   pedestrian with a sinusoidal walk cycle; speed and braking-sensor choices (90 km/h with camera
   braking hits at 37 km/h, checked by hand and by test).
+- `scenes/rail.js` — level crossing at dusk in snow (library `railLine()`, `levelCrossing()`,
+  `train()`, `RAIL_TOP`). The stalled car stands across the track; the "Stopping distance" label
+  rides ahead of the train until the brakes come on. The top view thins the fog so a kilometre of
+  line is readable (declared in the scene's sources).
 - `scenes/parking.js` — underground car park (library `carPark()`, `kidsBike()`), reversing. The
   roof LiDAR scans 360° (`lidarCloud(scene, { hFov: 360, hStep: 0.4 })`) and the car's own body is a
   `self` box: it blocks rays and gives no return. The blind zone behind the bumper is computed in the

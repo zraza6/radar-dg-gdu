@@ -135,7 +135,7 @@ export const SCENARIOS = [
   { id: "warehouse", world: "indoor", vehicle: "robot", title: "Dusty warehouse", hard: "A worker steps into a robot’s aisle through airborne dust.", target: "worker", speed: 8, rain: 0, fog: 30, snow: 0, interf: 0, light: "tunnel", dust: true,
     lesson: "Dust is fog for light. LiDAR scanners and cameras lose range, while radar barely notices." },
   { id: "rail", world: "rail", vehicle: "train", title: "Level crossing in snow", hard: "A car stalled on the tracks, with a train that needs about {stop} m to stop.", target: "stalled", speed: 100, rain: 0, fog: 55, snow: 4, interf: 0, light: "dusk",
-    lesson: "The train needs about {stop} m to stop from {speed} km/h in snow, more than any onboard sensor sees. Crossings get their own radar that warns the train." },
+    lesson: "The train needs about {stop} m to stop from {speed} km/h in snow, more than any onboard sensor sees. Some crossings have trackside obstacle detection that can warn the train; it is not modelled here." },
 ];
 export const WORLD_NAME = { road: "Road", air: "Air", sea: "Sea", indoor: "Indoor", rail: "Rail" };
 export function weatherOf(s, over = {}) {

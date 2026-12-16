@@ -516,3 +516,153 @@ export function kidsBike({ color = "#d0313d" } = {}) {
   tube([0, 0.1, -0.05], [0.0, 0.3, -0.05], 0.01, steel); // pedal crank pointing up
   return { group: g, half: [0.36, 0.35, 0.68] };
 }
+
+/** rail top above the ground: ballast, sleeper and rail stacked (typical, assumed) */
+export const RAIL_TOP = 0.62;
+
+/**
+ * A single electrified track along +x on a snowy plain (typical dimensions, assumed): standard
+ * gauge 1.435 m, sleepers every 0.6 m, a ballast bed, catenary masts every 60 m with contact and
+ * messenger wires, and snow-laden conifers. Returns the group and LiDAR boxes for the masts.
+ */
+export function railLine({ x0 = -120, x1 = 1400, seed = 31, mastEvery = 60 } = {}) {
+  const g = new THREE.Group(), L = x1 - x0, cx = (x0 + x1) / 2, boxes = [], m4 = new THREE.Matrix4();
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  const snowM = grassMat(L, 240); snowM.color.set("#ffffff"); snowM.emissive = new THREE.Color("#5d636b");
+  add(new THREE.PlaneGeometry(L, 240).rotateX(-Math.PI / 2), snowM, cx, -0.02, 0);
+  // ballast bed: trapezoid 4.4 m at the foot, 3.0 m at the top, 0.35 m high, dusted with snow
+  const bed = new THREE.Shape(); bed.moveTo(-2.2, 0); bed.lineTo(2.2, 0); bed.lineTo(1.5, 0.35); bed.lineTo(-1.5, 0.35); bed.closePath();
+  const bedGeo = new THREE.ExtrudeGeometry(bed, { depth: L, bevelEnabled: false }).rotateY(Math.PI / 2); // z-y section, extruded along x
+  add(bedGeo, new THREE.MeshStandardMaterial({ color: "#b9bcc0", roughness: 1 }), x0, 0, 0);
+  const n = Math.floor(L / 0.6), sl = new THREE.InstancedMesh(box(0.26, 0.16, 2.6), new THREE.MeshStandardMaterial({ color: "#8a857e", roughness: 0.95 }), n);
+  for (let i = 0; i < n; i++) sl.setMatrixAt(i, m4.makeTranslation(x0 + 0.3 + i * 0.6, 0.38, 0));
+  g.add(sl);
+  const railM = new THREE.MeshStandardMaterial({ color: "#8e9399", roughness: 0.35, metalness: 0.85 });
+  for (const s of [-1, 1]) add(box(L, 0.16, 0.07), railM, cx, RAIL_TOP - 0.08, s * (1.435 / 2 + 0.035)); // gauge between inner faces
+  // catenary: masts on the left (z = −3.2), cantilever arm, contact wire 5.5 m and messenger 6.8 m above rail
+  const mastM = new THREE.MeshStandardMaterial({ color: "#7d848b", roughness: 0.6, metalness: 0.5 });
+  const nm = Math.floor(L / mastEvery) + 1, mast = new THREE.InstancedMesh(box(0.3, 7.6, 0.3), mastM, nm), arm = new THREE.InstancedMesh(box(0.1, 0.1, 3.4), mastM, nm);
+  for (let i = 0; i < nm; i++) {
+    const x = x0 + i * mastEvery;
+    mast.setMatrixAt(i, m4.makeTranslation(x, 3.8, -3.2)); arm.setMatrixAt(i, m4.makeTranslation(x, RAIL_TOP + 6.8, -1.6));
+    boxes.push({ id: "mast", rho: 0.6, min: [x - 0.15, 0, -3.35], max: [x + 0.15, 7.6, -3.05] });
+  }
+  g.add(mast, arm);
+  const wireM = new THREE.LineBasicMaterial({ color: "#2a2e33" });
+  for (const y of [5.5, 6.8]) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x0, RAIL_TOP + y, 0), new THREE.Vector3(x1, RAIL_TOP + y, 0)]), wireM));
+  // conifers with snow, seeded, 12–90 m from the track
+  let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const crown = new THREE.ConeGeometry(1.8, 7, 7), trunk = new THREE.CylinderGeometry(0.2, 0.28, 2, 6), nT = Math.floor(L / 4);
+  const cm = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ color: "#5b6b62", roughness: 1 }), nT);
+  const tm = new THREE.InstancedMesh(trunk, new THREE.MeshStandardMaterial({ map: texture("bark", 1, 2), color: "#c9c2bb", roughness: 1 }), nT);
+  for (let i = 0; i < nT; i++) {
+    const side = rnd() < 0.5 ? -1 : 1, x = x0 + rnd() * L, z = side * (12 + rnd() * 78), k = 0.7 + rnd() * 0.8;
+    cm.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, 2 + 3.5 * k, z), new THREE.Quaternion(), new THREE.Vector3(k, k, k)));
+    tm.setMatrixAt(i, m4.makeTranslation(x, 1, z));
+  }
+  g.add(cm, tm);
+  return { group: g, boxes };
+}
+
+/**
+ * A level crossing centred at x = xc: a road across the track (6.5 m), half barriers lowered on the
+ * right of each approach, St Andrew's crosses and twin red lights. setTime(t) alternates the lights
+ * (about 1 Hz; illustrative). Returns the group, its LiDAR boxes and setTime.
+ */
+export function levelCrossing(xc, { road = 6.5 } = {}) {
+  const g = new THREE.Group(), boxes = [];
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  const roadM = asphalt(0, road, 160); roadM.color.set("#ffffff"); roadM.emissive = new THREE.Color("#3a3f45"); // slush-covered
+  add(new THREE.PlaneGeometry(road, 160).rotateX(-Math.PI / 2), roadM, xc, 0.01, 0);
+  // the road rises to rail level over the track (ramps 4 m each side, then a level deck)
+  const deckM = new THREE.MeshStandardMaterial({ color: "#9a9ea3", roughness: 0.9 });
+  add(box(road, RAIL_TOP - 0.04, 5), deckM, xc, (RAIL_TOP - 0.04) / 2, 0);
+  for (const s of [-1, 1]) { const r = add(box(road, 0.06, 4.1), deckM, xc, (RAIL_TOP - 0.04) / 2, s * 4.5); r.rotation.x = s * Math.atan((RAIL_TOP - 0.04) / 4); }
+  add(box(road, 0.06, 3.2), new THREE.MeshStandardMaterial({ color: "#55595e", roughness: 0.9 }), xc, RAIL_TOP - 0.03, 0); // crossing panels
+  const stripe = (() => { const c = document.createElement("canvas"); c.width = 128; c.height = 8; const x = c.getContext("2d");
+    for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? "#f2f2f2" : "#d42a2a"; x.fillRect(i * 16, 0, 16, 8); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const postM = new THREE.MeshStandardMaterial({ color: "#d9dcdf", roughness: 0.6 }), boomM = new THREE.MeshStandardMaterial({ map: stripe, roughness: 0.5 });
+  const lamps = [];
+  for (const s of [-1, 1]) {
+    const px = xc - s * (road / 2 + 0.8), pz = s * 4.2; // post beside the road, beyond the track's kinematic envelope
+    add(box(0.2, 1.1, 0.2), postM, px, 0.55, pz);
+    add(box(0.12, 0.12, road / 2 + 0.4).translate(0, 0, -s * (road / 4)), boomM, px, 1.0, pz).position.x = px; // lowered boom over half the road
+    boxes.push({ id: "barrier", rho: 0.6, min: [px - 0.1, 0, Math.min(pz, pz - s * (road / 2 + 0.4))], max: [px + 0.1, 1.1, Math.max(pz, pz - s * (road / 2 + 0.4))] });
+    // signal post: St Andrew's cross and two red lamps
+    const sx = xc - s * (road / 2 + 1.6), sz = s * 3.4;
+    add(box(0.1, 3.2, 0.1), postM, sx, 1.6, sz);
+    for (const a of [1, -1]) { const b = add(box(0.04, 0.16, 1.1), new THREE.MeshStandardMaterial({ color: "#f2f2f2", roughness: 0.5, emissive: "#3a1010" }), sx, 2.9, sz); b.rotation.x = a * Math.PI / 4; }
+    for (const dz of [-0.28, 0.28]) {
+      const m = new THREE.MeshStandardMaterial({ color: "#3a0c0c", emissive: "#ff2a1a", emissiveIntensity: 0 });
+      add(new THREE.CircleGeometry(0.11, 20).rotateY(-s * Math.PI / 2), m, sx - s * 0.06, 2.2, sz + dz); lamps.push(m);
+    }
+    boxes.push({ id: "signal", rho: 0.6, min: [sx - 0.05, 0, sz - 0.6], max: [sx + 0.05, 3.3, sz + 0.6] });
+  }
+  const setTime = (t) => lamps.forEach((m, i) => { m.emissiveIntensity = (Math.floor(t * 2) + i) % 2 ? 4 : 0.1; });
+  setTime(0);
+  return { group: g, boxes, setTime };
+}
+
+/**
+ * A two-car electric regional train (each car 26 m × 2.9 m, roof 3.9 m above the rail; typical,
+ * assumed), generic livery. Origin at the nose tip on the rail top, facing +x. Front lights in the
+ * usual triangle, red tail lights at the back, bogies with wheels, a pantograph. Returns the group,
+ * its length, the light materials and the wheels (rotate about z).
+ */
+export function train({ cars = 2, carLen = 26, gap = 1 } = {}) {
+  const g = new THREE.Group(), W = 2.9, wheels = [];
+  const body = new THREE.MeshStandardMaterial({ color: "#e8eaec", roughness: 0.35, metalness: 0.3 });
+  const band = new THREE.MeshStandardMaterial({ color: "#1f6f86", roughness: 0.4 });
+  const glass = new THREE.MeshStandardMaterial({ color: "#0c1116", roughness: 0.08, metalness: 0.3 });
+  const dark = new THREE.MeshStandardMaterial({ color: "#2a2d31", roughness: 0.8 });
+  const ext = (shape, depth, mat, bevel = 0.06) => { const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 10 }); geo.translate(0, 0, -depth / 2); const m = new THREE.Mesh(geo, mat); g.add(m); return m; };
+  const L = cars * carLen + (cars - 1) * gap;
+  for (let c = 0; c < cars; c++) {
+    const xf = -c * (carLen + gap), xr = xf - carLen, nose = c === 0, rearNose = cars > 1 && c === cars - 1;
+    // side profile: a cab (rounded lower front, raked windscreen) at each end of the unit
+    const sh = new THREE.Shape();
+    sh.moveTo(xf, 0.65);
+    if (nose) { sh.quadraticCurveTo(xf + 0.12, 1.5, xf - 0.25, 2.25); sh.lineTo(xf - 1.75, 3.62); sh.quadraticCurveTo(xf - 2.1, 3.9, xf - 2.6, 3.9); }
+    else { sh.lineTo(xf, 3.75); sh.quadraticCurveTo(xf, 3.9, xf - 0.2, 3.9); }
+    if (rearNose) { sh.lineTo(xr + 2.6, 3.9); sh.quadraticCurveTo(xr + 2.1, 3.9, xr + 1.75, 3.62); sh.lineTo(xr + 0.25, 2.25); sh.quadraticCurveTo(xr - 0.12, 1.5, xr, 0.65); }
+    else { sh.lineTo(xr + 0.2, 3.9); sh.quadraticCurveTo(xr, 3.9, xr, 3.75); sh.lineTo(xr, 0.65); }
+    sh.closePath();
+    ext(sh, W - 0.12, body);
+    // windscreens: a strip just outside the raked line (offset 5 cm along its outward normal, beyond the 6 cm bevel less its own 3 cm)
+    const screen = (p1, p2, sgn) => {
+      const d = [p2[0] - p1[0], p2[1] - p1[1]], k = Math.hypot(...d), nx = sgn * d[1] / k, ny = -sgn * d[0] / k;
+      const ws = new THREE.Shape(); ws.moveTo(p1[0] + 0.05 * nx, p1[1] + 0.05 * ny); ws.lineTo(p2[0] + 0.05 * nx, p2[1] + 0.05 * ny); ws.lineTo(p2[0] - 0.15 * nx, p2[1] - 0.15 * ny); ws.lineTo(p1[0] - 0.15 * nx, p1[1] - 0.15 * ny); ws.closePath();
+      ext(ws, W - 0.5, glass, 0.03);
+    };
+    if (nose) {
+      screen([xf - 0.33, 2.32], [xf - 1.7, 3.58], 1);
+      // lights: two low, one high (the usual triangle)
+      const lm = new THREE.MeshStandardMaterial({ color: "#fffbe8", emissive: "#fff3d0", emissiveIntensity: 3 });
+      for (const [y, z] of [[1.05, -0.95], [1.05, 0.95], [2.1, 0]]) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.1, 20).rotateY(Math.PI / 2), lm); l.position.set(xf + (y > 2 ? -0.06 : 0.13), y, z); /* just outside the bevelled nose */ g.add(l); }
+      g.userData.head = lm;
+    }
+    if (rearNose) screen([xr + 0.33, 2.32], [xr + 1.7, 3.58], -1);
+    // livery band and side windows (both sides)
+    for (const s of [-1, 1]) {
+      const bl = carLen - (nose ? 2.6 : 0.4) - (rearNose ? 2.6 : 0.4); const bm = new THREE.Mesh(box(bl, 0.28, 0.02), band); bm.position.set(xr + (rearNose ? 2.6 : 0.4) + bl / 2, 1.55, s * (W / 2 + 0.01)); g.add(bm);
+      for (let wx = xf - (nose ? 4.5 : 2.5); wx > xr + (rearNose ? 4.5 : 2); wx -= 2.2) { const w = new THREE.Mesh(box(1.6, 0.9, 0.02), glass); w.position.set(wx, 2.55, s * (W / 2 + 0.012)); g.add(w); }
+      for (const dx of [nose ? 6.5 : 6, carLen - 6]) { const d = new THREE.Mesh(box(1.3, 2.0, 0.02), dark); d.position.set(xf - dx, 1.75, s * (W / 2 + 0.013)); g.add(d); }
+    }
+    // bogies with two wheelsets each (wheel radius 0.42 m)
+    for (const bx of [xf - 3.2, xr + 3.2]) {
+      const bg = new THREE.Mesh(box(2.6, 0.45, 2.2), dark); bg.position.set(bx, 0.42, 0); g.add(bg);
+      for (const ax of [-0.9, 0.9]) for (const s of [-1, 1]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 20).rotateX(Math.PI / 2), dark); wh.position.set(bx + ax, 0.42, s * 0.72); g.add(wh); wheels.push(wh); }
+    }
+    if (c < cars - 1) { const gw = new THREE.Mesh(box(gap + 0.2, 3.0, 2.3), dark); gw.position.set(xr - gap / 2, 2.2, 0); g.add(gw); }
+    if (c === 1 || cars === 1) { // pantograph on the roof
+      const pm = new THREE.MeshStandardMaterial({ color: "#3c4146", metalness: 0.6, roughness: 0.4 });
+      const base = new THREE.Mesh(box(1.4, 0.2, 1.4), pm); base.position.set(xf - carLen / 2, 4.0, 0); g.add(base);
+      for (const [a, y] of [[0.5, 4.55], [-0.5, 5.25]]) { const arm = new THREE.Mesh(box(1.6, 0.06, 0.06), pm); arm.position.set(xf - carLen / 2, y, 0); arm.rotation.z = a; g.add(arm); }
+      const head = new THREE.Mesh(box(0.1, 0.06, 1.8), pm); head.position.set(xf - carLen / 2 - 0.1, 5.5, 0); g.add(head);
+    }
+  }
+  const tail = new THREE.MeshStandardMaterial({ color: "#5a0f0f", emissive: "#ff2a1a", emissiveIntensity: 2 });
+  for (const z of [-0.95, 0.95]) { const t = new THREE.Mesh(new THREE.CircleGeometry(0.09, 16).rotateY(-Math.PI / 2), tail); t.position.set(-L - 0.07, 1.05, z); g.add(t); }
+  return { group: g, length: L, head: g.userData.head, wheels };
+}
