@@ -1,0 +1,37 @@
+{
+  "$comment": "Direction A 'Instrument' — exploration tokens. Become brand/tokens.json when the v2 site is built (M6).",
+  "font": {
+    "family": "STR Sans",
+    "file": "../../brand/fonts/STRSans-Variable.woff2",
+    "axes": { "wdth": [75, 100], "wght": [100, 700] },
+    "fallback": "ui-sans-serif, system-ui, sans-serif",
+    "readout": { "wdth": 75, "wght": 500, "feature": "tnum" }
+  },
+  "night": {
+    "ground": "#0A0E13", "surface1": "#10161D", "surface2": "#161E27", "raised": "#1E2833", "line": "#2A3644",
+    "ink1": "#EEF2F6", "ink2": "#B5C0CB", "ink3": "#8C99A6", "graticule": "rgb(238 242 246 / 0.06)"
+  },
+  "day": {
+    "ground": "#F6F5F1", "surface1": "#EDEBE5", "line": "#D6D2C8",
+    "ink1": "#14181C", "ink2": "#424A52", "ink3": "#626B74"
+  },
+  "signal": {
+    "radar": "#56C2FF", "lidar": "#FF8A66", "camera": "#E9D27C", "robust": "#B469FF",
+    "standard": "#8C99A6", "ok": "#4AD39E", "bad": "#FF6474"
+  },
+  "type": {
+    "viewport": [360, 1440],
+    "display": { "min": 48, "max": 112, "lh": 0.94, "wdth": 75, "wght": 560, "tracking": -0.015 },
+    "h2":      { "min": 26, "max": 44, "lh": 1.08, "wdth": 82, "wght": 520 },
+    "h3":      { "min": 19, "max": 24, "lh": 1.2, "wdth": 100, "wght": 600 },
+    "lead":    { "min": 18, "max": 21, "lh": 1.45, "wdth": 100, "wght": 400 },
+    "body":    { "min": 16, "max": 17.5, "lh": 1.55, "wdth": 100, "wght": 400 },
+    "small":   { "min": 13, "max": 14, "lh": 1.4, "wdth": 100, "wght": 450 },
+    "micro":   { "min": 11.5, "max": 12, "lh": 1.3, "wdth": 88, "wght": 500 },
+    "readout": { "min": 40, "max": 96, "lh": 1.0, "wdth": 75, "wght": 450 }
+  },
+  "space": [4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192],
+  "radius": { "control": 6, "panel": 10 },
+  "motion": { "out": [0.22, 1, 0.36, 1], "inOut": [0.65, 0, 0.35, 1], "sweep": [0.45, 0.05, 0.25, 1],
+              "micro": 120, "short": 220, "base": 380, "long": 680 }
+}

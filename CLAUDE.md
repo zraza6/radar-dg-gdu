@@ -2,7 +2,7 @@
 
 ## Non-negotiables (read first)
 1. Never invent a source, number, quote, repository or dataset. Every number on the site is
-   generated (`data-stat`), cited (`data-src`) or labelled simulated / assumed.
+   generated (`data-stat`), cited (`data-src`) or labelled published / simulated / assumed.
    The source register is `research/sources.json`.
 2. Numbers come from code: `results/*.json`, `scripts/`, `docs/assets/js/physics.js`.
    Never type them by hand into copy, scenes or the film.

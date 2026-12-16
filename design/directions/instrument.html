@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direction board — Instrument</title>
+<link rel="preload" href="../../brand/fonts/STRSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="instrument.css">
+<script src="../../docs/assets/results.js"></script>
+</head>
+<body>
+<header class="board-head">
+  <h2>Direction A, Instrument</h2>
+  <p>A design study for the new site, built in code with the project's real numbers. Every figure on this page is computed from <span class="nowrap">physics.js</span>, the result files or the source register. Not part of the public site.</p>
+</header>
+
+<section class="frame" aria-labelledby="f1">
+  <header><h3 id="f1">Opening</h3><p>Type over a dark, measured scene. The top view below stands in for the 3D opening scene until the engine renders it; its distances are to scale.</p></header>
+  <div class="hero grat">
+    <div class="hero-text">
+      <h1>Seeing through the rain</h1>
+      <p class="lead">How radar keeps seeing when the weather turns, and why its neural network still has to learn weather it has never seen.</p>
+      <div class="actions"><button class="btn primary" type="button">Explore the scenes</button><button class="btn" type="button">Watch the film</button></div>
+    </div>
+    <canvas id="heroCanvas" role="img" aria-label="Top view of a street at 25 millimetres per hour of rain with the detection ranges of camera, LiDAR and radar"></canvas>
+    <p class="footnote" id="heroNote"></p>
+  </div>
+</section>
+
+<section class="frame" aria-labelledby="f2">
+  <header><h3 id="f2">Scene stage</h3><p>The densest view on the site: a scene, its timeline, views, parameters, the readout and an open source popover. Press play.</p></header>
+  <div class="stage">
+    <div class="stage-view grat">
+      <canvas id="stageCanvas" role="img" aria-label="Top view of the highway scenario"></canvas>
+      <div class="views" role="group" aria-label="Camera view">
+        <button type="button" aria-pressed="false">Orbit</button><button type="button" aria-pressed="true">Top</button><button type="button" aria-pressed="false">Driver</button><button type="button" aria-pressed="false">Sensor</button>
+      </div>
+    </div>
+    <div class="timebar">
+      <button class="icon-btn" id="play" type="button" aria-label="Play the scene"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M8 5.5v13l10.5-6.5z"/></svg></button>
+      <span class="time num" id="time" aria-live="off">0.00 s</span>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Scene time" aria-valuemin="0" aria-valuenow="0">
+        <div class="track-line"></div><div class="track-fill" id="fill"></div><div class="handle" id="handle"></div>
+      </div>
+      <button class="icon-btn step" id="next" type="button" aria-label="Next event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 6l7 6-7 6M17 6v12"/></svg></button>
+      <select class="speed" id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <div class="stage-below">
+      <div class="readout-box">
+        <p id="sentence" aria-live="polite"></p>
+        <div class="ranges" id="ranges"></div>
+      </div>
+      <div class="panel">
+        <div class="param"><label for="rain">Rain rate <output id="rainOut" class="num"></output></label><input id="rain" type="range" min="0" max="100" step="1" value="40"></div>
+        <div class="param"><label for="hazard">Car ahead at <output id="hazOut" class="num"></output></label><input id="hazard" type="range" min="60" max="300" step="5" value="200"></div>
+        <div class="layers" role="group" aria-label="Layers"><label><input type="checkbox" checked> Ranges</label><label><input type="checkbox" checked> Rain</label><label><input type="checkbox" checked> Ruler</label><label><input type="checkbox"> Good-conditions ghost</label></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="frame" aria-labelledby="f3">
+  <header><h3 id="f3">Chart</h3><p>The title states the finding; colour encodes the model; uncertainty is always drawn.</p></header>
+  <figure class="chart">
+    <h2 id="chartTitle"></h2>
+    <svg id="chart" role="img" aria-labelledby="chartTitle"></svg>
+    <figcaption class="small src">Simulated data, mean ± standard deviation over three seeds. Source: results/summary.md <span class="badge">Simulated</span></figcaption>
+    <details class="data"><summary>Show data</summary><table id="chartTable"></table></details>
+  </figure>
+</section>
+
+<section class="frame" aria-labelledby="f4">
+  <header><h3 id="f4">Sources</h3><p>Every number carries a marker. The marker opens a popover; each scene has a drawer that groups what drives it.</p></header>
+  <div class="drawer-wrap">
+    <div>
+      <p class="lead" style="color:var(--ink1)">At 25 mm/h a 77 GHz radar loses <span class="num" id="gamma"></span> dB per kilometre<button class="cite" type="button" id="citeBtn" aria-expanded="true" aria-controls="pop" aria-label="Source: Recommendation ITU-R P.838-3">ITU-R P.838-3</button></p>
+      <div style="position:relative;height:280px"><div class="popover" id="pop" role="dialog" aria-label="Source details" style="top:12px;left:0"></div></div>
+    </div>
+    <aside class="drawer" aria-labelledby="drawerTitle"><h3 id="drawerTitle">Sources for this scene</h3><p class="small">Highway, heavy rain</p><div id="drawerBody"></div></aside>
+  </div>
+</section>
+
+<section class="frame" aria-labelledby="f5">
+  <header><h3 id="f5">Type</h3><p>One family. Text at full width; headlines and every measured value at the narrow width with tabular figures.</p></header>
+  <div class="specimen">
+    <div class="spec-row"><span class="k">Display 48–112</span><h1 style="font-size:clamp(40px,6vw,88px)">Radar keeps seeing</h1></div>
+    <div class="spec-row"><span class="k">Heading 26–44</span><h2>Generalising to weather it never saw</h2></div>
+    <div class="spec-row"><span class="k">Lead 18–21</span><p class="lead">Each model trains on four domains and is tested on the fifth, which it never saw.</p></div>
+    <div class="spec-row"><span class="k">Body 16–17.5</span><p>Rain drops scatter and absorb the signal on the way out and back. Most drops are smaller than the 3.9 mm wavelength of a 77 GHz radar, so they scatter it much less than light.</p></div>
+    <div class="spec-row"><span class="k">Readouts</span><div style="display:flex;flex-wrap:wrap;gap:36px" id="readouts"></div></div>
+    <div class="spec-row"><span class="k">Symbols</span><p style="color:var(--ink1);font-size:20px">γ = k·R<sup>α</sup> · Δφ = 4π·Δd/λ · 10<sup>−4</sup> · ±0.2 · ≤ ≥ ≈ × → · 11.41 dB/km · 3.9 mm · 99.1% → 97.0%</p></div>
+  </div>
+</section>
+
+<section class="frame" aria-labelledby="f6">
+  <header><h3 id="f6">Colour</h3><p>Surfaces carry no meaning; signal colours carry only meaning. Contrast is measured against the raised surface, the darkest place text sits on (full report in design/contrast.md).</p></header>
+  <div class="palette" id="palette"></div>
+</section>
+
+<section class="frame" aria-labelledby="f7">
+  <header><h3 id="f7">Motion</h3><p>Physical time is linear: the car moves 30.6 m every second at 110 km/h. Interface motion is damped and short. This loop scrubs the highway timeline; with reduced motion it holds the final frame.</p></header>
+  <div class="motion"><canvas id="motionCanvas" style="width:100%;height:120px" aria-hidden="true"></canvas><p class="small" id="motionText"></p></div>
+</section>
+
+<script type="module" src="instrument.js"></script>
+</body>
+</html>

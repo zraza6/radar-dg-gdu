@@ -27,3 +27,34 @@ Each entry: date, decision, options considered, reason, how it will be checked.
 - The generated dioramas and image-to-3D meshes are rejected; v2 scenes are built in code, to
   scale, animated on a timeline and cited.
 - The film is landscape (16:9) only.
+
+## 2026-12-16 — Typeface: STR Sans (a renamed subset of IBM Plex Sans)
+
+- **Decision:** one family, IBM Plex Sans (variable, wdth 75–100, wght 100–700, SIL OFL), used for
+  everything. Body at width 100; headlines and every measured value ("readouts") at width 75 with
+  tabular figures, so numbers read like an instrument display. This is the direction's one bold element.
+- **Options tested:** Archivo (has a width axis, but no Greek letters: α, γ, λ, σ, φ are missing),
+  Hanken Grotesk (no Greek, no arrows, no tabular figures), Inter (complete, but the default choice on
+  countless sites), IBM Plex Sans (complete except the superscript minus, which is set with `<sup>−</sup>`).
+- **Licence care:** the web subset is renamed "STR Sans" because the OFL forbids a modified version
+  from using the Reserved Font Name "Plex" (`THIRD_PARTY.md`). 106 kB WOFF2.
+
+## 2026-12-16 — Robust-model colour changed to #B469FF
+
+- **Why:** with the planned #B9A2FF, radar blue and the robust-model violet are almost identical
+  under deuteranopia (ΔE 0.7, `design/contrast.md`). A search over saturated colours with AA contrast
+  on every surface picked #B469FF: its smallest ΔE to any other signal or ink colour, under normal
+  vision and all three simulated deficiencies, is 23.6.
+- **Still true:** signal colours are never the only cue; every mark carries a label or a line style.
+
+## 2026-12-16 — Provenance labels: Published, Simulated, Assumed, Exaggerated
+
+- **Decision:** the label for literature values is "Published", not "Measured" as first planned.
+- **Why:** many cited values are not measurements. ITU-R P.838-3 coefficients, for example, are
+  curve fits to scattering calculations. "Published" says where a value comes from without claiming
+  how it was obtained; the source popover says the rest. `sources.json` uses `kind: "published"`.
+
+## 2026-12-16 — Charts: bars start at zero
+
+- A bar's length encodes its value, so bar charts always start at 0 %. If a view needs to zoom into
+  small differences, it uses dots with intervals instead of bars.

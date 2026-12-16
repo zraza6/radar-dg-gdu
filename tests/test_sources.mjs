@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const reg = JSON.parse(readFileSync(new URL("../research/sources.json", import.meta.url), "utf8"));
 const errors = [];
 const seen = new Set();
-const KINDS = new Set(["measured", "simulated", "assumed"]);
+const KINDS = new Set(["published", "simulated", "assumed"]);
 for (const s of reg.sources) {
   if (!s.id || seen.has(s.id)) errors.push(`missing or duplicate id: ${s.id}`);
   seen.add(s.id);

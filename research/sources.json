@@ -25,7 +25,7 @@
       "used_for": [
         "GDU method"
       ],
-      "kind": "measured",
+      "kind": "published",
       "open_questions": [
         "confirm TMLR 2023 publication from the journal's own page"
       ]
@@ -50,7 +50,7 @@
       "used_for": [
         "why efficient models matter (references)"
       ],
-      "kind": "measured"
+      "kind": "published"
     },
     {
       "id": "zhang-2026-raw-spectra",
@@ -74,7 +74,7 @@
       "used_for": [
         "why range-Doppler maps rather than point clouds (references)"
       ],
-      "kind": "measured"
+      "kind": "published"
     },
     {
       "id": "paek-2022-kradar",
@@ -93,7 +93,7 @@
       "used_for": [
         "real 4D radar data in fog, rain and snow (next steps)"
       ],
-      "kind": "measured"
+      "kind": "published"
     },
     {
       "id": "measured-rain-2405",
@@ -114,7 +114,7 @@
       "used_for": [
         "measured nuance on radar vs LiDAR degradation in rain and fog"
       ],
-      "kind": "measured",
+      "kind": "published",
       "open_questions": [
         "The statement comes from their modelled weather impact (Weather Filter calibrated on their measurements of one radar and one lidar), not a general law; the site must say 'for the sensors in this study'."
       ],
@@ -138,7 +138,7 @@
       "used_for": [
         "LiDAR rain attenuation anchor, 35 dB/km at 25 mm/h"
       ],
-      "kind": "measured",
+      "kind": "published",
       "open_questions": [
         "The survey is a secondary source. Its references [69] (Ijaz et al., fog and smoke attenuation of a free-space optical link, laboratory) and [70] (Gultepe 2008, measurements of light rain, drizzle and heavy fog) do not look like a 905 nm measurement at 25 mm/h. The project's anchor '35 dB/km at 25 mm/h' is therefore weakly supported: find a primary 905 nm rain measurement or relabel the anchor as assumed."
       ],
@@ -163,7 +163,7 @@
         "rain-rate exponent 0.6 in the LiDAR rain model"
       ],
       "quote_or_value": "a = 0.01 and b = 0.6 give the best fit (Eq. 7)",
-      "kind": "measured",
+      "kind": "published",
       "open_questions": [
         "Eq. (5) alpha = a R^b is the extinction coefficient, fitted (Eq. 7) to VLP-16 intensity data of Filgueira et al. The text around Eq. 7 does not state the unit of z. With z in km, a = 0.01 gives 0.30 dB/km at 25 mm/h; with z in m, about 300 dB/km. Neither is near 35 dB/km, so the project uses only the exponent b = 0.6. Say so on the site."
       ]
@@ -187,7 +187,7 @@
       ],
       "quote_or_value": "Horizontal: 77 GHz k = 1.1320, alpha = 0.7177; 9 GHz k = 0.007535, alpha = 1.3155 (Table 5)",
       "licence_note": "cite; do not copy tables beyond the values used",
-      "kind": "measured"
+      "kind": "published"
     },
     {
       "id": "who-gsrrs-2023",
@@ -204,7 +204,7 @@
       "used_for": [
         "1.19 million road deaths per year"
       ],
-      "kind": "measured"
+      "kind": "published"
     },
     {
       "id": "who-news-2023-12-13",
@@ -223,7 +223,7 @@
         "1.19 million per year"
       ],
       "quote_or_value": "pedestrians (23%); ... cyclists (6%)",
-      "kind": "measured"
+      "kind": "published"
     },
     {
       "id": "bosch-radar-page",
@@ -242,7 +242,7 @@
       ],
       "quote_or_value": "own chirp-sequence modulation feature",
       "licence_note": "manufacturer page; quote only this phrase; no logos",
-      "kind": "measured"
+      "kind": "published"
     },
     {
       "id": "sim-link-budget",
@@ -296,7 +296,7 @@
       ],
       "quote_or_value": "0.05 g/m3 for medium fog (visibility ~300 m), 0.5 g/m3 for thick fog (~50 m); K_l(77 GHz, 10 C) = 3.147 (dB/km)/(g/m3)",
       "licence_note": "cite; do not copy tables",
-      "kind": "measured"
+      "kind": "published"
     },
     {
       "id": "itu-p676",
@@ -314,7 +314,7 @@
       "used_for": [
         "statement that gas absorption is negligible at automotive ranges"
       ],
-      "kind": "measured",
+      "kind": "published",
       "open_questions": [
         "open the P.676 recommendation page and confirm the current version"
       ]
@@ -334,7 +334,7 @@
       "used_for": [
         "independent cross-check of rain, fog and gas attenuation"
       ],
-      "kind": "measured"
+      "kind": "published"
     },
     {
       "id": "assumption-fog-lwc",
@@ -352,6 +352,26 @@
         "radar fog attenuation in the scenes"
       ],
       "kind": "assumed"
+    },
+    {
+      "id": "assumption-braking",
+      "type": "assumption",
+      "title": "Vehicle reaction latency and deceleration on dry, wet and snowy roads",
+      "authors": [
+        "this project"
+      ],
+      "year": 2026,
+      "identifier": "physics.js VEHICLES",
+      "url": "https://github.com/zraza6/radar-dg-gdu/blob/v2/docs/assets/js/physics.js",
+      "accessed": "2026-12-16",
+      "verified_by": "Values read from physics.js: car 0.5 s, 8 / 6 / 3 m/s²; truck 0.8 s, 6 / 4.5 / 2.5; train 1 s, 1.0 / 0.9 / 0.7; drone 0.3 s, 6 / 5 / 4; ferry 2 s, 0.35; robot 0.2 s, 1.5. Not yet supported by a verified source; to be checked against an official stopping-distance table (validation 14.12.3).",
+      "used_for": [
+        "stopping distances and braking timelines"
+      ],
+      "kind": "assumed",
+      "open_questions": [
+        "find a vehicle-dynamics or road-agency source for deceleration by surface"
+      ]
     }
   ]
 }
