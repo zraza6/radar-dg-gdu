@@ -784,6 +784,10 @@ globalThis.RADAR_MEDIA = {
     "kb": 1681,
     "azimuth": 135
    },
+   "harbour": {
+    "src": "assets/models/harbour.glb",
+    "kb": 1717
+   },
    "highway-rain": {
     "src": "assets/models/highway-rain.glb",
     "kb": 1687
