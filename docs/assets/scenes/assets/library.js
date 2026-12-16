@@ -335,3 +335,39 @@ export function cyclist({ jacket = "#2e5b8a" } = {}) {
   setPose(0);
   return { group: g, setPose, length: 1.8 };
 }
+
+/**
+ * A one-direction road tunnel along +x: two lanes (z ∈ [−lane, lane]), raised walkways, vertical
+ * walls rising into a vaulted ceiling, LED light strips every `lightEvery` m and green emergency
+ * signs every 150 m (typical, assumed). Returns the group, LiDAR boxes and the light positions.
+ */
+export function tunnel({ x0 = -60, x1 = 420, lane = 3.5, lightEvery = 10 } = {}) {
+  const g = new THREE.Group(), L = x1 - x0, cx = (x0 + x1) / 2, W = lane + 1.2, H = 4.6, R = W; // half-width, wall height, vault radius
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  add(new THREE.PlaneGeometry(L, 2 * lane).rotateX(-Math.PI / 2), asphalt(0, L, 2 * lane), cx, 0, 0);
+  const concrete = new THREE.MeshStandardMaterial({ color: "#8c9196", roughness: 0.85 }), tile = new THREE.MeshStandardMaterial({ color: "#c7ccd0", roughness: 0.6 });
+  const paint = new THREE.MeshStandardMaterial({ color: "#d9dde2", roughness: 0.6 });
+  for (const sgn of [-1, 1]) {
+    add(box(L, 0.25, 1.2), concrete, cx, 0.125, sgn * (lane + 0.6)); // walkway
+    add(box(L, H, 0.3), tile, cx, H / 2, sgn * (W + 0.15)); // wall with light tiles
+    add(new THREE.PlaneGeometry(L, 0.15).rotateX(-Math.PI / 2), paint, cx, 0.005, sgn * (lane - 0.15));
+  }
+  // half cylinder, axis along x, arch above the walls: a cylinder vertex (r·sinθ, h, r·cosθ) rotated by
+  // −90° about z becomes (h, −r·sinθ, r·cosθ), so θ ∈ [π, 2π] gives the upper half
+  const vault = new THREE.Mesh(new THREE.CylinderGeometry(R, R, L, 32, 1, true, Math.PI, Math.PI).rotateZ(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: "#3b4046", roughness: 0.9, side: THREE.BackSide }));
+  vault.position.set(cx, H, 0); g.add(vault);
+  const dash = new THREE.PlaneGeometry(3, 0.12).rotateX(-Math.PI / 2), n = Math.floor(L / 9), m4 = new THREE.Matrix4();
+  const dashes = new THREE.InstancedMesh(dash, paint, n); for (let i = 0; i < n; i++) dashes.setMatrixAt(i, m4.makeTranslation(x0 + 1.5 + i * 9, 0.005, 0)); g.add(dashes);
+  const ledMat = new THREE.MeshStandardMaterial({ color: "#f4f7fa", emissive: "#e7eef6", emissiveIntensity: 2.4 });
+  const nl = Math.floor(L / lightEvery), leds = new THREE.InstancedMesh(box(1.6, 0.08, 0.25), ledMat, nl * 2), lights = [];
+  for (let i = 0; i < nl; i++) for (const sgn of [-1, 1]) { const x = x0 + i * lightEvery, z = sgn * 2.2; leds.setMatrixAt(i * 2 + (sgn > 0), m4.makeTranslation(x, H + Math.sqrt(R * R - z * z) - 0.12, z)); /* on the vault */ if (sgn > 0) lights.push(x); }
+  g.add(leds);
+  const sign = new THREE.MeshStandardMaterial({ color: "#2fae6a", emissive: "#2fae6a", emissiveIntensity: 1.5 });
+  for (let x = 75; x < x1; x += 150) add(box(0.6, 0.35, 0.05), sign, x, 2.6, W - 0.02);
+  const boxes = [
+    { id: "wall", rho: 0.7, min: [x0, 0, W], max: [x1, H + R, W + 0.3] }, { id: "wall", rho: 0.7, min: [x0, 0, -W - 0.3], max: [x1, H + R, -W] },
+    { id: "ceiling", rho: 0.3, min: [x0, H + R * 0.7, -W], max: [x1, H + R, W] }, // the vault, approximated by a slab for LiDAR
+  ];
+  return { group: g, boxes, lights, halfWidth: W, height: H + R };
+}
