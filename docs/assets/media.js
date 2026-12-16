@@ -825,6 +825,11 @@ globalThis.RADAR_MEDIA = {
     "kb": 1716,
     "azimuth": -110
    },
+   "tunnel": {
+    "src": "assets/models/tunnel.glb",
+    "kb": 1654,
+    "azimuth": 135
+   },
    "warehouse": {
     "src": "assets/models/warehouse.glb",
     "kb": 1800,
