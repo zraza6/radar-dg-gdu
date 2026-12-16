@@ -384,7 +384,7 @@
       "identifier": "docs/assets/scenes/assets/library.js",
       "url": "https://github.com/zraza6/radar-dg-gdu/blob/v2/docs/assets/scenes/assets/library.js",
       "accessed": "2026-12-16",
-      "verified_by": "Values chosen as typical: motorway lane 3.5 m, hatchback 4.5 x 1.8 x 1.45 m, concrete barrier 0.8 m, guard-rail posts every 2 m, broken lane line 3 m dash / 9 m gap, gantry 6.5 m. Not yet checked against a standard; to be replaced by sourced values where they matter.",
+      "verified_by": "Values chosen as typical: motorway lane 3.5 m, hatchback 4.5 x 1.8 x 1.45 m, concrete barrier 0.8 m, guard-rail posts every 2 m, broken lane line 3 m dash / 9 m gap, gantry 6.5 m, roe deer about 0.7 m at the shoulder and 1.1 m long. Not yet checked against a standard; to be replaced by sourced values where they matter.",
       "used_for": [
         "scene geometry"
       ],

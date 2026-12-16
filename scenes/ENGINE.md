@@ -26,6 +26,10 @@ enough: one scene module, one physics module, a small page script.
   real lamp lights moved to the lamps nearest the car, a low-beam spot light, an articulated
   pedestrian with a sinusoidal walk cycle; speed and braking-sensor choices (90 km/h with camera
   braking hits at 37 km/h, checked by hand and by test).
+- `scenes/deer.js` — rural road through woods at night, light mist from the scenario. A roe deer
+  (library `deer()`, 0.7 m at the shoulder, assumed) stands side-on in the lane; a second one grazes
+  at the forest edge (scenery). Low beams: two inverse-square spot lights. 90 km/h with camera
+  braking stops 8 m before the deer; 110 km/h hits at 53 km/h.
 - `scenes/tunnel.js` — one-direction road tunnel (vault, LED strips, walkways), a stopped queue and
   passing cars whose radars are drawn as interferers (illustrative). Interference level, mitigation
   (`MITIGATION_DB`), speed, queue distance. Radar is the weakest sensor here: 88 m at 18 dB.

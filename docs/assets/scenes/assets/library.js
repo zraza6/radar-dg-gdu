@@ -371,3 +371,66 @@ export function tunnel({ x0 = -60, x1 = 420, lane = 3.5, lightEvery = 10 } = {})
   ];
   return { group: g, boxes, lights, halfWidth: W, height: H + R };
 }
+
+/**
+ * A roe deer built in code: about 0.7 m at the shoulder, 1.1 m long (typical, assumed). Origin on
+ * the ground under the middle of the body, facing +x. setPose(phase, { walk, head, look }) moves
+ * the legs in a walk (0 = standing), lowers the head (0 = up, 1 = grazing) and turns it (radians).
+ * The eyes have an emissive material (`eyes`) and screen-sized glints (`glint`, set its opacity) for
+ * eyeshine; the scene sets both (illustrative).
+ */
+export function deer({ coat = "#5e4532" } = {}) {
+  const g = new THREE.Group(), D = Math.PI / 180;
+  const coatM = new THREE.MeshStandardMaterial({ color: coat, roughness: 0.95 });
+  const pale = new THREE.MeshStandardMaterial({ color: "#d8d0c2", roughness: 0.95 });
+  const dark = new THREE.MeshStandardMaterial({ color: "#1b1714", roughness: 0.7 });
+  const eyeM = new THREE.MeshStandardMaterial({ color: "#0d0d0d", emissive: "#d8f0c0", emissiveIntensity: 0 });
+  const ell = (rx, ry, rz, mat) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), mat); m.scale.set(rx, ry, rz); return m; };
+  const cap = (r, len, mat) => new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 8), mat);
+  // trunk: a slim barrel with a deeper chest in front and rounded haunches behind
+  const body = ell(0.4, 0.14, 0.12, coatM); body.position.set(0, 0.6, 0); g.add(body);
+  const chest = ell(0.2, 0.17, 0.125, coatM); chest.position.set(0.24, 0.6, 0); g.add(chest);
+  const haunch = ell(0.21, 0.16, 0.13, coatM); haunch.position.set(-0.25, 0.62, 0); g.add(haunch);
+  const rump = ell(0.06, 0.1, 0.1, pale); rump.position.set(-0.43, 0.63, 0); g.add(rump); // white rump patch
+  // neck pivot at the withers: the head and neck rotate together. Neck about 40° from vertical.
+  const neckPivot = new THREE.Group(); neckPivot.position.set(0.34, 0.66, 0); g.add(neckPivot);
+  const neck = cap(0.06, 0.22, coatM); neck.position.set(0.11, 0.13, 0); neck.rotation.z = -40 * D; neckPivot.add(neck);
+  const headG = new THREE.Group(); headG.position.set(0.22, 0.27, 0); neckPivot.add(headG);
+  const skull = ell(0.09, 0.06, 0.055, coatM); skull.position.set(0.03, 0, 0); headG.add(skull);
+  const muzzle = ell(0.08, 0.038, 0.036, coatM); muzzle.position.set(0.12, -0.035, 0); muzzle.rotation.z = -25 * D; headG.add(muzzle);
+  const nose = ell(0.022, 0.022, 0.03, dark); nose.position.set(0.19, -0.065, 0); headG.add(nose);
+  const eyes = [-1, 1].map((s) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 8), eyeM); e.position.set(0.06, 0.02, s * 0.05); headG.add(e); return e; });
+  // eyeshine: small screen-sized glints beside the eyes, so they read at a distance (illustrative)
+  const gc = document.createElement("canvas"); gc.width = gc.height = 64; const gg = gc.getContext("2d");
+  const gr = gg.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(235,255,215,1)"); gr.addColorStop(0.35, "rgba(190,240,170,0.6)"); gr.addColorStop(1, "rgba(160,220,150,0)");
+  gg.fillStyle = gr; gg.fillRect(0, 0, 64, 64);
+  const glintM = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false, opacity: 0 });
+  for (const s of [-1, 1]) { const gl = new THREE.Sprite(glintM); gl.scale.setScalar(0.011); gl.position.set(0.075, 0.02, s * 0.06); headG.add(gl); }
+  for (const s of [-1, 1]) {
+    const ear = ell(0.028, 0.08, 0.045, coatM); ear.position.set(-0.03, 0.08, s * 0.065); ear.rotation.x = s * 35 * D; ear.rotation.z = 15 * D; headG.add(ear);
+  }
+  // legs: hip/shoulder joint, upper and lower segment, hoof
+  const leg = (x, z, y = 0.5) => {
+    const hip = new THREE.Group(); hip.position.set(x, y, z); g.add(hip);
+    const a = cap(0.035, 0.16, coatM); a.position.y = -0.12; hip.add(a);
+    const knee = new THREE.Group(); knee.position.y = -0.24; hip.add(knee);
+    const b = cap(0.022, 0.2, coatM); b.position.y = -0.12; knee.add(b);
+    const hoof = new THREE.Mesh(box(0.05, 0.03, 0.035), dark); hoof.position.set(0.01, -0.245, 0); knee.add(hoof);
+    return { hip, knee };
+  };
+  const legs = [leg(0.34, -0.08), leg(0.34, 0.08), leg(-0.32, -0.08, 0.485), leg(-0.32, 0.08, 0.485)]; // FL, FR, HL, HR
+  const REST = [[0, 0], [0, 0], [15 * D, -30 * D], [15 * D, -30 * D]]; // hind legs: stifle forward, hock back
+  const PH = [0, 0.5, 0.75, 0.25]; // lateral-sequence walk: each foot a quarter cycle after the previous
+  function setPose(phase, { walk = 0, head = 0, look = 0 } = {}) {
+    legs.forEach((l, i) => {
+      const p = (phase + PH[i]) * 2 * Math.PI;
+      l.hip.rotation.z = REST[i][0] + walk * 18 * D * Math.sin(p);
+      l.knee.rotation.z = REST[i][1] + walk * (i < 2 ? 1 : -1) * 30 * D * Math.max(0, Math.sin(p + Math.PI / 2));
+    });
+    neckPivot.rotation.z = -head * 95 * D; // grazing: neck swings down to the ground
+    neckPivot.rotation.y = look;
+    body.position.y = 0.6 + walk * 0.01 * Math.cos(4 * Math.PI * phase);
+  }
+  setPose(0);
+  return { group: g, setPose, eyes: eyeM, glint: glintM };
+}

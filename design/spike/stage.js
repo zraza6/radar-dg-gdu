@@ -57,7 +57,17 @@ function placeCamera() {
 const labelEls = new Map();
 function drawLabels() {
   const w = view.clientWidth, h = view.clientHeight, seen = new Set(), placed = [], lines = [];
-  for (const l of S.labels(state.t)) {
+  // the hazard first, and the screen area of the hazard itself is kept free of labels
+  const all = S.labels(state.t).sort((a, b) => (b.id === "hazard") - (a.id === "hazard"));
+  const hz = all.find((l) => l.id === "hazard");
+  if (hz) {
+    const a = hz.pos.clone().project(camera), g0 = new THREE.Vector3(hz.pos.x, 0, hz.pos.z).project(camera);
+    if (a.z < 1 && g0.z < 1) {
+      const ax = ((a.x + 1) / 2) * w, ay = ((1 - a.y) / 2) * h, gy = ((1 - g0.y) / 2) * h, hh = Math.max(8, gy - ay), ww = Math.max(24, 1.6 * hh);
+      placed.push({ x: ax - ww / 2, y: ay, w: ww, h: hh });
+    }
+  }
+  for (const l of all) {
     let el = labelEls.get(l.id);
     if (!el) { el = document.createElement("div"); el.className = "lbl"; if (l.sensor) el.style.color = COL[l.sensor]; $("#labels").append(el); labelEls.set(l.id, el); }
     const p = l.pos.clone().project(camera), on = p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05;
@@ -66,14 +76,20 @@ function drawLabels() {
     const x = Math.round(((p.x + 1) / 2) * w), y = Math.round(((1 - p.y) / 2) * h), m = Math.max(16, 0.06 * Math.min(w, h));
     const bw = el.offsetWidth, bh = el.offsetHeight;
     const top = Math.max(m + 52, $("#views").offsetTop + $("#views").offsetHeight + 8); // keep clear of the view buttons
-    const lx = Math.min(Math.max(m, x - bw / 2), w - m - bw), y0 = Math.min(Math.max(top, y - bh - 6), h - m - bh);
-    const hits = (yy) => placed.some((r) => lx < r.x + r.w + 4 && lx + bw + 4 > r.x && yy < r.y + r.h + 4 && yy + bh + 4 > r.y);
-    // stack upwards while there is room under the buttons, otherwise downwards
-    let ly = y0;
-    for (let k = 0; k < 6 && hits(ly) && ly - (bh + 6) >= top; k++) ly -= bh + 6;
-    if (hits(ly)) { ly = y0; for (let k = 0; k < 8 && hits(ly); k++) ly += bh + 6; }
+    const clampX = (v) => Math.min(Math.max(m, v), w - m - bw), y0 = Math.min(Math.max(top, y - bh - 6), h - m - bh);
+    const hits = (xx, yy) => placed.some((r) => xx < r.x + r.w + 4 && xx + bw + 4 > r.x && yy < r.y + r.h + 4 && yy + bh + 4 > r.y);
+    // candidates: above the point, stacking upwards while there is room under the buttons; then
+    // beside it (right, left); downwards only as a last resort
+    let lx = clampX(x - bw / 2), ly = y0, found = false;
+    for (const cx of [clampX(x - bw / 2), clampX(x + 14), clampX(x - bw - 14)]) {
+      for (let yy = y0; yy >= top && !found; yy -= bh + 6) if (!hits(cx, yy)) { lx = cx; ly = yy; found = true; }
+      if (found) break;
+    }
+    if (!found) { lx = clampX(x - bw / 2); ly = y0; for (let k = 0; k < 8 && hits(lx, ly); k++) ly += bh + 6; }
     placed.push({ x: lx, y: ly, w: bw, h: bh });
-    if (y - (ly + bh) > 10) lines.push(`<line x1="${lx + bw / 2}" y1="${ly + bh}" x2="${x}" y2="${y}" stroke="${l.sensor ? COL[l.sensor] : "#B5C0CB"}" stroke-opacity="0.6" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2.5" fill="${l.sensor ? COL[l.sensor] : "#EEF2F6"}"/>`);
+    // leader from the nearest point of the label to the anchor
+    const ex = Math.min(Math.max(x, lx), lx + bw), ey = Math.min(Math.max(y, ly), ly + bh);
+    if (Math.hypot(x - ex, y - ey) > 10) lines.push(`<line x1="${ex}" y1="${ey}" x2="${x}" y2="${y}" stroke="${l.sensor ? COL[l.sensor] : "#B5C0CB"}" stroke-opacity="0.6" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2.5" fill="${l.sensor ? COL[l.sensor] : "#EEF2F6"}"/>`);
     el.style.transform = `translate(${lx}px, ${ly}px)`;
   }
   for (const [id, el] of labelEls) if (!seen.has(id)) el.style.display = "none";
