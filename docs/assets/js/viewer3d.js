@@ -103,6 +103,11 @@ export async function createViewer(host, { src, label = "3D model", turn = true,
     controls.target.copy(ctr);
     controls.minDistance = d * 0.4; controls.maxDistance = d * 1.6;
     controls.update();
+    // the low sun sits behind the scene, facing the first view, just above the horizon
+    const far = new THREE.Vector3(-Math.sin(az), 0, -Math.cos(az)), R0 = Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z);
+    glow.position.copy(ctr).addScaledVector(far, R0 * 0.9).setY(bounds.max.y + R0 * 0.12);
+    glow.scale.setScalar(R0 * 1.2);
+    sun.position.copy(ctr).addScaledVector(far, 6).setY(bounds.max.y + 0.5);
     // weather lives inside the model's footprint
     const s = bounds.getSize(new THREE.Vector3());
     area.set(s.x * 0.98, s.z * 0.98, ctr.x, ctr.z, bounds.max.y + 0.6, bounds.min.y);
@@ -161,7 +166,7 @@ export async function createViewer(host, { src, label = "3D model", turn = true,
   snow.frustumCulled = false;
   scene.add(snow);
 
-  const glow = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,236,200,1)"); g.addColorStop(0.25, "rgba(255,190,120,0.55)"); g.addColorStop(1, "rgba(255,160,80,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); })();
+  const glow = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,228,170,1)"); g.addColorStop(0.22, "rgba(255,172,92,0.55)"); g.addColorStop(1, "rgba(255,160,80,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })); })();
   glow.scale.setScalar(2.6); glow.position.set(-2.6, 0.5, -1.4);
   scene.add(glow);
 

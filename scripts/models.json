@@ -21,5 +21,9 @@
  "night-pedestrian": {
   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_125805_d75989b6-b828-4b34-ac38-1a8adf753c20.glb",
   "azimuth": 135
+ },
+ "glare": {
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_130410_ec2cd9a8-a5cb-4f3f-b4aa-15338538005a.glb",
+  "azimuth": 135
  }
 }
