@@ -4,7 +4,7 @@
 import { SCENARIOS, TARGETS, ranges, weatherOf, hardText, lessonText, gRadarX } from "../docs/assets/js/physics.js";
 const errors = [];
 // constants allowed in prose, with the reason
-const ALLOWED = { "77": "77 GHz carrier", "9": "9 GHz X-band", "2": "2 cm power line diameter (assumed, stated as such)" };
+const ALLOWED = { "77": "77 GHz carrier", "9": "9 GHz X-band", "3": "3 GHz S-band of ship radars (itu-m1313-1)", "2": "2 cm power line diameter (assumed, stated as such)" };
 for (const s of SCENARIOS) {
   const params = new Set([s.speed, s.rain, s.fog, s.snow, s.interf, 14].map(String)); // 14 = emerge distance
   for (const [field, raw] of [["hard", s.hard], ["lesson", s.lesson]]) {

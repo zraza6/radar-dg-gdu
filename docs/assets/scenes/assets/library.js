@@ -775,3 +775,146 @@ export function deliveryDrone() {
   const setRotors = (t) => props.forEach(({ p, dir }) => { p.rotation.y = dir * t * 37.7; }); // illustrative spin
   return { group: g, setRotors };
 }
+
+/** a light's halo as a screen-sized sprite, so small lamps read at a distance (illustrative) */
+const glowTex = (() => { let t = null; return () => {
+  if (t) return t;
+  const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.25, "rgba(255,255,255,0.55)"); r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); t = new THREE.CanvasTexture(c); return t; }; })();
+export function glow(color, size = 0.015) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false, transparent: true }));
+  sp.scale.setScalar(size); return sp;
+}
+
+/** a tileable ripple normal map drawn in code (sum of seeded sine waves); appearance only */
+function rippleNormals(seed = 3) {
+  const N = 256, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"), img = g.createImageData(N, N);
+  let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const waves = Array.from({ length: 7 }, () => ({ kx: 1 + Math.floor(rnd() * 6), ky: Math.floor(rnd() * 7) - 3, a: 0.4 + rnd(), p: rnd() * 6.283 }));
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let dx = 0, dy = 0;
+    for (const w of waves) { const ph = 2 * Math.PI * (w.kx * x + w.ky * y) / N + w.p, c0 = Math.cos(ph) * w.a; dx += c0 * w.kx; dy += c0 * w.ky; }
+    const i = (y * N + x) * 4; img.data[i] = 128 + dx * 4; img.data[i + 1] = 128 + dy * 4; img.data[i + 2] = 255; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+
+/**
+ * A harbour at night along +x (appearance only, typical sizes assumed): water with moving ripples,
+ * a quay with lit buildings and two cranes behind the start (x < −110), and a channel between two
+ * breakwaters (z = ±90, x 80–560) with a red and a green light on their heads. setTime(t) moves the
+ * ripples and flashes the harbour lights. Returns the group, LiDAR boxes and setTime.
+ */
+export function harbour({ x0 = -400, x1 = 1400, seed = 13 } = {}) {
+  const g = new THREE.Group(), boxes = [];
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  const nrm = rippleNormals(); nrm.repeat.set((x1 - x0) / 12, 1200 / 12);
+  const water = new THREE.MeshStandardMaterial({ color: "#0a141c", roughness: 0.12, metalness: 0.1, normalMap: nrm, normalScale: new THREE.Vector2(0.35, 0.35) });
+  add(new THREE.PlaneGeometry(x1 - x0, 1200).rotateX(-Math.PI / 2), water, (x0 + x1) / 2, 0, 0);
+  const stone = new THREE.MeshStandardMaterial({ color: "#4b4f53", roughness: 1 });
+  // quay and town behind the ferry's start
+  add(box(40, 2.5, 700), stone, -130, 1.25, 0);
+  boxes.push({ id: "quay", rho: 0.5, min: [-150, 0, -350], max: [-110, 2.5, 350] });
+  let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let z = -330; z < 330; z += 14 + rnd() * 14) {
+    const w = 12 + rnd() * 12, h = 8 + rnd() * 22, d = 14, tex = facadeTexture(Math.floor(rnd() * 1e6), 0.4, false); tex.repeat.set(w / 8, h / 8);
+    const lit = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: "#ffffff", emissiveIntensity: 0.35, roughness: 0.8 }), plain = new THREE.MeshStandardMaterial({ color: "#14171b", roughness: 0.9 });
+    add(box(d, h, w), [lit, plain, plain, plain, plain, plain], -158 - rnd() * 40, 2.5 + h / 2, z); // +x face (towards the water) lit
+  }
+  const crane = new THREE.MeshStandardMaterial({ color: "#7b3a2a", roughness: 0.7, metalness: 0.3 });
+  for (const zc of [-80, 90]) { // ship-to-shore cranes: legs, boom out over the water
+    for (const [dx, dz] of [[-6, -5], [-6, 5], [6, -5], [6, 5]]) add(box(0.8, 40, 0.8), crane, -132 + dx, 22.5, zc + dz);
+    add(box(60, 2, 2), crane, -112, 42, zc);
+    add(new THREE.SphereGeometry(0.4, 10, 8), new THREE.MeshStandardMaterial({ color: "#ff3020", emissive: "#ff3020", emissiveIntensity: 3 }), -82, 43.5, zc);
+    const wg = glow("#ff3020", 0.012); wg.position.set(-82, 43.5, zc); g.add(wg);
+  }
+  // breakwaters (rubble mounds with a walkway) and the lights on their heads
+  const lights = [];
+  for (const [zc, col] of [[-90, "#ff2a1a"], [90, "#2aff6a"]]) {
+    add(box(480, 4, 12), stone, 320, 0.5, zc);
+    boxes.push({ id: "breakwater", rho: 0.5, min: [80, 0, zc - 6], max: [560, 2.5, zc + 6] });
+    add(new THREE.CylinderGeometry(1.2, 1.5, 9, 14), new THREE.MeshStandardMaterial({ color: "#d9dcdf", roughness: 0.6 }), 556, 7, zc);
+    const m = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 3 }); add(new THREE.SphereGeometry(0.7, 14, 10), m, 556, 12.2, zc);
+    const bg = glow(col, 0.03); bg.position.set(556, 12.2, zc); g.add(bg); lights.push({ m, bg });
+    // lamp posts along the breakwater walkway every 40 m (sodium-coloured, illustrative)
+    for (let x = 100; x <= 540; x += 40) {
+      add(box(0.15, 6, 0.15), stone, x, 5, zc + Math.sign(zc) * 3);
+      add(new THREE.SphereGeometry(0.25, 8, 6), new THREE.MeshStandardMaterial({ color: "#ffc070", emissive: "#ffb060", emissiveIntensity: 3 }), x, 8, zc + Math.sign(zc) * 3);
+      const lg = glow("#ffb060", 0.014); lg.position.set(x, 8, zc + Math.sign(zc) * 3); g.add(lg);
+    }
+    boxes.push({ id: "beacon", rho: 0.6, min: [554.5, 0, zc - 1.5], max: [557.5, 12, zc + 1.5] });
+  }
+  const setTime = (t) => {
+    nrm.offset.set(t * 0.011, t * 0.007); // ripples drift (illustrative)
+    lights.forEach(({ m, bg }, i) => { const on = ((t + i * 0.7) % 4) < 0.8; m.emissiveIntensity = on ? 4 : 0.15; bg.material.opacity = on ? 1 : 0.08; }); // one flash every 4 s (illustrative)
+  };
+  setTime(0);
+  return { group: g, boxes, setTime };
+}
+
+/**
+ * A harbour ferry (70 m long, 14 m beam, typical, assumed): hull with a pointed bow, two
+ * passenger decks with lit windows, a bridge, a funnel, a foremast at the bow carrying the camera and
+ * LiDAR, and a main mast with a rotating X-band radar antenna. Navigation lights: masthead white,
+ * port red, starboard green, stern white. Origin at the bow on the waterline, facing +x.
+ */
+export function ferry({ L = 70, B = 14 } = {}) {
+  const g = new THREE.Group();
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  const hullM = new THREE.MeshStandardMaterial({ color: "#1d3550", roughness: 0.5, metalness: 0.2 });
+  const white = new THREE.MeshStandardMaterial({ color: "#e4e7ea", roughness: 0.5 });
+  const dark = new THREE.MeshStandardMaterial({ color: "#2a2e33", roughness: 0.6 });
+  // hull plan: parallel sides, a curved bow to a point at x = 0; extruded from 3 m below to 4.5 m above water
+  const sh = new THREE.Shape(); sh.moveTo(-L, -B / 2); sh.lineTo(-L * 0.3, -B / 2); sh.quadraticCurveTo(-L * 0.08, -B / 2, 0, 0);
+  sh.quadraticCurveTo(-L * 0.08, B / 2, -L * 0.3, B / 2); sh.lineTo(-L, B / 2); sh.closePath();
+  const hull = new THREE.ExtrudeGeometry(sh, { depth: 7.5, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, 4.5, 0); // shape y -> z, depth downwards
+  g.add(new THREE.Mesh(hull, hullM));
+  const deck = new THREE.ShapeGeometry(sh).rotateX(Math.PI / 2); const dk = new THREE.Mesh(deck, new THREE.MeshStandardMaterial({ color: "#5b6168", roughness: 0.9, side: THREE.DoubleSide })); dk.position.y = 4.52; g.add(dk);
+  add(box(L * 0.7, 0.6, B + 0.1), white, -L * 0.65, 4.2, 0); // white sheer strake
+  // superstructure: two decks with windows lit from inside, bridge forward
+  const win = (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 32; const x = c.getContext("2d"); x.fillStyle = "#e4e7ea"; x.fillRect(0, 0, 256, 32);
+    for (let i = 0; i < 16; i++) { x.fillStyle = i % 5 === 3 ? "#2a3038" : "#f6dfa8"; x.fillRect(i * 16 + 3, 9, 11, 14); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t; })();
+  for (const [x0, x1, y] of [[-L + 6, -18, 4.5], [-L + 10, -22, 7.3]]) {
+    const len = x1 - x0, t = win.clone(); t.needsUpdate = true; t.repeat.set(len / 16, 1);
+    const side = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: "#ffffff", emissiveIntensity: 0.45, roughness: 0.6 });
+    add(box(len, 2.8, B - 2), [white, white, white, white, side, side], (x0 + x1) / 2, y + 1.4, 0);
+  }
+  add(box(6, 2.6, B), white, -21, 11.4, 0); // bridge with wings
+  const bw = add(box(0.1, 1.1, B - 1), new THREE.MeshStandardMaterial({ color: "#0c1116", roughness: 0.1 }), -17.95, 11.7, 0); // bridge windows
+  add(new THREE.CylinderGeometry(1.6, 1.9, 6, 16), new THREE.MeshStandardMaterial({ color: "#c9cdd2", roughness: 0.5 }), -50, 13, 0); // funnel
+  add(new THREE.CylinderGeometry(1.62, 1.62, 1.2, 16), dark, -50, 15.4, 0);
+  // main mast and the X-band antenna (a slotted array about 2.4 m long), rotating
+  add(new THREE.CylinderGeometry(0.15, 0.2, 7, 8), white, -22, 16.2, 0);
+  const antenna = new THREE.Group(); antenna.position.set(-22, 19.9, 0); g.add(antenna);
+  antenna.add(new THREE.Mesh(box(0.25, 0.35, 2.4), white));
+  // foremast at the bow: camera and LiDAR (assumed fit for this scenario)
+  add(new THREE.CylinderGeometry(0.12, 0.15, 4, 8), white, -4, 6.5, 0);
+  add(new THREE.CylinderGeometry(0.12, 0.13, 0.18, 16), dark, -4, 8.6, 0);
+  // navigation lights
+  const lamp = (col, x, y, z) => { add(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 4 }), x, y, z); const gl = glow(col, 0.012); gl.position.set(x, y, z); g.add(gl); };
+  lamp("#ffffff", -22, 18.9, 0.3); lamp("#ff2a1a", -21, 12.2, -B / 2 - 0.1); lamp("#2aff6a", -21, 12.2, B / 2 + 0.1); lamp("#ffffff", -L - 0.1, 6, 0);
+  const setTime = (t) => { antenna.rotation.y = -t * 2.5; }; // about 24 rpm (illustrative)
+  return { group: g, setTime, length: L, beam: B, sensors: { lidar: [-4, 8.8], camera: [-4, 8.3], radar: [-22, 19.9] } };
+}
+
+/**
+ * A sea kayak (5 m, 0.6 m beam; typical, assumed) with a paddler. Origin on the waterline at its
+ * centre, along x. setPose(t) moves the paddle in a slow stroke (illustrative).
+ */
+export function kayak({ hull = "#7a2730" } = {}) {
+  const g = new THREE.Group();
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 12), new THREE.MeshStandardMaterial({ color: hull, roughness: 0.4 })); shell.scale.set(2.5, 0.22, 0.3); shell.position.y = 0.06; g.add(shell);
+  const cock = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.03, 6, 20).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#222", roughness: 0.6 })); cock.scale.set(1.3, 1, 0.8); cock.position.y = 0.25; g.add(cock);
+  const jacket = new THREE.MeshStandardMaterial({ color: "#2d3a46", roughness: 0.9 }), skin = new THREE.MeshStandardMaterial({ color: "#8a6b5a", roughness: 0.8 });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.32, 4, 10), jacket); torso.position.y = 0.55; g.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), skin); head.position.y = 0.95; g.add(head);
+  const paddle = new THREE.Group(); paddle.position.set(0.25, 0.68, 0); g.add(paddle);
+  paddle.add(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.2, 6).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#888", roughness: 0.4 })));
+  for (const s of [-1, 1]) { const b = new THREE.Mesh(box(0.18, 0.02, 0.45), new THREE.MeshStandardMaterial({ color: "#d8d8d8", roughness: 0.5 })); b.position.z = s * 1.1; paddle.add(b); }
+  const setPose = (t) => { paddle.rotation.x = 0.5 * Math.sin(t * 2.2); paddle.rotation.y = 0.3 * Math.cos(t * 2.2); };
+  setPose(0);
+  return { group: g, setPose, half: [2.5, 1.0, 0.35] };
+}

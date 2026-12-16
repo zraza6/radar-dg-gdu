@@ -80,8 +80,8 @@ export function lidarCloud(scene, { hFov = 120, hStep = 0.2 } = {}) {
   const COL = [new THREE.Color("#7a4a3d"), new THREE.Color(SENSOR_COLOR.lidar), new THREE.Color("#ffe1d6")]; // ground, objects, rain returns
   let info = { hits: {}, n: 0 };
   return {
-    update(origin, boxes, { target, rain = 0, fog = 100, snow = 0, frame = 0, maxRange = 250, lines }) {
-      const sc = scan(pat, origin, boxes, { target, weather: lidarWeather(rain, fog, snow), rain: rain + 3 * snow, frame, maxRange, lines }); // near-range returns from flakes use the same illustrative rate
+    update(origin, boxes, { target, rain = 0, fog = 100, snow = 0, frame = 0, maxRange = 250, lines, groundRho }) {
+      const sc = scan(pat, origin, boxes, { target, weather: lidarWeather(rain, fog, snow), rain: rain + 3 * snow, frame, maxRange, lines, groundRho }); // near-range returns from flakes use the same illustrative rate
       geo.attributes.position.array.set(sc.points.subarray(0, sc.n * 3));
       const col = geo.attributes.color.array;
       for (let i = 0; i < sc.n; i++) { const c = COL[sc.kind[i]]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }

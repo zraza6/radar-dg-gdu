@@ -26,6 +26,10 @@ enough: one scene module, one physics module, a small page script.
   real lamp lights moved to the lamps nearest the car, a low-beam spot light, an articulated
   pedestrian with a sinusoidal walk cycle; speed and braking-sensor choices (90 km/h with camera
   braking hits at 37 km/h, checked by hand and by test).
+- `scenes/harbour.js` — ferry at night in 12 mm/h rain (library `harbour()`, `ferry()`, `kayak()`,
+  `glow()`). The ship's own hull is a `self` box for the bow LiDAR; the water uses a low ground
+  reflectivity (`groundRho`, assumed). At 22 km/h the ferry needs 66 m; braking on the camera
+  (56 m at night) hits the kayak at 9 km/h, on the X-band radar (347 m) it stops 234 m short.
 - `scenes/drone-wire.js` — delivery drone in fog (library `farmland()`, `powerLine()`,
   `deliveryDrone()`). Wires are not boxes: `scan(..., { lines })` intersects each ray with the line's
   vertical plane and hits if it passes within the wire radius, so a 2 cm wire gets few returns

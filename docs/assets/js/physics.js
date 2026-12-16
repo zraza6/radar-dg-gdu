@@ -131,7 +131,7 @@ export const SCENARIOS = [
   { id: "drone-wire", world: "air", vehicle: "drone", title: "Drone in fog", hard: "A thin power line ahead, in fog, seen from a delivery drone.", target: "wire", speed: 54, rain: 0, fog: 26, snow: 0, interf: 0, light: "day",
     lesson: "In fog, LiDAR gets few points off a 2 cm wire. Millimetre-wave radar can pick up power lines: the stranded surface of the conductors scatters in a pattern that helps tell them from ground clutter." },
   { id: "harbour", world: "sea", vehicle: "ship", title: "Harbour at night", hard: "A kayak in a ferry’s path, in light rain.", target: "kayak", speed: 22, rain: 12, fog: 80, snow: 0, interf: 0, light: "night", band: "x",
-    lesson: "Even at {speed} km/h the ferry needs about {stop} m to stop. Marine radars use the X-band around 9 GHz, where rain barely attenuates." },
+    lesson: "Even at {speed} km/h the ferry needs about {stop} m to stop. Ship radars work in the 3 and 9 GHz bands; at 9 GHz (X-band) rain barely attenuates." },
   { id: "warehouse", world: "indoor", vehicle: "robot", title: "Dusty warehouse", hard: "A worker steps into a robot’s aisle through airborne dust.", target: "worker", speed: 8, rain: 0, fog: 30, snow: 0, interf: 0, light: "tunnel", dust: true,
     lesson: "Dust is fog for light. LiDAR scanners and cameras lose range, while radar barely notices." },
   { id: "rail", world: "rail", vehicle: "train", title: "Level crossing in snow", hard: "A car stalled on the tracks, with a train that needs about {stop} m to stop.", target: "stalled", speed: 100, rain: 0, fog: 55, snow: 4, interf: 0, light: "dusk",

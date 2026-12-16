@@ -539,6 +539,26 @@
       "open_questions": [
         "full text not read"
       ]
+    },
+    {
+      "id": "itu-m1313-1",
+      "type": "standard",
+      "title": "Recommendation ITU-R M.1313-1: Technical characteristics of maritime radionavigation radars",
+      "authors": [
+        "ITU-R"
+      ],
+      "year": 2000,
+      "identifier": "ITU-R M.1313-1 (05/2000), status on the ITU page: withdrawn",
+      "url": "https://www.itu.int/rec/R-REC-M.1313-1-200005-W/en",
+      "accessed": "2026-12-16",
+      "verified_by": "PDF read (itu.int, English): 'maritime radar stations in the radionavigation service are operated in the 3, 5 and 9 GHz bands'; Annex 1 tables give 2 900-3 100 MHz, 5 470-5 650 MHz and 8 850-9 000 / 9 200-9 500 MHz, with example frequencies 9 445 +/- 30 and 9 375 +/- 30 MHz; 5 GHz radars are 'a relatively small percentage of the global total'. The ITU page lists this edition as withdrawn.",
+      "used_for": [
+        "harbour scene and lesson: ship radars work in the 3 and 9 GHz bands; the scene's radar is the 9 GHz (X-band) one"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "the recommendation is withdrawn; find the text in force that replaced it (or an IMO performance standard) and cite that instead"
+      ]
     }
   ]
 }
