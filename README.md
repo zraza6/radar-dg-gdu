@@ -30,7 +30,7 @@ A single-page site, designed phone first, that tells the project as a story: pro
 | Section | What you can do |
 |---|---|
 | **Hero** | A night street through a rainy windshield. One radar sweep clears the glass and marks the pedestrian. On desktop the rain builds as you scroll and a readout shows camera, LiDAR and radar range shrinking. |
-| **Scenarios** | 13 cases on roads, in the air, at sea, indoors and on rails, each shown as a 3D diorama. Open one and **turn the scene with a finger**: rain, snow, fog, night, low sun and dust are drawn live on the 3D model as you change the weather, and the bars show each sensor's range against the stopping distance of that machine. "Good conditions" shows the favourable case. (12 scenes have a 3D model; the drone scene keeps its photo.) |
+| **Scenarios** | 13 cases on roads, in the air, at sea, indoors and on rails, each shown as a 3D diorama. Open one and **turn the scene with a finger**: rain, snow, fog, night, low sun and dust are drawn live on the 3D model as you change the weather, and the bars show each sensor's range against the stopping distance of that machine. "Good conditions" shows the favourable case. (All 13 scenes have a 3D model.) |
 | **How a radar sees** | The radar module as a 3D model you can turn ("Turn it in 3D"), then chirp → range-Doppler map (real simulator output) → network, as a pinned three-step explainer. |
 | **Lab** | The repo's simulator ported to JavaScript and the **two trained CNNs, int8, running in the browser**. Pick a target and a domain, press Run, compare the standard and the physics-trained model. |
 | **CFAR** | Cell-averaging, greatest-of and ordered-statistic CFAR on a range profile with close targets and a clutter edge. |

@@ -672,7 +672,7 @@ globalThis.RADAR_MEDIA = {
    "drone-wire": {
     "w": 2688,
     "h": 1520,
-    "ph": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwBACdASoYAA4APtFWpEwoJKOiMAgBABoJZACdMoADTuDcBMj4vT328D4A/vF/LiZLeYZ8MCrvwaaJq4QFW+vGvWTJyXSixHYT+pcOLxVAGzLVaqY4fnlj7laEMVwxAAA=",
+    "ph": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABwBACdASoYAA4APtFYpEuoJSOhsAgBABoJQBOmUABp3E7kFw7nXmHLevmGuAD+8qqW+WyX4A6JF94lu2b1YjxbkvkLZcAA3K5teOJqksScd4/pdGNHOVYb3VxbovyuC32GcgAA",
     "srcset": {
      "avif": [
       [
@@ -784,6 +784,10 @@ globalThis.RADAR_MEDIA = {
     "kb": 1802,
     "azimuth": 135
    },
+   "drone-wire": {
+    "src": "assets/models/drone-wire.glb",
+    "kb": 1828
+   },
    "fog": {
     "src": "assets/models/fog.glb",
     "kb": 1681,
@@ -875,7 +879,7 @@ globalThis.RADAR_MEDIA = {
    "tunnel": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120242_01aa4505-ad26-4478-b58c-144f4e589e2c.png",
    "parking": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120242_23adf176-15af-4629-a2de-a5c9a0662066.png",
    "deer": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120241_1693b746-8ffe-4bdf-b290-831613e6918f.png",
-   "drone-wire": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120240_64a58979-6126-4ba2-8c25-126277122a3b.png",
+   "drone-wire": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_135258_3ed40495-977a-4790-8d62-2abf1c0688f9.png",
    "warehouse": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120240_f8454bef-44d3-4411-bb1e-895bd33ec1b4.png",
    "rail": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120248_cba1b04b-955e-430f-a785-366ee1f89426.png"
   }
