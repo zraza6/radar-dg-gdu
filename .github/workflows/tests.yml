@@ -19,6 +19,8 @@ jobs:
         run: node tests/test_web_parity.cjs
       - name: Generated tokens, fonts and page numbers are up to date
         run: node tests/test_tokens.mjs
+      - name: Source register is well formed
+        run: node tests/test_sources.mjs
       - name: Every external link answers
         run: node tests/test_links.mjs
       - name: Font swap reaches site and video

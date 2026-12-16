@@ -3,3 +3,9 @@ __pycache__/
 .venv/
 *.pt
 results_log.txt
+.env*
+node_modules/
+research/private/
+qa/
+film/out/
+data/
