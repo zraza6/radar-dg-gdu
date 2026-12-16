@@ -1,12 +1,36 @@
 // The sensor figure: a subtle pointer parallax (max 8 px, desktop only) and, on desktop, the
 // orbit clip as 16 still frames scrubbed by scroll (frames, not a <video>, so scrubbing is smooth).
 import { $, reduced, fine, isDesktop, snap } from "./core.js";
+import { createViewer } from "./viewer3d.js";
+
+// "Turn it in 3D": the same sensor as a 3D model (generated from the render, see README) that the
+// visitor turns with a finger. Created on the first press; the photo returns on the second.
+function init3d(fig) {
+  const btn = $("#sensor3dBtn"), box = $("#sensor3d"), M = (window.RADAR_MEDIA || {}).local;
+  const m = M && M.models && M.models.sensor;
+  if (!btn || !m) { btn && (btn.hidden = true); return; }
+  let v = null, on = false;
+  box.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+  btn.addEventListener("click", async () => {
+    on = !on;
+    btn.setAttribute("aria-pressed", String(on));
+    $("span", btn).textContent = on ? "Back to the photo" : "Turn it in 3D";
+    fig.classList.toggle("is-3d", on);
+    box.hidden = !on;
+    if (on && !v) {
+      box.classList.add("v3d-loading");
+      try { v = await createViewer(box, { src: m.src, label: "Radar sensor, 3D model", saturation: 0.35, distance: 0.8 }); }
+      catch { box.classList.remove("v3d-loading"); box.hidden = true; fig.classList.remove("is-3d"); btn.hidden = true; }
+    }
+  });
+}
 
 const FRAMES = 16;
 
 export function initSensor() {
   const fig = $("#sensor"); if (!fig) return;
   const img = $("img", fig), cv = $("#sensorOrbit");
+  init3d(fig);
   // parallax
   if (fine.matches && !reduced.matches) {
     let raf = 0, tx = 0, ty = 0;

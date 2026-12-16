@@ -1,0 +1,18 @@
+{
+ "sensor": {
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120503_87ae6d8b-295a-4377-b188-8925b6979dd5.glb",
+  "ratio": 0.08,
+  "texture": 1024
+ },
+ "highway-rain": {
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_121648_74737d92-be51-4d55-9623-3173fce8a25b.glb"
+ },
+ "snow": {
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_123051_feff3ec3-4840-4a8e-a594-df6151e8454c.glb",
+  "azimuth": -110
+ },
+ "fog": {
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_123048_68f9023f-0336-4150-958d-07908cb450ee.glb",
+  "azimuth": 135
+ }
+}

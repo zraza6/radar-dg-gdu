@@ -41,6 +41,7 @@
       <path class="drop" d="M11.67 1.76 L9.47 4.96"/>
     </symbol>
     <symbol id="i-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></symbol>
     <symbol id="i-expand" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></symbol>
     <symbol id="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></symbol>
     <symbol id="i-ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5" stroke-width="1.5"/><path d="M5 8.2 7 10l4-4.2"/></symbol>
@@ -162,7 +163,9 @@
   <div class="panel-inner">
     <div class="panel-media" id="scpMedia">
       <img id="scpImg" alt="">
+      <div class="v3d" id="scpV3d" hidden><span class="v3d-hint" aria-hidden="true"><svg><use href="#i-turn"/></svg>Drag to turn</span></div>
       <canvas id="scpCanvas" aria-hidden="true"></canvas>
+      <div class="seg seg-sm sq sq-md view-switch" role="group" aria-label="View" id="scpView"></div>
     </div>
     <div class="panel-body">
       <div style="display:grid;gap:8px">
@@ -195,6 +198,8 @@
         <img src="assets/media/sensor-1344.webp" width="1344" height="893" loading="lazy" decoding="async" alt="An abstract radar module with a dark glass front, rain drops running down it, at night. Not a real product.">
       </picture>
       <canvas class="sensor-orbit" id="sensorOrbit" aria-hidden="true"></canvas>
+      <div class="v3d sensor-3d" id="sensor3d" hidden><span class="v3d-hint" aria-hidden="true"><svg><use href="#i-turn"/></svg>Drag to turn</span></div>
+      <button type="button" class="chip sensor-3d-btn" id="sensor3dBtn" aria-pressed="false"><svg aria-hidden="true"><use href="#i-turn"/></svg><span>Turn it in 3D</span></button>
       <figcaption>A 77 GHz FMCW radar sends a fast sequence of chirps and listens to every echo. Everything below is simulated from that principle.</figcaption>
     </figure>
     <div class="how-pin">

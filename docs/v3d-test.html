@@ -3,7 +3,7 @@
 <body><div class="h" id="h"></div><script type="module">
 import { createViewer } from "./assets/js/viewer3d.js";
 const q = new URLSearchParams(location.search);
-const v = await createViewer(document.querySelector("#h"), { src: "assets/models/" + (q.get("m") || "highway-rain") + ".glb", turn: false });
+const v = await createViewer(document.querySelector("#h"), { src: "assets/models/" + (q.get("m") || "highway-rain") + ".glb", turn: false, azimuth: +(q.get("az") || 45) });
 v.setWeather(JSON.parse(q.get("w") || "{}"));
 window.V = v; window.READY = true;
 </script></body></html>

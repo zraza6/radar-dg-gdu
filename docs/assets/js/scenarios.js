@@ -3,12 +3,17 @@
 import { $, $$, C, FONT_TEXT, reduced, segmented, range, fitCanvas, fmtM, icon, ease, isDesktop } from "./core.js";
 import { SCENARIOS, WORLDS, WORLD_NAME, ranges, stopping, weatherOf, fogVis, VEHICLES } from "./physics.js";
 import { swipeToClose } from "./nav.js";
+import { createViewer, preload3d } from "./viewer3d.js";
 
 const SENS = [["camera", "Camera", () => C.camera], ["lidar", "LiDAR", () => C.lidar], ["radar", "Radar", () => C.radar]];
 const media = () => (window.RADAR_MEDIA || {});
 
+// card stills: the 3D render of the scene (diorama) when it exists, otherwise the photo
+const still = (id) => { const m = media(); const d = m.local && m.local.dioramas && m.local.dioramas[id];
+  return d ? { L: d, R: m.remote.dioramas && m.remote.dioramas[id] } : { L: m.local && m.local.scenarios[id], R: m.remote && m.remote.scenarios[id] }; };
+const model = (id) => { const m = media().local && media().local.models; return m && m[id]; };
 function pictureHTML(id, sizes, eager = false) {
-  const L = media().local && media().local.scenarios[id], R = media().remote && media().remote.scenarios[id];
+  const { L, R } = still(id);
   if (!L) return `<img src="${R}" alt="" loading="lazy" decoding="async">`;
   const ss = (ext) => L.srcset[ext].map(([u, w]) => `${u} ${w}w`).join(", ");
   const fallback = L.srcset.webp[L.srcset.webp.length - 1][0];
@@ -31,9 +36,9 @@ export function initScenarios() {
   host.innerHTML = SCENARIOS.map((s) => {
     const r = ranges(weatherOf(s), s.target), st = stopping(s.vehicle, s.speed, weatherOf(s)).stop;
     const max = Math.max(r.camera, r.lidar, r.radar, st) * 1.05;
-    const L = media().local && media().local.scenarios[s.id];
+    const { L } = still(s.id);
     return `<button type="button" class="card sq sq-lg" role="listitem" data-id="${s.id}" data-world="${s.world}" aria-label="${s.title}. Open scenario">
-      <div class="card-img" style="${L ? `background-image:url(${L.ph})` : ""}">${pictureHTML(s.id, "(min-width:1280px) 33vw, (min-width:600px) 50vw, 84vw")}<span class="open-hint" aria-hidden="true">${icon("i-expand")}</span></div>
+      <div class="card-img" style="${L ? `background-image:url(${L.ph})` : ""}">${pictureHTML(s.id, "(min-width:1280px) 33vw, (min-width:600px) 50vw, 84vw")}<span class="open-hint" aria-hidden="true">${icon(model(s.id) ? "i-turn" : "i-expand")}</span>${model(s.id) ? `<span class="card-3d">3D</span>` : ""}</div>
       <div class="card-body"><span class="card-world">${WORLD_NAME[s.world]} · ${VEHICLES[s.vehicle].name.toLowerCase()} at ${s.speed} km/h</span><h3 class="t-h3">${s.title}</h3><p class="card-hard">${s.hard}</p>
         <div class="sbars" aria-label="Detection range in this weather">${bars(r, max)}</div></div></button>`;
   }).join("");
@@ -72,14 +77,23 @@ let P = null;
 function initPanel() {
   const dlg = $("#scPanel");
   P = { dlg, s: null, w: null, from: null };
-  P.weather = segmented($("#scpWeather"), [["scene", "Scene"], ["clear", "Clear"], ["rain", "Heavy rain"], ["fog", "Fog"]], "scene", (k) => {
+  // "Good conditions" is the favourable case: daylight, no rain, fog, snow or low sun
+  P.weather = segmented($("#scpWeather"), [["scene", "Scene"], ["clear", "Good conditions"], ["rain", "Heavy rain"], ["fog", "Fog"]], "scene", (k) => {
     const s = P.s, base = weatherOf(s);
+    P.over = k === "clear" ? { light: "day", glare: false, snow: 0 } : k === "scene" ? {} : P.over;
     if (k === "scene") { P.rain.set(base.rain); P.fog.set(base.fog); }
     if (k === "clear") { P.rain.set(0); P.fog.set(100); }
     if (k === "rain") { P.rain.set(50); P.fog.set(100); }
     if (k === "fog") { P.rain.set(0); P.fog.set(20); }
     update();
   });
+  P.over = {};
+  P.view = segmented($("#scpView"), [["3d", "3D"], ["photo", "Photo"]], "3d", (k) => showView(k));
+  // a drag on the 3D scene turns it; it must not start the sheet's swipe-to-close
+  $("#scpV3d").addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+  // warm the 3D library while the visitor reads the cards
+  const near = new IntersectionObserver((es) => { if (es[0].isIntersecting) { near.disconnect(); preload3d().catch(() => {}); } }, { rootMargin: "50% 0px" });
+  near.observe($("#cards"));
   P.rain = range($("#scpRain"), $("#scpRainO"), (v) => (v ? `${v} mm/h` : "none"), () => { P.weather.set(""); update(); });
   P.fog = range($("#scpFog"), $("#scpFogO"), (v) => { const V = fogVis(v); return v >= 100 ? "clear" : V >= 1000 ? `${(V / 1000).toFixed(1)} km` : `${Math.round(V)} m`; }, () => { P.weather.set(""); update(); });
   $("#scpClose").addEventListener("click", closePanel);
@@ -101,9 +115,11 @@ function openPanel(s, card) {
   $("#scp-h").textContent = s.title;
   $("#scpWorld").textContent = `${WORLD_NAME[s.world]} · ${VEHICLES[s.vehicle].name.toLowerCase()} at ${s.speed} km/h · ${s.hard}`;
   $("#scpLesson").textContent = s.lesson;
-  P.rain.set(s.rain); P.fog.set(s.fog); P.weather.set("scene");
+  P.rain.set(s.rain); P.fog.set(s.fog); P.weather.set("scene"); P.over = {};
+  $("#scpView").hidden = !model(s.id);
   P.dlg.showModal();
   update();
+  showView(model(s.id) ? "3d" : "photo");
   // FLIP: grow from the card's own position
   if (!reduced.matches && card) {
     const a = card.getBoundingClientRect(), b = P.dlg.getBoundingClientRect();
@@ -121,7 +137,9 @@ function closePanel() {
 }
 
 function update() {
-  const s = P.s, w = weatherOf(s, { rain: P.rain.value, fog: P.fog.value });
+  const s = P.s, w = weatherOf(s, { ...P.over, rain: P.rain.value, fog: P.fog.value });
+  P.w = w;
+  if (P.v3d && P.cur === "3d") P.v3d.setWeather(sky(w, s));
   const r = ranges(w, s.target), st = stopping(s.vehicle, s.speed, w);
   P.r = r; P.st = st;
   const max = Math.max(r.camera, r.lidar, r.radar, st.stop) * 1.05;
@@ -169,3 +187,21 @@ function draw() {
 }
 function niceMax(v) { const steps = [10, 20, 40, 60, 80, 100, 150, 200, 250, 300, 400, 500, 600, 800]; return steps.find((s) => s >= v) || Math.ceil(v / 100) * 100; }
 function roundRect(x, X, Y, W, H, r) { x.beginPath(); W = Math.max(0, W); H = Math.max(0, H); x.roundRect ? x.roundRect(X, Y, W, H, Math.max(0, Math.min(r, H / 2, W / 2))) : x.rect(X, Y, W, H); }
+
+// ---------------- 3D view ----------------
+// the panel's weather drives what is drawn over the 3D scene (same numbers as the bars)
+const sky = (w, s) => ({ rain: w.rain, snow: w.snow, vis: w.fog >= 100 ? Infinity : fogVis(w.fog), light: w.light, glare: w.glare, dust: s.world === "indoor" });
+async function showView(k) {
+  const s = P.s, m = model(s.id), box = $("#scpV3d");
+  if (k === "3d" && !m) k = "photo";
+  P.cur = k; P.view.set(k);
+  box.hidden = k !== "3d";
+  $("#scpMedia").classList.toggle("is-3d", k === "3d");
+  $("#scpImg").style.visibility = k === "3d" ? "hidden" : "";
+  if (k !== "3d") return;
+  try {
+    if (!P.v3d) { box.classList.add("v3d-loading"); P.v3d = await createViewer(box, { label: "Scenario, 3D scene", distance: matchMedia("(max-width: 599px)").matches ? 0.86 : 0.95 }); }
+    if (P.v3dSrc !== m.src) { P.v3dSrc = m.src; box.classList.remove("v3d-touched"); await P.v3d.setModel(m.src, { azimuth: m.azimuth }); }
+    if (P.s === s) P.v3d.setWeather(sky(P.w, s));
+  } catch (err) { box.classList.remove("v3d-loading"); P.view.set("photo"); P.cur = "photo"; box.hidden = true; $("#scpImg").style.visibility = ""; $("#scpMedia").classList.remove("is-3d"); }
+}

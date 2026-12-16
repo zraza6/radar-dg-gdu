@@ -424,6 +424,379 @@ globalThis.RADAR_MEDIA = {
      ]
     ]
    }
+  },
+  "dioramas": {
+   "highway-rain": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwBACdASoYAA4APtFYpkwoJSOiMAgBABoJYwCxC8ACuOvvIMCCmkIZKEgA/vDfr2/zwR8OMNWS9j+IAUdjHGZn5SfhDMM8zzzu1IT3+GAtY/2Mu/4HetvuV5bbhmwmEpy8AA==",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-highway-rain-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-highway-rain-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-highway-rain-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-highway-rain-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "night-pedestrian": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAwCdASoYAA4APtFWpUwoJKOiMAgBABoJYwCo9BoMaFx8bEE2G8wAAP7w36YwtEsHGeTIxh7zMKydqzAOP4H8ry1wMfPBZQ8HdEjlRXZEDiF9QNmvn82R/FdwAAAA",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-night-pedestrian-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-night-pedestrian-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-night-pedestrian-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-night-pedestrian-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "fog": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAQBACdASoYAA4APtFcpkyoJSOiMAgBABoJQBOmUABEMWLCUvZSNPIlgAD+8N+uiHLxmzyBuO/Nu07gG/R2HC8GLYRMruU1gbhI24W1Xr2UJh4YwathPFrHK/Eudy/jQF+d/ZO1NDFIAAAA",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-fog-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-fog-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-fog-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-fog-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "snow": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAABQBACdASoYAA4APtFWpkuoJKOhsAgBABoJYwCdMoADTtI06TUsozWfMVqAAP7w1KCvIYmShhTvVRZEyj1VRMjA7E9Do8jFLFmtOu15w2ukJFEW5sGA7GQqgX4Mb+0t4AA=",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-snow-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-snow-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-snow-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-snow-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "glare": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADwAwCdASoYAA4APtFUo0uoJKMhsAgBABoJZQCdAB6sITjThkIv9R8IAP7w3vebiOPw+djkJsO3Y13UHoTB2J0VC8y+CyT4zaTE/ojNVPidgUfFvjbi+isDXB0nFCsy5ydGZVqcTkB7l8ebwAA=",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-glare-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-glare-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-glare-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-glare-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "occluded-child": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAABQBACdASoYAA4APtFWpEuoJKOhsAgBABoJQBOgA4YRNSmrPCP8cCb+0DkAAP7xgIQhYDW6cfFS+B+wX6aEhuMCSzCzKq8RthXo5kLIEjPYk+r9TlqlzDhuwdmTpu5d9n+UpXah9439LUU1H8oZCuu/8xOttbDoeJyxi5jkYe1GAAAA",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-occluded-child-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-occluded-child-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-occluded-child-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-occluded-child-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "tunnel": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoYAA4APtFUo0uoJKMhsAgBABoJZQCdAB6WtNXfJWCutMIyQAD+8rTO+9cIuYaRPZZPdvKbDlKL9QCP/1gemYcnWnnMWEq2Szob+mVxq72g8Uouq7Jqep4AAAA=",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-tunnel-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-tunnel-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-tunnel-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-tunnel-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "parking": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAwBACdASoYAA4APtFWpEuoJKOhsAgBABoJYwCdACG2h8jN63aErIVjOaAA/u+NRd3k9Gslvo6dhe565+n781mWodN/JzSQwTe8CDyZx7Q08fuQ0OmfYPE4OuHEY8MlxNdM8fMIxQXeuUBmKAA=",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-parking-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-parking-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-parking-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-parking-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "deer": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwBACdASoYAA4APtFWpEwoJKOiMAgBABoJQBOgBDvWe17s5n9iQXtULwAA/vDTZZZyqh+Ca7rF+IL6pMZ+7C/WXKWcmbddyfBGlm3ft+RWqHpc/jiozTsitlhS6L3aLNzKFt3e+TQjAsAA",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-deer-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-deer-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-deer-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-deer-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "drone-wire": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwBACdASoYAA4APtFWpEwoJKOiMAgBABoJZACdMoADTuDcBMj4vT328D4A/vF/LiZLeYZ8MCrvwaaJq4QFW+vGvWTJyXSixHYT+pcOLxVAGzLVaqY4fnlj7laEMVwxAAA=",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-drone-wire-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-drone-wire-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-drone-wire-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-drone-wire-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "harbour": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBACdASoYAA4APtFUo0uoJKMhsAgBABoJQBUehDuYgHUybHKYR88alIAA/u9obp1NDDdZiv8DA8H3vMTHL+OR76Hra4SMCWWc8G9UTijBVPQ71yozGMTu1LzAQmjkP6m2nn+dSAAAAA==",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-harbour-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-harbour-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-harbour-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-harbour-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "warehouse": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABQBACdASoYAA4APtFUo0uoJKMhsAgBABoJQBOgBA352J7An4BjRXYQKmAAAP7w3w0Z5YD93WMQzp9uR7Dj9o8EOx3aMr1hcKV7w5PzOHguW51rU/unjD58DFyOMw6D7T25qrjbDfL/K7Q8VqFZQ5g+7V0G8YAA",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-warehouse-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-warehouse-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-warehouse-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-warehouse-1344.webp",
+       1344
+      ]
+     ]
+    }
+   },
+   "rail": {
+    "w": 2688,
+    "h": 1520,
+    "ph": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBACdASoYAA4APtFWpEuoJKOhsAgBABoJYwCdACHT9vhm5KnFDesooAD+8NNh74b54ufE583+ISGn+idtyYx3prMmbYECShdjgwsM5BILTBPIpcnfDK5GGrOt2+Q/4doadN3MTXAAAA==",
+    "srcset": {
+     "avif": [
+      [
+       "assets/media/diorama-rail-720.avif",
+       720
+      ],
+      [
+       "assets/media/diorama-rail-1344.avif",
+       1344
+      ]
+     ],
+     "webp": [
+      [
+       "assets/media/diorama-rail-720.webp",
+       720
+      ],
+      [
+       "assets/media/diorama-rail-1344.webp",
+       1344
+      ]
+     ]
+    }
+   }
+  },
+  "models": {
+   "fog": {
+    "src": "assets/models/fog.glb",
+    "kb": 1681,
+    "azimuth": 135
+   },
+   "highway-rain": {
+    "src": "assets/models/highway-rain.glb",
+    "kb": 1687
+   },
+   "sensor": {
+    "src": "assets/models/sensor.glb",
+    "kb": 1021
+   },
+   "snow": {
+    "src": "assets/models/snow.glb",
+    "kb": 1716,
+    "azimuth": -110
+   }
   }
  },
  "remote": {
@@ -447,6 +820,21 @@ globalThis.RADAR_MEDIA = {
   "concept_image": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_182517_5d6283af-836d-4a7f-a422-381604a872d3.png",
   "hero_road": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_055442_15a4bdf5-6386-457f-b59a-bdc44e163264.png",
   "sensor": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_055445_7858ac9b-05cc-4767-9e7e-9110c1a75383.png",
-  "sensor_orbit": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_055608_b37b86ff-b077-4f81-8adc-872716644aa4.mp4"
+  "sensor_orbit": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_055608_b37b86ff-b077-4f81-8adc-872716644aa4.mp4",
+  "dioramas": {
+   "highway-rain": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_115656_d874f207-8167-4809-8a70-61e5eb8f3232.png",
+   "harbour": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_115657_de76777a-2484-4346-8782-374db03b9654.png",
+   "night-pedestrian": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120243_f39946e9-39e0-4b83-b7cb-7b175a643797.png",
+   "fog": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120243_db8e9b38-5845-4c50-bea8-4eaaddcaed1c.png",
+   "snow": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120242_5f53a794-72b9-462b-8f30-124675811c06.png",
+   "glare": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120241_de1e0aa8-42e0-42d3-ba3d-1c90e35f6dfc.png",
+   "occluded-child": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120241_fddf4ecc-fe8e-4cf7-b693-b75430b88db7.png",
+   "tunnel": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120242_01aa4505-ad26-4478-b58c-144f4e589e2c.png",
+   "parking": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120242_23adf176-15af-4629-a2de-a5c9a0662066.png",
+   "deer": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120241_1693b746-8ffe-4bdf-b290-831613e6918f.png",
+   "drone-wire": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120240_64a58979-6126-4ba2-8c25-126277122a3b.png",
+   "warehouse": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120240_f8454bef-44d3-4411-bb1e-895bd33ec1b4.png",
+   "rail": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_120248_cba1b04b-955e-430f-a785-366ee1f89426.png"
+  }
  }
 };

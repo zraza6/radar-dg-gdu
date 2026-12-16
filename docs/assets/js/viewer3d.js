@@ -36,7 +36,7 @@ const LIGHT = {
  * createViewer(host, { src, label, turn }) → Promise<{ setWeather(w), setModel(src), dispose() }>
  * w: { rain mm/h, snow (0..10), vis m (Infinity = clear), light: day|dusk|night|tunnel, glare, dust }
  */
-export async function createViewer(host, { src, label = "3D model", turn = true, distance = 1 } = {}) {
+export async function createViewer(host, { src, label = "3D model", turn = true, distance = 1, saturation = 1, azimuth = 45 } = {}) {
   const { THREE, GLTFLoader, OrbitControls, MeshoptDecoder, RoomEnvironment } = await libs();
   const canvas = document.createElement("canvas");
   canvas.className = "v3d-canvas";
@@ -89,7 +89,7 @@ export async function createViewer(host, { src, label = "3D model", turn = true,
   // place the camera on a 3/4 view and pull it back until the model's corners fill ~84% of the frame
   function frame3d() {
     if (bounds.isEmpty()) return;
-    const dir = new THREE.Vector3(0.72, 0.62, 0.72).normalize(), ctr = bounds.getCenter(new THREE.Vector3());
+    const az = (view.azimuth ?? azimuth) * Math.PI / 180, dir = new THREE.Vector3(Math.sin(az), 0.86, Math.cos(az)).normalize(), ctr = bounds.getCenter(new THREE.Vector3());
     const corners = [];
     for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) corners.push(new THREE.Vector3(x, y, z));
     let d = 4;
@@ -110,7 +110,10 @@ export async function createViewer(host, { src, label = "3D model", turn = true,
   }
   const area = { w: 2, d: 2, cx: 0, cz: 0, top: 1.6, bot: -0.4, set(w, d, cx, cz, top, bot) { Object.assign(this, { w, d, cx, cz, top, bot }); } };
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  async function setModel(url) {
+  const view = {};
+  // setModel(url, { azimuth }) — azimuth (deg) of the first 3/4 view, so it matches the render
+  async function setModel(url, opts = {}) {
+    view.azimuth = opts.azimuth;
     host.classList.add("v3d-loading");
     const gltf = await loader.loadAsync(url);
     root.clear();
@@ -120,7 +123,16 @@ export async function createViewer(host, { src, label = "3D model", turn = true,
     m.scale.setScalar(k); m.position.sub(c.multiplyScalar(k));
     // generated meshes can have small holes where the source image saw nothing: render both
     // faces so a hole shows the far side of the slab instead of the empty background
-    m.traverse((o) => { if (o.isMesh && o.material) { o.material.side = THREE.DoubleSide; o.material.envMapIntensity = 1; } });
+    m.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      o.material.side = THREE.DoubleSide; o.material.envMapIntensity = 1;
+      // a render's coloured rim light can be baked into the texture; pull it toward grey
+      if (saturation < 1) o.material.onBeforeCompile = (sh) => {
+        sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+          float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, ${saturation.toFixed(3)});`);
+      };
+    });
     root.add(m);
     robustBox(m, bounds);
     frame3d();

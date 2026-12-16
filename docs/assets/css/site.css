@@ -366,6 +366,8 @@ dialog.sheet::backdrop { background: rgb(5 9 13 / .6); }
 .sbar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-1); }
 .card .open-hint { position: absolute; right: 16px; top: 16px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgb(15 23 32 / .6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .card .open-hint svg { width: 16px; height: 16px; }
+.card .card-3d { position: absolute; left: 16px; top: 16px; padding: 6px 10px; border-radius: 999px; background: rgb(15 23 32 / .66); color: var(--ink-1);
+  font: 620 12px/1 var(--font-display, inherit); letter-spacing: .04em; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 @media (hover: hover) and (pointer: fine) { .card:hover .card-img img { transform: scale(1.06); } }
 .card.zoom .card-img img { transform: scale(1.06); }
 /* phone: horizontal scroller, next card peeks in */
@@ -394,7 +396,23 @@ dialog.panel::backdrop { background: rgb(5 9 13 / .72); }
 .panel-media { position: relative; aspect-ratio: 16 / 10; background: #070b0f; overflow: hidden; }
 .panel-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .panel-media canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel-media #scpCanvas { pointer-events: none; z-index: 2; }
+.panel-media.is-3d #scpCanvas { visibility: hidden; } /* the bars beside the 3D scene carry the same numbers */
 .panel-body { padding: 24px; display: grid; gap: 20px; align-content: start; }
+
+/* 3D views (assets/js/viewer3d.js) */
+.v3d { position: absolute; inset: 0; z-index: 1; background: radial-gradient(120% 90% at 50% 40%, #1a2734 0%, #0c131a 70%); }
+.v3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.v3d-canvas:active { cursor: grabbing; }
+.v3d-hint { position: absolute; z-index: 3; bottom: max(16px, 4%); left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px; background: rgb(15 23 32 / .72); color: var(--ink-1); font-size: 13px; font-weight: 560; pointer-events: none;
+  transition: opacity var(--d-short) var(--ease-out); }
+.v3d-hint svg { width: 16px; height: 16px; }
+.v3d-touched .v3d-hint, .v3d-loading .v3d-hint { opacity: 0; }
+.v3d-loading::after { content: "Loading the 3D scene…"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-2); font-size: 14px; }
+.view-switch { position: absolute; z-index: 4; left: max(16px, 4%); top: max(16px, 4%); }
+.seg-sm button { min-height: 36px; padding-inline: 14px; font-size: 13px; }
+.view-switch::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(15 23 32 / .72); z-index: -1; }
 .panel-close { position: absolute; z-index: 5; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgb(15 23 32 / .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .panel-close svg { width: 18px; height: 18px; }
 .readout { font-size: 17px; line-height: 1.5; color: var(--ink-1); font-variant-numeric: tabular-nums; }
@@ -420,6 +438,13 @@ dialog.panel::backdrop { background: rgb(5 9 13 / .72); }
 .sensor figcaption { position: absolute; z-index: 1; left: var(--s-5); right: var(--s-5); bottom: var(--s-5); font-size: var(--t-lead); line-height: var(--t-lead-lh); color: var(--ink-1); max-width: 34ch; }
 @media (min-width: 600px) { .sensor { aspect-ratio: 16 / 9; } .sensor figcaption { left: auto; right: 48px; bottom: 48px; width: 36%; } .sensor::after { background: linear-gradient(270deg, rgb(10 16 22 / .9) 0%, rgb(10 16 22 / .55) 34%, rgb(10 16 22 / 0) 60%); } .sensor img, .sensor-orbit { object-position: 50% 50%; } }
 @media (min-width: 1280px) { .sensor { aspect-ratio: 21 / 9; } }
+.sensor-3d { z-index: 2; background: radial-gradient(90% 80% at 35% 50%, #1b2733 0%, #0a0f15 75%); }
+.sensor-3d-btn { position: absolute; z-index: 3; left: var(--s-5); top: var(--s-5); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border-radius: 999px; background: rgb(15 23 32 / .72); color: var(--ink-1); font-weight: 600; font-size: 14px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.sensor-3d-btn svg { width: 16px; height: 16px; }
+.sensor-3d-btn:active { transform: scale(.97); }
+.sensor.is-3d::after, .sensor.is-3d figcaption { opacity: 0; pointer-events: none; }
+.sensor::after, .sensor figcaption { transition: opacity var(--d-short) var(--ease-out); }
 .steps { display: grid; gap: 16px; }
 .step { display: grid; gap: 16px; }
 .step-vis { position: relative; aspect-ratio: 4 / 3; background: var(--surface-1); overflow: hidden; }
