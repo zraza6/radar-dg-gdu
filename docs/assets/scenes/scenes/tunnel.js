@@ -1,8 +1,8 @@
 // Scenario scene: the end of a traffic jam in a tunnel full of radars. Mutual interference raises
-// the radar's noise floor and shortens its range; mitigation removes part of it (12 dB, assumed).
+// the radar's noise floor and shortens its range; mitigation removes part of it (MITIGATION_DB in physics.js, assumed).
 // Here radar is the weakest sensor, while the lit tunnel suits the camera and LiDAR.
 import * as THREE from "three";
-import { SCENARIOS, ranges, weatherOf } from "../../js/physics.js";
+import { SCENARIOS, ranges, weatherOf, MITIGATION_DB } from "../../js/physics.js";
 import { planScenario } from "../physics/timeline.js";
 import { tunnel, car } from "../assets/library.js";
 import { radarBeam, rangeWalls, lidarCloud, carBox, SENSOR_NAME } from "../engine/parts.js";
@@ -13,7 +13,7 @@ export const meta = {
   id: "tunnel", title: "Tunnel full of radars",
   params: [
     { key: "interf", label: "Interference above noise", min: 0, max: 30, step: 1, unit: "dB", value: S.interf },
-    { key: "mitig", label: "Interference mitigation", options: [["off", "Off"], ["on", "On (−12 dB, assumed)"]], value: "off" },
+    { key: "mitig", label: "Interference mitigation", options: [["off", "Off"], ["on", `On (−${MITIGATION_DB} dB, assumed)`]], value: "off" },
     { key: "speed", label: "Speed", min: 50, max: 110, step: 5, unit: "km/h", value: S.speed },
     { key: "hazard", label: "End of the queue at", min: 60, max: 300, step: 5, unit: "m", value: 160 },
     { key: "brakeSensor", label: "Brakes on the detection of", options: [["radar", "Radar"], ["lidar", "LiDAR"], ["camera", "Camera"]], value: "radar" },
@@ -28,7 +28,7 @@ export const sources = {
   geometry: [{ what: "Two-lane tunnel, walkways, light strips every 10 m, queue gaps 7 m", src: "typical-dimensions", kind: "assumed" }],
   physics: [
     { what: "Interference as a raised noise floor, loss = 10·log10(1 + 10^(I/10)) dB", src: "sim-link-budget", kind: "simulated" },
-    { what: "Mitigation removes 12 dB of interference", src: null, kind: "assumed" },
+    { what: `Mitigation removes ${MITIGATION_DB} dB of interference`, src: null, kind: "assumed" },
     { what: "Camera range in a lit tunnel (85 % of daylight)", src: "sim-link-budget", kind: "assumed" },
     { what: "Detection ranges", src: "sim-link-budget", kind: "simulated" },
     { what: "Mutual interference between automotive radars (a verified review still to be registered)", src: null, kind: "pending verification" },
@@ -109,7 +109,7 @@ export function create() {
   const note = () => params.interf > 0
     ? `Interference at ${params.interf}${NB}dB above noise cuts the radar from ${Math.round(radarAt(0, false))}${NB}m to ${Math.round(radarAt(params.interf, false))}${NB}m; mitigation would bring it to ${Math.round(radarAt(params.interf, true))}${NB}m.`
     : `Without interference the radar reaches ${Math.round(radarAt(0, false))}${NB}m.`;
-  const footnote = () => `To scale in metres. Interference is modelled as a single raised noise floor; real interference depends on chirp timing, bandwidth and antenna patterns. The 12 dB of mitigation is an assumed value.`;
+  const footnote = () => `To scale in metres. Interference is modelled as a single raised noise floor; real interference depends on chirp timing, bandwidth and antenna patterns. The ${MITIGATION_DB}\u202fdB of mitigation is an assumed value.`;
   const setEgoVisible = (on) => { ego.group.visible = on; };
 
   setParams();

@@ -65,9 +65,13 @@ function drawLabels() {
     el.textContent = l.text;
     const x = Math.round(((p.x + 1) / 2) * w), y = Math.round(((1 - p.y) / 2) * h), m = Math.max(16, 0.06 * Math.min(w, h));
     const bw = el.offsetWidth, bh = el.offsetHeight;
-    const lx = Math.min(Math.max(m, x - bw / 2), w - m - bw); let ly = Math.min(Math.max(m + 52, y - bh - 6), h - m - bh); // keep clear of the view buttons
+    const top = Math.max(m + 52, $("#views").offsetTop + $("#views").offsetHeight + 8); // keep clear of the view buttons
+    const lx = Math.min(Math.max(m, x - bw / 2), w - m - bw), y0 = Math.min(Math.max(top, y - bh - 6), h - m - bh);
     const hits = (yy) => placed.some((r) => lx < r.x + r.w + 4 && lx + bw + 4 > r.x && yy < r.y + r.h + 4 && yy + bh + 4 > r.y);
-    for (let k = 0; k < 6 && hits(ly); k++) ly -= bh + 6;
+    // stack upwards while there is room under the buttons, otherwise downwards
+    let ly = y0;
+    for (let k = 0; k < 6 && hits(ly) && ly - (bh + 6) >= top; k++) ly -= bh + 6;
+    if (hits(ly)) { ly = y0; for (let k = 0; k < 8 && hits(ly); k++) ly += bh + 6; }
     placed.push({ x: lx, y: ly, w: bw, h: bh });
     if (y - (ly + bh) > 10) lines.push(`<line x1="${lx + bw / 2}" y1="${ly + bh}" x2="${x}" y2="${y}" stroke="${l.sensor ? COL[l.sensor] : "#B5C0CB"}" stroke-opacity="0.6" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2.5" fill="${l.sensor ? COL[l.sensor] : "#EEF2F6"}"/>`);
     el.style.transform = `translate(${lx}px, ${ly}px)`;

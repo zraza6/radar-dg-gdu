@@ -63,7 +63,7 @@ export function ranges(w, tk) {
   // w.interf is the interference-to-noise ratio in dB (0 = no interfering radars). The loss is
   // the rise of the noise floor, 10·log10(1 + 10^(I/10)); mitigation removes 12 dB (assumed).
   // Without interference there is no loss (not 10·log10(2) = 3 dB).
-  const I = Math.max(0, w.interf - (w.mitig ? 12 : 0));
+  const I = Math.max(0, w.interf - (w.mitig ? MITIGATION_DB : 0));
   const LI = w.interf > 0 ? 10 * Math.log10(1 + Math.pow(10, I / 10)) : 0;
   let radar = solveRange(t.radar, (z) => 40 * Math.log10(t.radar / z) - 2 * gR * z / 1000 - LI);
   // Occlusion: every sensor needs a line of sight, so it sees the target only once it emerges.
@@ -71,7 +71,7 @@ export function ranges(w, tk) {
   // until a verified source supports it; the old fixed value (55 %, at most 35 m) is kept for that case.
   if (w.occluded) radar = w.multipath ? Math.min(radar * 0.55, 35) : Math.min(radar, w.emerge || 14);
   const gL = gLidarRain(w.rain) + 3 * gLidarRain(w.snow) + (fogOn(V) ? kimDbPerKm(V) : 0);
-  const win = 3 * (1 - Math.exp(-(w.rain + 3 * w.snow) / 10)) + (w.glare ? 1.5 : 0);
+  const win = 3 * (1 - Math.exp(-(w.rain + 3 * w.snow) / 10)) + (w.glare ? GLARE.lidarDb : 0);
   let lidar = solveRange(t.lidar, (z) => 20 * Math.log10(t.lidar / z) - 2 * gL * z / 1000 - win);
   if (w.occluded) lidar = Math.min(lidar, w.emerge || 14);
   if (w.lidarBlind) lidar = 0;
@@ -82,10 +82,16 @@ export function ranges(w, tk) {
   if (w.light === "night") base = t.night;
   if (w.light === "tunnel") base = t.cam * 0.85;
   let camera = Math.min(base, 0.6 * Veff) * (1 - 0.3 * Math.min(w.rain / 50, 1));
-  if (w.glare) camera *= 0.15;
+  if (w.glare) camera *= GLARE.camera;
   if (w.occluded) camera = Math.min(camera, w.emerge || 14);
   return { camera, lidar, radar, V };
 }
+
+// ---- low sun straight ahead (assumed): the camera keeps this fraction of its range; LiDAR loses
+// this much to sunlight noise. Radar is not affected.
+export const GLARE = { camera: 0.15, lidarDb: 1.5 };
+// ---- radar interference mitigation removes this much interference (dB, assumed)
+export const MITIGATION_DB = 12;
 
 // ---- vehicles: reaction time (s) and deceleration (m/s²) on [dry, wet, snow]. Assumed values.
 export const VEHICLES = {
