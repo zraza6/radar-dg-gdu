@@ -1,0 +1,5304 @@
+{
+ "generated": "2026-12-16",
+ "method": "research/github_queries.txt run by research/tools/github_search.py (gh search, top 30 per query, sorted by stars); named checks by github_named.py; README and licence of the evaluated set read by helper agents with the rubric in research/github_survey.md.",
+ "counts": {
+  "queries": 80,
+  "unique_search_results": 1631,
+  "named_checked": 62,
+  "evaluated": 64,
+  "triaged": 157
+ },
+ "evaluated": [
+  {
+   "repo": "kkirchheim/pytorch-ood",
+   "exists": true,
+   "stars": 354,
+   "last_push": "2026-12-15",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "licence_terms": "Apache-2.0 (LICENSE read).",
+   "what_it_offers": "Library of OOD detectors (e.g. EnergyBased), losses, datasets, OODMetrics; detectors output outlier scores (higher = more OOD); OOD samples labelled < 0.",
+   "data_forms": "none",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     3,
+     "Drop-in OOD scoring for the existing PyTorch CNN"
+    ],
+    "quality": [
+     3,
+     "Tests, coverage, docs, JOSS paper"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-12-15"
+    ],
+    "licence_fit": [
+     3,
+     "Apache-2.0"
+    ],
+    "integration_cost": [
+     3,
+     "pip install; wrap the trained model"
+    ],
+    "evidence": [
+     2,
+     "JOSS paper; OpenOOD benchmark support"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Add a script that wraps each trained ERM/GDU model in pytorch-ood detectors (MSP, Energy, Mahalanobis) and uses OODMetrics to report AUROC/FPR@95 for in-domain vs held-out-domain range-Doppler patches.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 17
+  },
+  {
+   "repo": "mrdoob/three.js",
+   "exists": true,
+   "stars": 121380,
+   "last_push": "2026-12-16T15:08:37Z",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT, permissive, keep copyright notice.",
+   "what_it_offers": "The 3D engine already vendored (r171). Its examples/jsm folder already has InstancedMesh, Fog/FogExp2 (height fog via onBeforeCompile), EffectComposer + UnrealBloomPass + OutputPass (tone mapping), CSS2DRenderer for labels, and lil-gui. Measured r171 three.module.min.js + three.core.min.js = about 175 kB gzip, so three alone uses nearly the whole 180 kB first-load budget.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     3,
+     "Base engine for every scene"
+    ],
+    "quality": [
+     3,
+     "Reference-quality WebGL engine, huge example set"
+    ],
+    "health": [
+     3,
+     "Pushed today"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     3,
+     "Already vendored; addons are single ES modules"
+    ],
+    "evidence": [
+     2,
+     "Industry standard; no formal benchmark paper"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Build rain (InstancedMesh), height fog, bloom/tone mapping (UnrealBloomPass+OutputPass) and labels (CSS2DRenderer) only from r171's own examples/jsm addons, and lazy-load each scene's module so first load is not much more than three itself.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm three-0.171.0 tarball build sizes measured (gzip -9).",
+   "status": "evaluated",
+   "score_total": 17
+  },
+  {
+   "repo": "dequelabs/axe-core",
+   "exists": true,
+   "stars": 8030,
+   "last_push": "2026-12-16T13:47:41Z",
+   "archived": false,
+   "licence_key": "mpl-2.0",
+   "licence_terms": "MPL-2.0: file-level copyleft. Modified axe files must stay MPL; using it unmodified as a test tool puts no duty on site code.",
+   "what_it_offers": "Accessibility rules engine for automated WCAG checks (used inside Lighthouse; usable from Playwright/Puppeteer). npm 4.14.1.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     3,
+     "Accessibility of scenes, controls, captions"
+    ],
+    "quality": [
+     3,
+     "Industry standard, low false positives"
+    ],
+    "health": [
+     3,
+     "Pushed today"
+    ],
+    "licence_fit": [
+     3,
+     "MPL-2.0 is fine for an unmodified dev tool"
+    ],
+    "integration_cost": [
+     3,
+     "Small test script"
+    ],
+    "evidence": [
+     2,
+     "Rules map to WCAG"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Add a Playwright + axe-core test that loads every page (including reduced-motion mode) and fails CI on WCAG 2.2 AA violations, such as missing labels on timeline scrubbers.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm axe-core metadata.",
+   "status": "evaluated",
+   "score_total": 17
+  },
+  {
+   "repo": "inigodelportillo/ITU-Rpy",
+   "exists": true,
+   "stars": 174,
+   "last_push": "2026-07-26",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT (LICENSE.txt read).",
+   "what_it_offers": "Python ITU-R propagation models. README lists P.838-3 (rain specific attenuation, functions rain_specific_attenuation_coefficients(f, el, tau) and rain_specific_attenuation(R, f, el, tau)), P.840-8 (clouds and fog, specific_attenuation_coefficients(f, T) valid up to 1000 GHz), P.676-12 (gases, gaseous_attenuation_terrestrial_path(r, f, el, rho, P, T, mode)), plus P.453, P.530, P.618, P.835-P.839 and others; validated against ITU validation examples rev 5.1.",
+   "data_forms": "none (models)",
+   "weather": "rain, fog/cloud, atmospheric gases",
+   "scores": {
+    "relevance": [
+     3,
+     "Answers all three needs: P.838-3, P.840 fog and P.676 gases at 77 GHz"
+    ],
+    "quality": [
+     3,
+     "Validated against ITU's own test cases, docs"
+    ],
+    "health": [
+     2,
+     "Pushed 2026-07"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     3,
+     "pip install itur as a dev/test dependency"
+    ],
+    "evidence": [
+     2,
+     "Validation against ITU examples; no paper"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Add ITU-Rpy as an optional test dependency so tests/test_itu_p838.py also compares the project's 77 GHz k=1.132, alpha=0.7177 against itur's P.838-3, and add fog (P.840 K_l(77 GHz, T) x liquid water content) and P.676 gas attenuation terms to scripts/sensor_weather.py and physics.js, tested against itur. (README lists P.676-12 and P.840-8; whether later revisions are implemented is unknown; numeric K_l at 77 GHz not computed today.)",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 16
+  },
+  {
+   "repo": "gkjohnson/three-mesh-bvh",
+   "exists": true,
+   "stars": 3650,
+   "last_push": "2026-12-14T04:58:10Z",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT.",
+   "what_it_offers": "BVH for three.js meshes: fast raycast (accelerated raycast / firstHitOnly), shapecast, spatial queries, GPU BVH option. npm 0.10.1 (2026-12-09), peer three >=0.159 (r171 OK), ESM build imports only 'three'. build/index.module.js measures 64 kB gzip unminified.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     3,
+     "Exactly the LiDAR ray-casting need"
+    ],
+    "quality": [
+     3,
+     "De facto standard BVH for three, well tested"
+    ],
+    "health": [
+     3,
+     "Pushed 2 days ago"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     2,
+     "Works with the import map, but 64 kB gzip means it must be lazy-loaded only in the LiDAR scene"
+    ],
+    "evidence": [
+     2,
+     "Benchmarks/examples in repo; no paper"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Lazy-load three-mesh-bvh in the LiDAR scene only, call computeBoundsTree on scene geometry, and cast the scan pattern with firstHitOnly so per-frame ray counts at real LiDAR resolution stay interactive.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm three-mesh-bvh-0.10.1 tarball checked (peer range, imports, gzip size).",
+   "status": "evaluated",
+   "score_total": 16
+  },
+  {
+   "repo": "d3/d3",
+   "exists": true,
+   "stars": 114143,
+   "last_push": "2026-12-12T15:56:38Z",
+   "archived": false,
+   "licence_key": "isc",
+   "licence_terms": "ISC, permissive.",
+   "what_it_offers": "Data-visualisation toolkit split into ES modules (scale, shape, axis, etc.). Full d3.min.js measures 92 kB gzip; the modules can be vendored one at a time.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     3,
+     "Results charts (LODO accuracy, seeds) and radar plots"
+    ],
+    "quality": [
+     3,
+     "Reference library"
+    ],
+    "health": [
+     3,
+     "Active, npm 7.9.2 Nov 2026"
+    ],
+    "licence_fit": [
+     3,
+     "ISC"
+    ],
+    "integration_cost": [
+     2,
+     "Vendor only needed modules (d3-scale, d3-shape, d3-axis) as ESM; full bundle too heavy for first load"
+    ],
+    "evidence": [
+     2,
+     "Widely cited (Bostock et al. 2011 paper)"
+    ]
+   },
+   "verdict": "adapt",
+   "proposal": "Vendor only d3-scale, d3-shape and d3-axis as ES modules and draw the LODO results and range-Doppler colour bars as hand-built SVG, lazy-loaded below the fold.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm d3-7.9.2 dist size.",
+   "status": "evaluated",
+   "score_total": 16
+  },
+  {
+   "repo": "GoogleChrome/lighthouse-ci",
+   "exists": true,
+   "stars": 7192,
+   "last_push": "2026-12-10T20:15:40Z",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "licence_terms": "Apache-2.0.",
+   "what_it_offers": "Runs Lighthouse in CI with assertions (performance, accessibility, resource-size budgets) and stores reports. npm @lhci/cli 0.17.0 (2026-12-09).",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     3,
+     "Enforces the 180 kB JS budget and performance on every push"
+    ],
+    "quality": [
+     3,
+     "Official Google tool"
+    ],
+    "health": [
+     3,
+     "Active"
+    ],
+    "licence_fit": [
+     3,
+     "Apache-2.0, dev-only"
+    ],
+    "integration_cost": [
+     3,
+     "One GitHub Actions job + lighthouserc"
+    ],
+    "evidence": [
+     1,
+     "Lighthouse metrics are standard but not a paper"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Add a GitHub Actions job running lhci autorun on the built Pages folder, with resource-summary assertions (script <= 180 kB transfer) and accessibility >= 0.95.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm @lhci/cli metadata.",
+   "status": "evaluated",
+   "score_total": 16
+  },
+  {
+   "repo": "facebookresearch/DomainBed",
+   "exists": true,
+   "stars": 1632,
+   "last_push": "2025-12-16",
+   "archived": true,
+   "licence_key": "mit",
+   "licence_terms": "MIT (LICENSE read). Archived.",
+   "what_it_offers": "DG benchmark suite: ~35 algorithms in domainbed/algorithms.py including ERM, IRM, GroupDRO, Mixup, MLDG, MMD, CORAL, DANN, VREx, SagNet, Fish, Fishr, SelfReg, CausIRL, EQRM, ERM++; model selection by training-domain validation (IID), leave-one-out held-out domain, and oracle (test-domain); random hyperparameter sweeps over seeds.",
+   "data_forms": "none (image DG datasets PACS, VLCS, etc.)",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     3,
+     "The standard DG reference for baselines and model selection"
+    ],
+    "quality": [
+     3,
+     "Widely reused, compact algorithm implementations"
+    ],
+    "health": [
+     1,
+     "Archived; no further changes"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     2,
+     "CORAL/MMD/GroupDRO/IRM are tens of lines each; sweep machinery is heavier"
+    ],
+    "evidence": [
+     3,
+     "Gulrajani & Lopez-Paz, ICLR 2021"
+    ]
+   },
+   "verdict": "adapt",
+   "proposal": "Port CORAL, MMD, GroupDRO and IRM (and VREx) from domainbed/algorithms.py with MIT attribution into the project's leave-one-domain-out loop, and report results under training-domain validation as the primary selection rule with oracle selection only as a labelled upper bound; archiving does not change that this remains the accepted protocol and algorithm list.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 15
+  },
+  {
+   "repo": "Jingkang50/OpenOOD",
+   "exists": true,
+   "stars": 1095,
+   "last_push": "2026-11-26",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT (LICENSE read).",
+   "what_it_offers": "Generalised OOD detection benchmark (v1.5): many postprocessors and training methods, unified evaluator, near/far-OOD splits, leaderboard.",
+   "data_forms": "none",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     2,
+     "Defines how OOD detection should be evaluated"
+    ],
+    "quality": [
+     3,
+     "Benchmark with journal paper"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-11"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     1,
+     "Large framework built around image benchmarks"
+    ],
+    "evidence": [
+     3,
+     "NeurIPS 2022 + DMLR 2024"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Follow OpenOOD v1.5's protocol (AUROC and FPR@95 on near vs far OOD) when reporting how well the classifier flags held-out-domain patches, citing it.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 15
+  },
+  {
+   "repo": "mariodoebler/test-time-adaptation",
+   "exists": true,
+   "stars": 295,
+   "last_push": "2025-05-29",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT (LICENSE read).",
+   "what_it_offers": "Online test-time adaptation benchmark: BN-alpha, BN-1, TENT, MEMO, EATA, CoTTA, SAR, RoTTA, RMT, ROID etc., with continual, mixed and correlated settings.",
+   "data_forms": "none",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     2,
+     "Test-time adaptation is a natural extra baseline for weather shift"
+    ],
+    "quality": [
+     3,
+     "Multiple CVPR/WACV papers, configs for all methods"
+    ],
+    "health": [
+     2,
+     "Pushed 2025-05"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     2,
+     "BN-adapt/TENT are small, but need BatchNorm in the CNN (not checked)"
+    ],
+    "evidence": [
+     3,
+     "CVPR 2023, WACV 2024 papers"
+    ]
+   },
+   "verdict": "adapt",
+   "proposal": "Add BN-statistics adaptation and TENT on the held-out domain as test-time baselines in the leave-one-domain-out table, adapted from this repo with attribution, if the CNN uses BatchNorm.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 15
+  },
+  {
+   "repo": "rlabbe/filterpy",
+   "exists": true,
+   "stars": 3912,
+   "last_push": "2026-10-27",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT (LICENSE read).",
+   "what_it_offers": "Kalman, EKF, UKF, smoothers, g-h, particle and other filters, written to match textbook equations.",
+   "data_forms": "none",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     3,
+     "Direct Python cross-check for the constant-velocity tracker and TTC"
+    ],
+    "quality": [
+     2,
+     "Clear, pedagogical; README still discusses Python 2.7 drop"
+    ],
+    "health": [
+     2,
+     "Pushed 2026-10"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     3,
+     "pip install filterpy, one test file"
+    ],
+    "evidence": [
+     2,
+     "Companion book"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Add a Python test that runs filterpy's KalmanFilter with the same constant-velocity model and noise settings as matlab/experiments/tracking_ttc.m on a shared range track and checks the TTC estimates agree.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 15
+  },
+  {
+   "repo": "matlab-actions/setup-matlab",
+   "exists": true,
+   "stars": 91,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "bsd-3-clause",
+   "licence_terms": "BSD-3-Clause (license.txt read).",
+   "what_it_offers": "GitHub Action to install MATLAB and toolboxes on runners; pairs with run-build/run-tests/run-command. Public repos are licensed automatically (except transformation products such as MATLAB Coder/Compiler); private repos need a batch licensing token.",
+   "data_forms": "none",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     3,
+     "Gives the MATLAB track CI; tests.yml currently has no MATLAB job"
+    ],
+    "quality": [
+     3,
+     "Official MathWorks action"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-12-16"
+    ],
+    "licence_fit": [
+     3,
+     "BSD-3-Clause"
+    ],
+    "integration_cost": [
+     3,
+     "A few YAML lines"
+    ],
+    "evidence": [
+     0,
+     "Not applicable"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Add a job to .github/workflows/tests.yml using setup-matlab@v3 and run-build@v3 to run matlab/buildfile.m on every push (free if the repository is public).",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 15
+  },
+  {
+   "repo": "protectwise/troika",
+   "exists": true,
+   "stars": 2019,
+   "last_push": "2026-11-28T16:31:20Z",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT.",
+   "what_it_offers": "Monorepo. The useful part is troika-three-text: crisp SDF text in three scenes, generated in a worker, with depth occlusion and billboarding. npm 0.54.0 (2026-11-25), peer three >=0.125. The ESM file is 59 kB gzip and imports 4 bare packages (bidi-js, troika-three-utils, troika-worker-utils, webgl-sdf-generator), so each needs an import-map entry (total size of the 4 not measured).",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     3,
+     "Crisp 3D labels are a stated need"
+    ],
+    "quality": [
+     3,
+     "Widely used (drei Text is built on it)"
+    ],
+    "health": [
+     3,
+     "Active, release Nov 2026"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     2,
+     "Needs 5 vendored ESM files + import map; lazy-load"
+    ],
+    "evidence": [
+     1,
+     "Demos only"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Use troika-three-text (vendored with its 4 dependencies via an import map, lazy-loaded) for in-scene distance and speed labels that need depth occlusion, and keep CSS2DRenderer for simple screen-space callouts.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm troika-three-text-0.54.0 tarball checked (deps, imports, gzip size).",
+   "status": "evaluated",
+   "score_total": 15
+  },
+  {
+   "repo": "KaTeX/KaTeX",
+   "exists": true,
+   "stars": 20614,
+   "last_push": "2026-12-15T12:00:47Z",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT (Khan Academy and contributors).",
+   "what_it_offers": "Fast LaTeX math typesetting. katex.min.js 76 kB gzip, katex.min.css 3.5 kB gzip + fonts. renderToString can pre-render to static HTML so the page needs CSS and fonts but no runtime JS.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     3,
+     "Cited formulas (FMCW range/velocity resolution, radar equation, rain attenuation)"
+    ],
+    "quality": [
+     3,
+     "Mature, fast, accurate"
+    ],
+    "health": [
+     3,
+     "Active, npm 0.19.1 Oct 2026"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     2,
+     "Pre-rendering is a one-off script whose output is committed; or lazy-load 76 kB"
+    ],
+    "evidence": [
+     1,
+     "Speed comparisons vs MathJax in docs"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Pre-render every formula once with katex.renderToString (MathML+HTML output committed into the pages) and ship only katex.min.css + fonts, so formulas cost no first-load JS.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm katex-0.19.1 dist sizes.",
+   "status": "evaluated",
+   "score_total": 15
+  },
+  {
+   "repo": "kaist-avelab/K-Radar",
+   "exists": true,
+   "stars": 630,
+   "last_push": "2026-06-26",
+   "archived": false,
+   "licence_key": "none (no root LICENSE file; README states code Apache-2.0)",
+   "licence_terms": "Dataset CC BY-NC-ND (per README): non-commercial research OK, no redistribution of modified data; code Apache-2.0 per README. No registration: full set via KAIST Synology server with shared credentials published in docs/dataset.md, partial set via Google Drive, or full set shipped on a 16TB+ HDD you provide (non-profit). Commercial use via Zeta Mobility.",
+   "what_it_offers": "35K frames of 4D radar tensor (Doppler x range x azimuth x elevation, 64x256x107x37) with 3D boxes, plus LiDAR, stereo cameras, RTK-GPS; per-sequence description.txt used for conditional (weather) evaluation; detection, tracking, preprocessing, SNN/embedded pipelines.",
+   "data_forms": "Full DRAE 4D radar tensor (Doppler included) only via server/HDD (~15TB total); Google Drive has 3D polar tensor with Doppler removed and radar point clouds; LiDAR, camera.",
+   "weather": "Per-sequence: normal, overcast, fog, rain, sleet, light snow, heavy snow (paper); classes sedan, bus or truck, pedestrian, bicycle, motorcycle.",
+   "scores": {
+    "relevance": [
+     3,
+     "Only dataset here with Doppler tensors + weather labels + pedestrian/cyclist/car classes"
+    ],
+    "quality": [
+     2,
+     "Large, carefully calibrated, but heavy pinned env (py3.8, torch 1.11)"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-06, 630 stars, active sub-projects"
+    ],
+    "licence_fit": [
+     2,
+     "CC BY-NC-ND fine for research if derived data stays local; no LICENSE file in repo"
+    ],
+    "integration_cost": [
+     1,
+     "15TB; Doppler tensor needs server download of chosen sequences and a custom box-to-RD-patch extractor"
+    ],
+    "evidence": [
+     3,
+     "NeurIPS 2022 Datasets & Benchmarks, follow-up papers"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "BEST FIRST REAL-DATA WEATHER EXPERIMENT: add a fetch script that pulls 1-2 sequences each of normal/rain/sleet/fog/snow (from description.txt) off the KAIST server, collapse each labelled object's DRAE tensor over azimuth/elevation into a 32x32 range-Doppler patch (sedan->car, pedestrian, bicycle->cyclist, empty cells->static), and run leave-one-weather-out ERM vs GDU vs weather-randomised models; data and patches stay local and are never committed.",
+   "verified": "gh search metadata, README (first 150 lines), docs/dataset.md, arXiv 2206.08171 abstract and PDF text; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 14
+  },
+  {
+   "repo": "utiasASRL/pyboreas",
+   "exists": true,
+   "stars": 128,
+   "last_push": "2026-09-16",
+   "archived": false,
+   "licence_key": "bsd-3-clause",
+   "licence_terms": "Devkit BSD-3-Clause; dataset on public S3 (aws s3 sync --no-sign-request, no registration); dataset licence not stated in README (unknown).",
+   "what_it_offers": "Devkit for Boreas (multi-season) and Boreas Road Trip: 128-beam lidar, camera, 360 Navtech radar, GNSS/INS; odometry, localization and 3D detection benchmarks.",
+   "data_forms": "Navtech polar radar scans (no Doppler), lidar, camera.",
+   "weather": "Multi-season/all-weather (README); per-sequence labels not verified.",
+   "scores": {
+    "relevance": [
+     1,
+     "No Doppler; odometry/localization focus"
+    ],
+    "quality": [
+     3,
+     "pip package, leaderboard"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-09"
+    ],
+    "licence_fit": [
+     2,
+     "BSD devkit; data terms unverified"
+    ],
+    "integration_cost": [
+     2,
+     "Scriptable S3 download"
+    ],
+    "evidence": [
+     3,
+     "IJRR 2023"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite as all-weather scanning-radar dataset; no RD data so no experiment.",
+   "verified": "gh search metadata, README (first 161 lines); 2026-12-16",
+   "status": "evaluated",
+   "score_total": 14
+  },
+  {
+   "repo": "Armorhtk/awesome-mmwave-radar-perception",
+   "exists": true,
+   "stars": 100,
+   "last_push": "2026-11-22",
+   "archived": false,
+   "licence_key": "cc0-1.0",
+   "licence_terms": "CC0-1.0.",
+   "what_it_offers": "Curated, recently updated (Oct 2026) list of mmWave radar deep-learning papers and datasets with a filterable paper explorer; ~120 weather-related mentions.",
+   "data_forms": "n/a (list)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     2,
+     "Good for finding newer weather radar datasets/papers"
+    ],
+    "quality": [
+     2,
+     "Curated with inclusion criteria"
+    ],
+    "health": [
+     3,
+     "Updated Nov 2026"
+    ],
+    "licence_fit": [
+     3,
+     "CC0"
+    ],
+    "integration_cost": [
+     3,
+     "Read-only use"
+    ],
+    "evidence": [
+     1,
+     "Curated list, not evidence"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Use to update the related-work section and check for post-2024 RD/ADC adverse-weather datasets.",
+   "verified": "gh search metadata, README head + grep; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 14
+  },
+  {
+   "repo": "dstl/Stone-Soup",
+   "exists": true,
+   "stars": 697,
+   "last_push": "2026-12-15",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT (LICENSE read, Crown Copyright Dstl).",
+   "what_it_offers": "Target tracking and state estimation framework: Kalman/particle filters, data association, track initiation/deletion, metrics, tutorials.",
+   "data_forms": "none (simulated and sample data)",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     2,
+     "Multi-target tracking with proper metrics for TTC work"
+    ],
+    "quality": [
+     3,
+     "Tests, coverage, docs, conda/PyPI"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-12-15"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     1,
+     "Large framework for a small TTC demo"
+    ],
+    "evidence": [
+     2,
+     "DOI on Zenodo, papers by Dstl"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Use Stone Soup's OSPA/track metrics as the reference if TTC evaluation grows to multiple targets; otherwise cite only.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 14
+  },
+  {
+   "repo": "donmccurdy/glTF-Transform",
+   "exists": true,
+   "stars": 2176,
+   "last_push": "2026-12-10T01:35:24Z",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT.",
+   "what_it_offers": "glTF 2.0 SDK/CLI: optimise, compress (Draco/Meshopt/KTX2), dedupe, simplify glTF files.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     1,
+     "Scenes are built in code; only matters if glTF models are added (e.g. car/cyclist meshes)"
+    ],
+    "quality": [
+     3,
+     "Excellent, well documented"
+    ],
+    "health": [
+     3,
+     "Active"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     3,
+     "Offline CLI, zero runtime cost"
+    ],
+    "evidence": [
+     1,
+     "None"
+    ]
+   },
+   "verdict": "watch",
+   "proposal": "",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com.",
+   "status": "evaluated",
+   "score_total": 14
+  },
+  {
+   "repo": "microsoft/onnxruntime",
+   "exists": true,
+   "stars": 199,
+   "last_push": "2026-12-16T15:31:43Z",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT.",
+   "what_it_offers": "ONNX inference runtime (onnxruntime-web: WASM/WebGPU; Python: int8 quantisation). On the star count: `gh search repos repo:microsoft/onnxruntime` really returns stargazersCount=199 and forksCount=118, yet the same record has createdAt 2018-11-10, size 1,609,134 KB, pushedAt today and the official description. The README names github.com/microsoft/onnxruntime/releases as the official release location, and npm onnxruntime-web 1.31.1 has repository git+https://github.com/Microsoft/onnxruntime.git. A search for --owner onnxruntime finds only plugin-EP repos (onnxruntime-qnn 70 stars, etc.); onnxruntime/onnxruntime does not exist ('cannot be searched'). Other Microsoft ORT repos look low too (onnxruntime-genai 12 stars, onnxruntime-extensions 2). Conclusion: microsoft/onnxruntime IS the real ONNX Runtime and has not moved. The 199 is what the search index reports; the real star count could not be checked (REST API and github.com HTML are blocked) and is unknown.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     2,
+     "Independent check of the hand-written int8 browser inference"
+    ],
+    "quality": [
+     3,
+     "Production-grade, Microsoft-backed"
+    ],
+    "health": [
+     3,
+     "Pushed today; npm onnxruntime-web 1.31.1 Oct 2026"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     1,
+     "onnxruntime-web WASM runtime is several MB, far over the budget; fine offline in Python"
+    ],
+    "evidence": [
+     2,
+     "Widely used; perf benchmarks published by vendor"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Export the CNN to ONNX, quantise with onnxruntime's static int8 tools in Python, and add it as a third reference in the parity tests (PyTorch vs ORT-int8 vs hand-written JS int8) without shipping ORT to the site.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; extra searches (--owner microsoft, --owner onnxruntime, 'onnxruntime in:name'); npm onnxruntime-web metadata.",
+   "status": "evaluated",
+   "score_total": 14
+  },
+  {
+   "repo": "remotion-dev/remotion",
+   "exists": true,
+   "stars": 79830,
+   "last_push": "2026-12-16T16:18:09Z",
+   "archived": false,
+   "licence_key": "other (Remotion License)",
+   "licence_terms": "Remotion License (LICENSE.md, checked): Free License for 'an individual', for-profit orgs with up to 3 employees, non-profits, and evaluation; it allows non-commercial or commercial use 'for the purpose of creating videos and images' and modifying it. It forbids selling or relicensing a derivative of Remotion. Bigger for-profit companies need a paid Company License. LICENSE.md also notes the licence will 'slightly change' in Remotion 5.0 (PR #3750, not read). Individual student, public non-commercial film: allowed under the Free License.",
+   "what_it_offers": "Make videos with React: frame-based (useCurrentFrame) and therefore deterministic; renders through headless Chrome + ffmpeg; @remotion/three for three.js scenes. npm remotion 4.0.550 (2026-12-14).",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     3,
+     "Planned film tool; frame-exact rendering"
+    ],
+    "quality": [
+     3,
+     "Very mature, well documented"
+    ],
+    "health": [
+     3,
+     "Pushed today"
+    ],
+    "licence_fit": [
+     2,
+     "Free for an individual; source-available, not OSI; v5 terms may change"
+    ],
+    "integration_cost": [
+     2,
+     "Separate Node/React project, does not touch the site budget"
+    ],
+    "evidence": [
+     1,
+     "None formal"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Build the landscape film as a separate Remotion project that imports the same scene modules and drives them through a pure renderAt(frame) function, so the film and the website's frame-by-frame mode share one deterministic timeline.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm remotion metadata.",
+   "status": "evaluated",
+   "score_total": 14
+  },
+  {
+   "repo": "radarsimx/radarsimpy",
+   "exists": true,
+   "stars": 595,
+   "last_push": "2026-12-15",
+   "archived": false,
+   "licence_key": "gpl-3.0",
+   "licence_terms": "Repo (Python/Cython wrapper) is GPL-3.0. The C++/CUDA core radarsimcpp is a private submodule (git@github.com:rookiepeng/radarsimcpp.git); build_instructions.md says building needs access to radarsimcpp, otherwise use the pre-built binary module (radarsimcpp.dll/.so/.dylib) from radarsimx.com. Without a licence file it runs in 'free tier mode, which has some limits' (limits not stated in what was read; radarsimx.com blocked here, so unknown).",
+   "what_it_offers": "Radar transceiver simulator: arbitrary waveforms (FMCW, PMCW, pulse), phase noise, TDM/DDM/CDM, interference, baseband from point targets and 3D meshes (ray tracing), RCS, LiDAR point clouds; processing: range/Doppler, MUSIC/ESPRIT/IAA DoA, Capon/Bartlett, CA-CFAR/OS-CFAR, Swerling detection curves; CPU (OpenMP) and CUDA.",
+   "data_forms": "simulated baseband (raw ADC-like), range-Doppler via processing module",
+   "weather": "none (no weather model listed)",
+   "scores": {
+    "relevance": [
+     3,
+     "Same domain: FMCW baseband, interference, CFAR, range-Doppler"
+    ],
+    "quality": [
+     3,
+     "CI on Win/Linux/macOS, full docs, benchmarks"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-12-15"
+    ],
+    "licence_fit": [
+     1,
+     "GPL wrapper around a closed binary core with free-tier limits; fine only as an offline, non-distributed dev tool"
+    ],
+    "integration_cost": [
+     2,
+     "pip deps easy, but binary download from a host blocked here; script-level only"
+    ],
+    "evidence": [
+     1,
+     "No paper; documentation and benchmark timings only"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Use it only as an optional offline cross-check: simulate one or two point targets with the project's 77 GHz chirp parameters and compare range/Doppler bin positions, noise floor and CA/OS-CFAR detections against radar_dg/sim.py, without vendoring or redistributing the binary.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "PreSenseRadar/OpenRadar",
+   "exists": true,
+   "stars": 969,
+   "last_push": "2024-04-30",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "licence_terms": "Apache-2.0 (LICENSE read).",
+   "what_it_offers": "Python implementation of the TI mmWave DSP stack: DCA1000 raw ADC reading, range/Doppler processing, AoA, CFAR, clustering/tracking, TI demo ports, Jupyter series applying radar concepts to real data; small sample data in data/.",
+   "data_forms": "raw ADC (TI DCA1000), radar cube, range-Doppler, point cloud",
+   "weather": "none stated",
+   "scores": {
+    "relevance": [
+     3,
+     "Reference DSP for the exact processing chain (range FFT, Doppler FFT, CFAR)"
+    ],
+    "quality": [
+     2,
+     "Modular package with docs, but roadmap items still open"
+    ],
+    "health": [
+     1,
+     "Last push 2024-04"
+    ],
+    "licence_fit": [
+     3,
+     "Apache-2.0, attribution only"
+    ],
+    "integration_cost": [
+     3,
+     "pip install openradar; call a few dsp functions in a test"
+    ],
+    "evidence": [
+     1,
+     "Cited as a GitHub repo; no paper"
+    ]
+   },
+   "verdict": "adapt",
+   "proposal": "Add a pytest that runs the same synthetic chirp cube through OpenRadar's range_processing/Doppler and CFAR functions and through radar_dg/sim.py + scripts/cfar_demo.py, asserting matching peak bins and detections.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "carla-simulator/carla",
+   "exists": true,
+   "stars": 14837,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "Code MIT, CARLA assets CC-BY; Unreal Engine 5 under Epic's own terms; building needs access to the CARLA fork of UE 5.8 via a linked Epic account.",
+   "what_it_offers": "UE5 driving simulator with configurable sensor suites and environmental conditions, Python API, scenario runner, ROS bridge.",
+   "data_forms": "simulated sensors (radar/LiDAR/camera sensor details not verified from README)",
+   "weather": "environmental conditions mentioned; weather model details not verified",
+   "scores": {
+    "relevance": [
+     2,
+     "Could generate scene-level multi-sensor weather data"
+    ],
+    "quality": [
+     3,
+     "Mature, widely used"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-12-16"
+    ],
+    "licence_fit": [
+     2,
+     "MIT code, CC-BY assets, UE licence for engine"
+    ],
+    "integration_cost": [
+     0,
+     "RTX 3070+, 32 GB RAM, UE5 fork; far outside a static-site project"
+    ],
+    "evidence": [
+     3,
+     "CoRL 2017 paper"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite CARLA in related work as the heavyweight alternative to the project's own lightweight simulator, without integrating it.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "MartinHahner/LiDAR_fog_sim",
+   "exists": true,
+   "stars": 234,
+   "last_push": "2025-08-16",
+   "archived": false,
+   "licence_key": "cc-by-nc-4.0",
+   "licence_terms": "Creative Commons Attribution-NonCommercial 4.0 (LICENSE read; GitHub reports 'other'). Non-commercial only; code cannot be relicensed into the project.",
+   "what_it_offers": "Physics-based fog augmentation of real LiDAR point clouds: linear-system LiDAR model with hard-target and fog soft-target responses; parameters in fog_simulation.py include extinction alpha (MOR = ln(20)/alpha), backscatter beta, transmitter/receiver FOV angles (2 and 3.5 deg), precomputed integral lookup tables; theory.py visualises a single beam in fog.",
+   "data_forms": "LiDAR point clouds (augments KITTI, nuScenes, STF, etc.)",
+   "weather": "fog",
+   "scores": {
+    "relevance": [
+     3,
+     "Directly informs a physically grounded LiDAR fog model"
+    ],
+    "quality": [
+     2,
+     "Paper-matched code with lookup tables"
+    ],
+    "health": [
+     2,
+     "Pushed 2025-08"
+    ],
+    "licence_fit": [
+     1,
+     "CC-BY-NC-4.0: ideas and equations only"
+    ],
+    "integration_cost": [
+     2,
+     "Re-deriving the attenuation and false-return model in JS is a day's work"
+    ],
+    "evidence": [
+     3,
+     "ICCV 2021 paper"
+    ]
+   },
+   "verdict": "adapt",
+   "proposal": "Reimplement (not copy) the paper's model in the browser LiDAR scene: two-way Beer-Lambert attenuation exp(-2*alpha*R) with alpha from a visibility/MOR slider, rays dropped when received power falls below threshold, and near-range fog backscatter returns, citing Hahner et al. ICCV 2021.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "SysCV/LiDAR_snow_sim",
+   "exists": true,
+   "stars": 237,
+   "last_push": "2026-02-22",
+   "archived": false,
+   "licence_key": "cc-by-nc-4.0",
+   "licence_terms": "Creative Commons Attribution-NonCommercial 4.0 (LICENSE read; GitHub reports 'other'). Non-commercial only.",
+   "what_it_offers": "Snowfall and wet-ground LiDAR augmentation: tools/snowfall samples snow particles from snowfall rate (compute_occupancy from rate, terminal velocity, snow density; rain-rate to snowfall-rate conversion), computes per-beam occlusion with beam divergence and received power; tools/wet_ground models ground reflection. Only tested on SeeingThroughFog.",
+   "data_forms": "LiDAR point clouds",
+   "weather": "snow, wet ground",
+   "scores": {
+    "relevance": [
+     3,
+     "Physical snow and wet-road LiDAR effects for the weather scenes"
+    ],
+    "quality": [
+     2,
+     "Paper code, but STF-only"
+    ],
+    "health": [
+     2,
+     "Pushed 2026-02"
+    ],
+    "licence_fit": [
+     1,
+     "CC-BY-NC-4.0: ideas only"
+    ],
+    "integration_cost": [
+     2,
+     "Per-beam particle occlusion is simple to re-derive for three.js rays"
+    ],
+    "evidence": [
+     3,
+     "CVPR 2022 oral"
+    ]
+   },
+   "verdict": "adapt",
+   "proposal": "Add a snow mode to the browser LiDAR ray-caster that places particles at a density derived from snowfall rate and lets each beam be partially occluded by the nearest particle, citing Hahner et al. CVPR 2022 and writing the code independently.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "thuml/Transfer-Learning-Library",
+   "exists": true,
+   "stars": 3951,
+   "last_push": "2024-05-10",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT text (LICENSE read; copyright line names 'The Python Packaging Authority').",
+   "what_it_offers": "TLlib: DA, DG, task adaptation, SSL, model selection. DG classification methods include IBN-Net, MixStyle, MLDG, IRM, VREx, GroupDRO, Deep CORAL.",
+   "data_forms": "none",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     2,
+     "Second implementation of the same DG baselines"
+    ],
+    "quality": [
+     3,
+     "Documented API, many examples"
+    ],
+    "health": [
+     1,
+     "Last push 2024-05; broken dataset links noted"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     2,
+     "Usable as a library but ImageNet-style backbones assumed"
+    ],
+    "evidence": [
+     2,
+     "Accompanying survey paper"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Use TLlib's IRM/VREx/GroupDRO/CORAL implementations as a second reference when checking the ported DomainBed losses give the same values on a toy batch.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "KaiyangZhou/Dassl.pytorch",
+   "exists": true,
+   "stars": 1428,
+   "last_push": "2023-11-03",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT (LICENSE read).",
+   "what_it_offers": "Toolbox for DA/DG/SSL; DG methods include MixStyle (dassl/modeling/ops/mixstyle.py), EFDMix, DDAIG, CrossGrad, Dynamic DG.",
+   "data_forms": "none",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     2,
+     "MixStyle is a cheap feature-statistics DG baseline for a small CNN"
+    ],
+    "quality": [
+     2,
+     "Clean modular code, sparse docs"
+    ],
+    "health": [
+     0,
+     "Last push 2023-11"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     3,
+     "MixStyle is a single drop-in layer"
+    ],
+    "evidence": [
+     3,
+     "MixStyle ICLR 2021"
+    ]
+   },
+   "verdict": "adapt",
+   "proposal": "Insert a MixStyle layer (adapted from dassl/modeling/ops/mixstyle.py with attribution) after the first conv block of the 32x32 CNN as one extra DG baseline alongside GDU and weather randomisation.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "rlabbe/Kalman-and-Bayesian-Filters-in-Python",
+   "exists": true,
+   "stars": 19552,
+   "last_push": "2024-08-07",
+   "archived": false,
+   "licence_key": "cc-by-4.0",
+   "licence_terms": "Book text CC BY 4.0; all code in the repo MIT (per README licence section).",
+   "what_it_offers": "Jupyter book on g-h, Kalman, EKF, UKF and particle filters with exercises and solutions.",
+   "data_forms": "none",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     2,
+     "Good explanatory source for the tracking/TTC scene"
+    ],
+    "quality": [
+     3,
+     "Very widely used"
+    ],
+    "health": [
+     1,
+     "Last push 2024-08"
+    ],
+    "licence_fit": [
+     3,
+     "CC BY 4.0 text, MIT code"
+    ],
+    "integration_cost": [
+     3,
+     "Cite or reuse figures with attribution"
+    ],
+    "evidence": [
+     1,
+     "Book, not peer-reviewed"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite chapters on the constant-velocity Kalman filter in the website's tracking/TTC explainer, linking readers to a free source.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "espressif/esp-tflite-micro",
+   "exists": true,
+   "stars": 728,
+   "last_push": "2026-12-01",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "licence_terms": "Apache-2.0 (LICENSE read).",
+   "what_it_offers": "TensorFlow Lite Micro component for Espressif chips (ESP-IDF 5.1-6.0), with examples such as person detection on ESP32-S3-EYE.",
+   "data_forms": "none",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     2,
+     "Possible path for the later ESP32-S3 deployment"
+    ],
+    "quality": [
+     3,
+     "CI, component registry"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-12"
+    ],
+    "licence_fit": [
+     3,
+     "Apache-2.0"
+    ],
+    "integration_cost": [
+     1,
+     "Needs PyTorch to TFLite int8 conversion and ESP-IDF toolchain"
+    ],
+    "evidence": [
+     1,
+     "Examples only"
+    ]
+   },
+   "verdict": "watch",
+   "proposal": "If ESP32-S3 work starts, compare a TFLite-Micro int8 build of the CNN against the hand-written int8 kernels for latency and parity.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "espressif/esp-dl",
+   "exists": true,
+   "stars": 1255,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT (LICENSE read).",
+   "what_it_offers": "Inference framework for ESP chips with ESP-PPQ quantiser reading ONNX; w8a8/w16a16/w8a16 quantisation, .espdl format, static memory planner, dual-core Conv2D, operator stripping; recent ESP32-S3 operator speedups.",
+   "data_forms": "none",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     2,
+     "ONNX path from PyTorch fits the project's training stack"
+    ],
+    "quality": [
+     3,
+     "Active docs, model zoo"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-12-16"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     1,
+     "ESP-IDF 5.4+ toolchain and quantisation workflow"
+    ],
+    "evidence": [
+     1,
+     "Vendor benchmarks only"
+    ]
+   },
+   "verdict": "watch",
+   "proposal": "If ESP32-S3 deployment starts, export the CNN to ONNX, quantise with ESP-PPQ to w8a8 and check its outputs against the existing int8 parity tests.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "pmndrs/postprocessing",
+   "exists": true,
+   "stars": 3101,
+   "last_push": "2026-12-16T00:27:46Z",
+   "archived": false,
+   "licence_key": "zlib",
+   "licence_terms": "zlib licence (checked): permissive; use in any product, credit appreciated but not required; altered source must be marked; notice must stay in source copies. Fits a public site.",
+   "what_it_offers": "Effect-merging post-processing for three.js (bloom, tone mapping, SMAA, DoF). Does it work with vendored three and no bundler? Yes in principle: npm 6.39.6 has peer three '>= 0.168.0 < 0.188.0' (r171 is inside), and build/index.js is ESM whose only bare import is 'three' (80 statements), so an import map pointing 'three' at the vendored file is enough. The minified build/postprocessing.min.js is an IIFE that reads window.THREE, so it does not suit an ES-module three. Cost: index.js measures 157 kB gzip (unminified, and without a bundler there is no tree-shaking); the min IIFE is 115 kB gzip.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     2,
+     "Bloom/tone mapping is needed, but three's own passes already cover it"
+    ],
+    "quality": [
+     3,
+     "High-quality, efficient effect merging"
+    ],
+    "health": [
+     3,
+     "Pushed today, release Nov 2026"
+    ],
+    "licence_fit": [
+     3,
+     "zlib is permissive"
+    ],
+    "integration_cost": [
+     1,
+     "Works with an import map, but adds 115-157 kB gzip, about the size of the whole budget"
+    ],
+    "evidence": [
+     1,
+     "Performance claims in docs only"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Keep three's UnrealBloomPass + OutputPass (only a few kB) for bloom and ACES/AgX tone mapping; move to postprocessing (import map 'three' -> vendored r171, lazy-loaded) only if several merged effects (SMAA, DoF) become necessary for the film render.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm postprocessing-6.39.6 tarball checked: peerDependencies, import specifiers, gzip sizes.",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "greensock/GSAP",
+   "exists": true,
+   "stars": 32379,
+   "last_push": "2026-11-04T00:56:41Z",
+   "archived": false,
+   "licence_key": "other (GreenSock Standard 'no charge' licence)",
+   "licence_terms": "Not OSI open source: 'Copyright 2008-2026, GreenSock. All rights reserved. Subject to the terms at https://gsap.com/standard-license' (header in gsap-core.js; npm license field says the same). The README says GSAP is '100% FREE including ALL of the bonus plugins... even for commercial use' (Webflow). There is no LICENSE file in the repo and gsap.com is blocked here, so the full standard-licence text was NOT read; any restriction clauses in it are unknown. Individual student, public non-commercial site: allowed according to the README's free-for-everyone statement; full terms unverified.",
+   "what_it_offers": "Timeline animation library: paused timelines can be scrubbed deterministically with tl.seek/progress. Core dist/gsap.min.js measures 28 kB gzip; the package root has ESM files (index.js, gsap-core.js), usable without a bundler.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     2,
+     "Gives a scrubbable timeline, but it is tuned for DOM/CSS tweening"
+    ],
+    "quality": [
+     3,
+     "Very mature, robust"
+    ],
+    "health": [
+     3,
+     "Active (Nov 2026, npm 3.15.1)"
+    ],
+    "licence_fit": [
+     2,
+     "Free incl. commercial per README, but proprietary terms not fully readable"
+    ],
+    "integration_cost": [
+     2,
+     "28 kB gzip ESM drop-in"
+    ],
+    "evidence": [
+     1,
+     "None formal"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm gsap-3.15.1 tarball (headers, package.json, gzip size); gsap.com/standard-license fetch blocked by proxy.",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "georgealways/lil-gui",
+   "exists": true,
+   "stars": 1671,
+   "last_push": "2025-10-12T17:36:24Z",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT.",
+   "what_it_offers": "Small floating control panel (dat.gui replacement). lil-gui.esm.min.js measures 8 kB gzip. three r171 already ships it as examples/jsm/libs/lil-gui.module.min.js.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     2,
+     "Useful for debug/parameter panels in scenes"
+    ],
+    "quality": [
+     3,
+     "Small and polished"
+    ],
+    "health": [
+     2,
+     "Last push Oct 2025; stable"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     3,
+     "Already inside vendored three r171"
+    ],
+    "evidence": [
+     0,
+     "None"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Use the lil-gui copy already vendored with three r171 for a dev-only (?debug) panel that tunes rain rate, fog density and bloom, so no new dependency is added.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm lil-gui-0.21.0 size; three-0.171.0 examples/jsm/libs listing.",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "observablehq/plot",
+   "exists": true,
+   "stars": 5462,
+   "last_push": "2026-12-12T21:06:26Z",
+   "archived": false,
+   "licence_key": "isc",
+   "licence_terms": "ISC.",
+   "what_it_offers": "Concise grammar-of-graphics charts on top of d3. plot.umd.min.js is 69 kB gzip and needs d3 (92 kB gzip) loaded separately, about 160 kB together.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     2,
+     "Fast way to make results charts"
+    ],
+    "quality": [
+     3,
+     "High quality"
+    ],
+    "health": [
+     3,
+     "Active"
+    ],
+    "licence_fit": [
+     3,
+     "ISC"
+    ],
+    "integration_cost": [
+     1,
+     "Needs full d3 too; about 160 kB gzip"
+    ],
+    "evidence": [
+     1,
+     "None"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm @observablehq/plot-0.6.19 tarball (size, deps).",
+   "status": "evaluated",
+   "score_total": 13
+  },
+  {
+   "repo": "ZhangAoCanada/RADDet",
+   "exists": true,
+   "stars": 239,
+   "last_push": "2024-01-08",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "Dataset CC BY 4.0 (README); code MIT. No registration, but Google Drive links dead; OneDrive (uOttawa) and community BaiduPan mirror for ADC; no download script.",
+   "what_it_offers": "10,158 frames from a stationary TI 77 GHz radar with RAD tensors (256 range x 256 azimuth x 64 Doppler), stereo images, boxes for person, bicycle, car, motorcycle, bus, truck; TF2 RADDet detector + checkpoint.",
+   "data_forms": "RAD tensor (256x256x64), raw ADC (extra folder), stereo images.",
+   "weather": "Not labelled (sidewalks / traffic lights); classes include person, bicycle, car.",
+   "scores": {
+    "relevance": [
+     2,
+     "RAD tensors with the right classes, no weather"
+    ],
+    "quality": [
+     2,
+     "Clear docs, TF 2.3 code"
+    ],
+    "health": [
+     1,
+     "Last push 2024-01, primary host gone"
+    ],
+    "licence_fit": [
+     3,
+     "CC BY 4.0 data, MIT code"
+    ],
+    "integration_cost": [
+     2,
+     "Summing RAD over azimuth gives RD directly, but manual OneDrive download"
+    ],
+    "evidence": [
+     2,
+     "CRV 2021"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Optional second clear-weather cross-dataset test (most permissive licence of the set) if CARRADA results need confirming on a different radar setup.",
+   "verified": "gh search metadata, README (first ~150 lines); 2026-12-16",
+   "status": "evaluated",
+   "score_total": 12
+  },
+  {
+   "repo": "nutonomy/nuscenes-devkit",
+   "exists": true,
+   "stars": 2833,
+   "last_push": "2026-08-06",
+   "archived": false,
+   "licence_key": "other (Apache-2.0 text)",
+   "licence_terms": "Devkit Apache-2.0 (LICENSE.txt). Dataset terms of use on nuscenes.org not readable today (host blocked): unknown here; registration required to download (website).",
+   "what_it_offers": "Mature devkit for nuScenes; radar parsing, filtering and multi-sweep aggregation of Continental ARS408 point clouds.",
+   "data_forms": "Sparse radar point clouds only (no RD/ADC).",
+   "weather": "Not verified today (README does not mention weather).",
+   "scores": {
+    "relevance": [
+     1,
+     "Sparse point clouds cannot feed an RD patch classifier"
+    ],
+    "quality": [
+     3,
+     "Reference-quality devkit"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-08, 2.8k stars"
+    ],
+    "licence_fit": [
+     1,
+     "Devkit fine, dataset terms unverified"
+    ],
+    "integration_cost": [
+     1,
+     "Heavy dataset, different modality"
+    ],
+    "evidence": [
+     3,
+     "CVPR 2020 benchmark"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite only as the reason radar point clouds are a poor fit for patch-level Doppler classification.",
+   "verified": "gh search metadata, README grep, LICENSE.txt; nuscenes.org blocked; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 12
+  },
+  {
+   "repo": "tudelft-iv/view-of-delft-dataset",
+   "exists": true,
+   "stars": 398,
+   "last_push": "2026-08-19",
+   "archived": false,
+   "licence_key": "other",
+   "licence_terms": "Non-commercial research only; eligibility limited to MSc/PhD students and staff of academic/non-profit institutions; access request via viewofdelft-dataset.tudelft.nl; sharing links/passwords forbidden; no processing on for-profit compute.",
+   "what_it_offers": "8,600 frames with ZF FRGen21 3+1D radar, stereo camera, HDL-64 LiDAR, odometry; 123k 3D boxes, 13 classes incl. 26k+ pedestrians, cyclists, cars; tracking IDs; PointPillars guide.",
+   "data_forms": "3+1D radar point clouds (range, azimuth, elevation, Doppler per point); no tensors.",
+   "weather": "Not stated (urban Delft).",
+   "scores": {
+    "relevance": [
+     1,
+     "Point clouds, no weather split"
+    ],
+    "quality": [
+     3,
+     "Well documented, benchmark site"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-08"
+    ],
+    "licence_fit": [
+     1,
+     "Eligibility may exclude an independent student project"
+    ],
+    "integration_cost": [
+     1,
+     "Access request + point-cloud pipeline"
+    ],
+    "evidence": [
+     3,
+     "RA-L 2022"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite for real VRU radar statistics (pedestrian/cyclist Doppler per point) in the related-work table.",
+   "verified": "gh search metadata, README (first ~180 lines); 2026-12-16",
+   "status": "evaluated",
+   "score_total": 12
+  },
+  {
+   "repo": "Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection",
+   "exists": true,
+   "stars": 140,
+   "last_push": "2025-05-26",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "Repo/tools MIT; data via Google Drive (single file) or IEEE Dataport (DOI 10.21227/xm40-jx59); Dataport data terms not verified.",
+   "what_it_offers": "~19,800 frames of raw ADC from a TI 77 GHz 2Tx-4Rx TDM-MIMO radar (128 samples x 255 chirps x 4 Rx x 2 Tx) with camera and per-frame BEV labels; config.py with chirp parameters.",
+   "data_forms": "Raw ADC (.mat) -> any RD/RAD/micro-Doppler; camera JPGs.",
+   "weather": "None: daytime campus/road/parking lot; classes person, cyclist, car, motorbike, bus, truck.",
+   "scores": {
+    "relevance": [
+     2,
+     "Raw ADC with matching classes; ideal for simulator/DSP cross-check, no weather"
+    ],
+    "quality": [
+     2,
+     "Clear format docs, tools still 'under prepare'"
+    ],
+    "health": [
+     2,
+     "Link fixed 2025-05"
+    ],
+    "licence_fit": [
+     2,
+     "MIT repo; data terms unverified"
+    ],
+    "integration_cost": [
+     2,
+     "One download, small 2Tx4Rx config maps to our FMCW sim"
+    ],
+    "evidence": [
+     2,
+     "IEEE Sensors J. 2021 (RAMP-CNN), Dataport DOI"
+    ]
+   },
+   "verdict": "adapt",
+   "proposal": "Use config.py chirp parameters and a few ADC frames to cross-check the simulator's range-Doppler and micro-Doppler output (same TI-style chirp-sequence radar) and as a clear-weather real test set, without committing data.",
+   "verified": "gh search metadata, README (full), LICENSE; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 12
+  },
+  {
+   "repo": "TUMFTM/truckscenes-devkit",
+   "exists": true,
+   "stars": 75,
+   "last_push": "2026-07-23",
+   "archived": false,
+   "licence_key": "other (Apache-2.0 text)",
+   "licence_terms": "Devkit Apache-2.0; data from man.eu/truckscenes or AWS Open Data Registry; dataset licence not read (unknown).",
+   "what_it_offers": "Devkit (nuScenes-style) for MAN TruckScenes: 740+ 20 s scenes, 6 radars giving 360 4D radar, 6 lidars, 4 cameras; 27 classes; 34 scene tags in 7 categories.",
+   "data_forms": "4D radar point clouds; no tensors.",
+   "weather": "Scene tags in scene.description ('diverse conditions'); exact weather tags not verified.",
+   "scores": {
+    "relevance": [
+     1,
+     "Point clouds only"
+    ],
+    "quality": [
+     3,
+     "pip devkit, schema docs"
+    ],
+    "health": [
+     3,
+     "Pushed 2026-07"
+    ],
+    "licence_fit": [
+     1,
+     "Dataset terms unverified"
+    ],
+    "integration_cost": [
+     1,
+     "Large, different modality"
+    ],
+    "evidence": [
+     3,
+     "NeurIPS 2024 D&B"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite as largest 4D radar dataset with condition tags.",
+   "verified": "gh search metadata, README, LICENSE.txt, docs/schema_truckscenes.md, arXiv 2407.07462 abstract; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 12
+  },
+  {
+   "repo": "ZHOUYI1023/awesome-radar-perception",
+   "exists": true,
+   "stars": 1903,
+   "last_push": "2025-04-05",
+   "archived": false,
+   "licence_key": "none",
+   "licence_terms": "No LICENSE file.",
+   "what_it_offers": "Large curated list of radar datasets (by data type: PC, RA, RD, RAD, ADC), detection, tracking, fusion, simulators, tied to a Sensors 2022 review.",
+   "data_forms": "n/a (list)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     2,
+     "Dataset table by data form directly answers which sets have RD/ADC"
+    ],
+    "quality": [
+     2,
+     "Well structured"
+    ],
+    "health": [
+     2,
+     "Last push 2025-04"
+    ],
+    "licence_fit": [
+     1,
+     "No licence; cite, don't copy"
+    ],
+    "integration_cost": [
+     3,
+     "Read-only use"
+    ],
+    "evidence": [
+     2,
+     "Backed by Sensors 2022 review"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite the review and use its Pre-CFAR dataset table to justify the CARRADA/K-Radar choice.",
+   "verified": "gh search metadata, README dataset sections; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 12
+  },
+  {
+   "repo": "Xiangyu-Gao/mmWave-radar-signal-processing-and-microDoppler-classification",
+   "exists": true,
+   "stars": 385,
+   "last_push": "2024-08-16",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "Code MIT. Template data and a 900-frame raw binary are on Google Drive; their terms are not stated in the README (unknown). Links to the UWCR raw ADC dataset (separate repo, licence not checked here).",
+   "what_it_offers": "MATLAB scripts for range-angle, range-Doppler, 3D point clouds (CA-CFAR in utils/cfar_RV.m) and STFT micro-Doppler maps from TI-style raw ADC .mat files; VGG16 micro-Doppler classifier notebooks (TF 2.0); reader for UWCR .mat files.",
+   "data_forms": "raw ADC (.mat and .bin), range-Doppler, range-angle, point cloud, micro-Doppler spectrograms",
+   "weather": "none stated; classes pedestrian, bicycle, car (pms/bms/cms samples)",
+   "scores": {
+    "relevance": [
+     3,
+     "Real 77 GHz data with pedestrian/cyclist/car, micro-Doppler, MATLAB"
+    ],
+    "quality": [
+     2,
+     "Clear scripts, paper-backed, but research code"
+    ],
+    "health": [
+     1,
+     "Last push 2024-08"
+    ],
+    "licence_fit": [
+     2,
+     "Code MIT; data terms unknown"
+    ],
+    "integration_cost": [
+     2,
+     "MATLAB scripts slot into the MATLAB track; data download from Drive"
+    ],
+    "evidence": [
+     2,
+     "Asilomar 2019 paper"
+    ]
+   },
+   "verdict": "adapt",
+   "proposal": "Run the three template captures (pms/bms/cms) through the project's MATLAB +rdg range-Doppler and micro-Doppler path and the trained CNN as a small real-data sanity check of the car/pedestrian/cyclist classes, citing the paper and noting the data terms are unconfirmed.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 12
+  },
+  {
+   "repo": "valeoai/RADIal",
+   "exists": true,
+   "stars": 267,
+   "last_push": "2025-09-03",
+   "archived": false,
+   "licence_key": "none",
+   "licence_terms": "unknown: no LICENSE file and no licence statement in README; download via a link-shortener URL.",
+   "what_it_offers": "2 h of raw HD radar (12Tx x 16Rx = 192 virtual antennas) ADC with camera, laser scanner, GPS, CAN; 8,252 labelled frames; SignalProcessing library to make power spectra, point clouds, range-azimuth maps; ready-to-use PyTorch loader.",
+   "data_forms": "Raw ADC (4 chip files per frame); RD/RA/point cloud computable with provided library; 'ready to use' preprocessed set.",
+   "weather": "Not labelled (city, highway, countryside categories only); labels are vehicles only (no pedestrian/cyclist classes).",
+   "scores": {
+    "relevance": [
+     2,
+     "Real raw ADC -> RD, but vehicles only and no weather labels"
+    ],
+    "quality": [
+     2,
+     "Official CVPR code, DBReader + signal processing provided"
+    ],
+    "health": [
+     2,
+     "Pushed 2025-09 but repeated storage outages"
+    ],
+    "licence_fit": [
+     1,
+     "No licence stated anywhere read"
+    ],
+    "integration_cost": [
+     1,
+     "Large raw data, needs DSP pipeline, unclear terms"
+    ],
+    "evidence": [
+     3,
+     "CVPR 2022, used by FFT-RadNet/T-FFTRadNet"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite as the standard raw-ADC HD-radar benchmark in related work; do not reuse code or data until a licence is stated.",
+   "verified": "gh search metadata, README (full 80 lines), licence file probes (none); 2026-12-16",
+   "status": "evaluated",
+   "score_total": 11
+  },
+  {
+   "repo": "valeoai/carrada_dataset",
+   "exists": true,
+   "stars": 132,
+   "last_push": "2021-09-24",
+   "archived": false,
+   "licence_key": "gpl-3.0",
+   "licence_terms": "Dataset CC BY-NC-SA 4.0 (non-commercial, share-alike, attribution); code GPL-3.0. No registration: Carrada.tar.gz (23GB, 90GB unpacked) via wget from download.tsi.telecom-paristech.fr (in Dockerfile); RAD tensors separate (176GB).",
+   "what_it_offers": "30 sequences, 12,666 frames (7,193 annotated) of a TI 77 GHz 2Tx4Rx radar (4 GHz sweep) + camera, with semi-automatic range-Doppler / range-angle annotations (points, boxes, masks) and a tested annotation pipeline.",
+   "data_forms": "Range-Doppler 256x64 and range-angle 256x256 matrices, angle-Doppler view, full RAD tensors (separate download), camera.",
+   "weather": "No weather labels; test track in Canada, 'clean scenarios' (awesome-radar-perception); classes exactly car, pedestrian, cyclist.",
+   "scores": {
+    "relevance": [
+     2,
+     "RD maps and exactly car/pedestrian/cyclist, but no weather split"
+    ],
+    "quality": [
+     2,
+     "Annotation pipeline with tests and Docker, old deps"
+    ],
+    "health": [
+     1,
+     "No push since 2021"
+    ],
+    "licence_fit": [
+     2,
+     "CC BY-NC-SA data OK for local research; GPL code must not be vendored"
+    ],
+    "integration_cost": [
+     2,
+     "One wget tarball, RD maps ready; patch cropping from point annotations is simple"
+    ],
+    "evidence": [
+     2,
+     "ICPR 2020; basis of TMVA-Net benchmark"
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Cheapest clear-weather sim-to-real sanity check before K-Radar: wget the 23GB tarball locally, crop 32x32 patches around annotated RD centres (car/pedestrian/cyclist + empty cells as static) and test the sim-trained CNN zero-shot and fine-tuned; not a weather evaluation.",
+   "verified": "gh search metadata, README, LICENSE head, Dockerfile download line, arXiv 2005.01456 PDF text (sections II-III); 2026-12-16",
+   "status": "evaluated",
+   "score_total": 11
+  },
+  {
+   "repo": "kopytjuk/python-fmcw",
+   "exists": true,
+   "stars": 112,
+   "last_push": "2024-06-17",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT (LICENSE text is MIT; GitHub reports 'other').",
+   "what_it_offers": "Two tutorial notebooks: DFT, and FMCW / chirp-sequence modulation range and velocity estimation.",
+   "data_forms": "none (tutorial)",
+   "weather": "none",
+   "scores": {
+    "relevance": [
+     2,
+     "Explains the same chirp-sequence range/velocity maths"
+    ],
+    "quality": [
+     2,
+     "Clear notebooks, small"
+    ],
+    "health": [
+     1,
+     "Last push 2024-06, essentially static"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     3,
+     "Nothing to integrate; cite"
+    ],
+    "evidence": [
+     0,
+     "No paper or benchmark"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite it beside the website's FMCW formula panel as a readable derivation of beat frequency and Doppler for chirp-sequence modulation.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 11
+  },
+  {
+   "repo": "astra-vision/rain-rendering",
+   "exists": true,
+   "stars": 177,
+   "last_push": "2025-01-10",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "licence_terms": "Code Apache-2.0 (LICENSE read; GitHub reports 'other'). Dataset zoo (rainy KITTI/Cityscapes/nuScenes) is CC BY-NC-SA 3.0. Needs the Columbia rain streak database (terms not checked) and optionally the CMU weather particle simulator.",
+   "what_it_offers": "Physics-based rain rendering on clear images: particle simulation plus photometric rain-streak model, GAN+PBR variant; rain-augmented datasets.",
+   "data_forms": "camera images (rain-augmented KITTI, Cityscapes, nuScenes)",
+   "weather": "rain (camera)",
+   "scores": {
+    "relevance": [
+     2,
+     "Camera rain physics for the browser camera view"
+    ],
+    "quality": [
+     2,
+     "IJCV paper code, but Python 3.6 / OpenCV 3.2"
+    ],
+    "health": [
+     1,
+     "Last push 2025-01"
+    ],
+    "licence_fit": [
+     2,
+     "Code Apache-2.0, data CC BY-NC-SA, streak DB terms unknown"
+    ],
+    "integration_cost": [
+     1,
+     "Old stack plus third-party database; only ideas transfer to three.js"
+    ],
+    "evidence": [
+     3,
+     "ICCV 2019 + IJCV 2020"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite Tremblay et al. for the camera-rain panel and borrow the idea that streak length follows drop fall speed times exposure time when drawing rain particles in three.js.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 11
+  },
+  {
+   "repo": "pmndrs/react-three-fiber",
+   "exists": true,
+   "stars": 34440,
+   "last_push": "2026-12-08T15:33:10Z",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT.",
+   "what_it_offers": "React renderer for three.js. Needs React and in practice a JSX build step.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     1,
+     "Same scenes, but through React"
+    ],
+    "quality": [
+     3,
+     "Mature, widely used"
+    ],
+    "health": [
+     3,
+     "Active"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     0,
+     "Adds React + JSX/bundler, which breaks the no-build vanilla site"
+    ],
+    "evidence": [
+     1,
+     "No benchmarks relevant"
+    ]
+   },
+   "verdict": "reject",
+   "proposal": "",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com.",
+   "status": "evaluated",
+   "score_total": 11
+  },
+  {
+   "repo": "yizhou-wang/RODNet",
+   "exists": true,
+   "stars": 290,
+   "last_push": "2022-08-11",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "Code MIT; CRUW/ROD2021 dataset terms unknown (not stated in README, cruwdataset.org not read).",
+   "what_it_offers": "RODNet detectors (WACV 2021, J-STSP 2021) on CRUW range-angle maps with camera cross-modal supervision; cruw-devkit; ROD2021 challenge.",
+   "data_forms": "Range-azimuth (RA) maps (CRUW); no RD in this repo.",
+   "weather": "unknown (not stated in README).",
+   "scores": {
+    "relevance": [
+     1,
+     "RA maps not RD; weather unknown"
+    ],
+    "quality": [
+     2,
+     "Packaged code, configs"
+    ],
+    "health": [
+     1,
+     "No push since 2022, pytorch<=1.4 for TDC"
+    ],
+    "licence_fit": [
+     2,
+     "MIT code; dataset terms unknown"
+    ],
+    "integration_cost": [
+     1,
+     "Different representation and old toolchain"
+    ],
+    "evidence": [
+     3,
+     "WACV 2021, J-STSP 2021, challenge"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite in related work as cross-modally supervised RA-map detection.",
+   "verified": "gh search metadata, README (first 138 lines); 2026-12-16",
+   "status": "evaluated",
+   "score_total": 10
+  },
+  {
+   "repo": "yanglei18/V2X-Radar",
+   "exists": true,
+   "stars": 78,
+   "last_push": "2026-01-18",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "Code MIT; data on Hugging Face and Baidu Netdisk, data terms unknown (HF blocked here).",
+   "what_it_offers": "Cooperative (vehicle + infrastructure) camera/LiDAR/4D radar dataset and benchmark code, KITTI/OPV2V formats, pretrained weights.",
+   "data_forms": "4D radar point clouds.",
+   "weather": "Sunny and rainy; day, dusk, night (arXiv abstract).",
+   "scores": {
+    "relevance": [
+     1,
+     "Rain coverage but point clouds only"
+    ],
+    "quality": [
+     2,
+     "Benchmark code + weights"
+    ],
+    "health": [
+     2,
+     "Pushed 2026-01"
+    ],
+    "licence_fit": [
+     1,
+     "Data terms unknown"
+    ],
+    "integration_cost": [
+     1,
+     "Different modality, cooperative setup"
+    ],
+    "evidence": [
+     3,
+     "NeurIPS 2025 spotlight"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite as recent 4D radar dataset with rain; no RD experiment possible.",
+   "verified": "gh search metadata, README, arXiv 2411.10962 abstract; HF blocked; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 10
+  },
+  {
+   "repo": "pmndrs/drei",
+   "exists": true,
+   "stars": 10286,
+   "last_push": "2026-12-08T21:55:03Z",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT.",
+   "what_it_offers": "Helper components for react-three-fiber (Text via troika, Instances, Sparkles, Cloud, shader materials).",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     1,
+     "Helpers are React-only, though the shader ideas carry over"
+    ],
+    "quality": [
+     2,
+     "Large, maintained helper set"
+    ],
+    "health": [
+     3,
+     "Active"
+    ],
+    "licence_fit": [
+     3,
+     "MIT, borrowing with attribution is fine"
+    ],
+    "integration_cost": [
+     1,
+     "Cannot be used directly without React; only shader code can be ported"
+    ],
+    "evidence": [
+     0,
+     "None"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Read drei's shader sources (e.g. Sparkles, Cloud) as recipes when hand-writing rain and fog shaders in vanilla three, with MIT attribution if code is copied.",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com.",
+   "status": "evaluated",
+   "score_total": 10
+  },
+  {
+   "repo": "motion-canvas/motion-canvas",
+   "exists": true,
+   "stars": 21200,
+   "last_push": "2026-07-02T20:01:32Z",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT.",
+   "what_it_offers": "TypeScript generator-based animation for explainer videos (mainly 2D canvas), with an editor and frame-exact export.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     2,
+     "Alternative film tool for 2D explainer parts"
+    ],
+    "quality": [
+     3,
+     "Well designed"
+    ],
+    "health": [
+     1,
+     "Last push Jul 2026; npm core 3.17.2 from Dec 2024"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     1,
+     "Vite project; 3D would need custom three integration"
+    ],
+    "evidence": [
+     0,
+     "None"
+    ]
+   },
+   "verdict": "watch",
+   "proposal": "",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm @motion-canvas/core metadata.",
+   "status": "evaluated",
+   "score_total": 10
+  },
+  {
+   "repo": "marcelsheeny/radiate_sdk",
+   "exists": true,
+   "stars": 115,
+   "last_push": "2023-08-09",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "SDK MIT; dataset licence not stated in README (unknown).",
+   "what_it_offers": "RADIATE SDK: Navtech CTS350-X scanning radar, Velodyne HDL-32e, ZED stereo, GPS/IMU in 7 weather scenarios; 8 annotated classes incl. car, bicycle, pedestrian; vehicle detection code.",
+   "data_forms": "Range-azimuth polar PNG (400x576) and Cartesian PNG; no Doppler ('does not provide Doppler information').",
+   "weather": "Sunny, overcast, night, fog, rain, snow (scenario-level labels).",
+   "scores": {
+    "relevance": [
+     2,
+     "Real weather labels, but no Doppler, so not an RD test"
+    ],
+    "quality": [
+     2,
+     "Documented SDK"
+    ],
+    "health": [
+     1,
+     "Last push 2023-08"
+    ],
+    "licence_fit": [
+     1,
+     "Dataset terms unknown"
+    ],
+    "integration_cost": [
+     2,
+     "PNG images easy to crop, but different representation"
+    ],
+    "evidence": [
+     1,
+     "Paper not referenced in README; not checked"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite as the main real adverse-weather radar dataset and explain that its lack of Doppler rules it out for the RD classifier.",
+   "verified": "gh search metadata, README (first ~300 lines grep); 2026-12-16",
+   "status": "evaluated",
+   "score_total": 9
+  },
+  {
+   "repo": "azinke/coloradar",
+   "exists": true,
+   "stars": 44,
+   "last_push": "2024-07-06",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "Loader MIT; ColoRadar dataset terms (arpg.github.io) not read.",
+   "what_it_offers": "Python loader/renderer for ColoRadar: lidar, TI single-chip and cascaded radar, including raw ADC to heatmap/point cloud processing.",
+   "data_forms": "Raw ADC (single-chip and cascade), 3D heatmaps, point clouds.",
+   "weather": "unknown; odometry dataset without object labels.",
+   "scores": {
+    "relevance": [
+     1,
+     "Raw ADC but no object classes or weather"
+    ],
+    "quality": [
+     2,
+     "Clear CLI"
+    ],
+    "health": [
+     1,
+     "Last push 2024-07"
+    ],
+    "licence_fit": [
+     2,
+     "MIT"
+    ],
+    "integration_cost": [
+     2,
+     "Small, isolated"
+    ],
+    "evidence": [
+     1,
+     "Third-party loader, no paper"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Point to it if the MATLAB/Python DSP track needs real cascaded-radar ADC to validate angle FFT code.",
+   "verified": "gh search metadata, README (first ~250 lines grep); 2026-12-16",
+   "status": "evaluated",
+   "score_total": 9
+  },
+  {
+   "repo": "velatkilic/LISA",
+   "exists": true,
+   "stars": 62,
+   "last_push": "2024-07-24",
+   "archived": true,
+   "licence_key": "gpl-3.0",
+   "licence_terms": "GPL-3.0 (LICENSE.md read). Archived.",
+   "what_it_offers": "LiDAR Light Scattering Augmentation: Beer-Lambert attenuation with extinction coefficients from Mie theory and particle size distributions; hybrid Monte-Carlo for rain and snow given a rain rate; near-sensor backscatter false points and range noise. Paper code in python_old/.",
+   "data_forms": "LiDAR point clouds",
+   "weather": "rain, snow, fog",
+   "scores": {
+    "relevance": [
+     3,
+     "Rain-rate-driven LiDAR model, which fog_sim lacks"
+    ],
+    "quality": [
+     1,
+     "Old paper code; faster version 'being developed' but repo archived"
+    ],
+    "health": [
+     0,
+     "Archived"
+    ],
+    "licence_fit": [
+     1,
+     "GPL-3.0; ideas only to keep the project's licence"
+    ],
+    "integration_cost": [
+     2,
+     "The Beer-Lambert + rain-rate idea is small"
+    ],
+    "evidence": [
+     2,
+     "arXiv 2021, ICRA 2023 follow-up"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite LISA as the basis for driving LiDAR rain attenuation from the same rain-rate slider used for radar (Mie extinction from a drop-size distribution), implemented independently.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 9
+  },
+  {
+   "repo": "mrnabati/CenterFusion",
+   "exists": true,
+   "stars": 645,
+   "last_push": "2022-10-25",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "MIT (LICENSE read).",
+   "what_it_offers": "Middle-fusion radar + camera 3D detection on nuScenes (frustum association of radar pillars to image centres).",
+   "data_forms": "nuScenes radar point clouds + camera",
+   "weather": "nuScenes conditions (not stated)",
+   "scores": {
+    "relevance": [
+     1,
+     "Fusion detector, not range-Doppler classification"
+    ],
+    "quality": [
+     2,
+     "Paper code with pretrained models"
+    ],
+    "health": [
+     0,
+     "Last push 2022; Python 3.7, PyTorch 1.2, CUDA 10"
+    ],
+    "licence_fit": [
+     3,
+     "MIT"
+    ],
+    "integration_cost": [
+     0,
+     "Old GPU stack and nuScenes"
+    ],
+    "evidence": [
+     3,
+     "WACV 2021 paper with nuScenes results"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite in related work as an example of radar-camera fusion in the fusion explainer scene.",
+   "verified": "gh search repos metadata; README (first ~150 lines) and LICENSE via raw.githubusercontent.com; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 9
+  },
+  {
+   "repo": "KhronosGroup/glTF-Sample-Assets",
+   "exists": true,
+   "stars": 1210,
+   "last_push": "2026-12-16T13:33:36Z",
+   "archived": false,
+   "licence_key": "none reported (per-asset)",
+   "licence_terms": "Repository text is CC-BY-4.0 (Khronos); each model has its own licence/credit in its folder README (many CC-BY 4.0, some CC0, some other).",
+   "what_it_offers": "Sample glTF models for testing glTF features.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     0,
+     "Feature test models, not road/vehicle content"
+    ],
+    "quality": [
+     2,
+     "Curated, licence-cleaned"
+    ],
+    "health": [
+     3,
+     "Active"
+    ],
+    "licence_fit": [
+     2,
+     "Per-model licences need checking"
+    ],
+    "integration_cost": [
+     2,
+     "Easy to download"
+    ],
+    "evidence": [
+     0,
+     "None"
+    ]
+   },
+   "verdict": "reject",
+   "proposal": "",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com.",
+   "status": "evaluated",
+   "score_total": 9
+  },
+  {
+   "repo": "TJRadarLab/TJ4DRadSet",
+   "exists": true,
+   "stars": 377,
+   "last_push": "2025-10-11",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "Repo MIT; dataset non-commercial research only, eligibility limited to college/university students, NDA (in Chinese) sent from tutor's email; only 4D radar released.",
+   "what_it_offers": "7,757 frames, 44 sequences of Oculii 4D radar point clouds (KITTI format) with 3D boxes and tracks; classes Car, Pedestrian, Cyclist, Truck, Other.",
+   "data_forms": "4D radar point clouds only.",
+   "weather": "None; lighting only (normal, bright, dark).",
+   "scores": {
+    "relevance": [
+     1,
+     "Point clouds, no weather"
+    ],
+    "quality": [
+     2,
+     "KITTI-format docs"
+    ],
+    "health": [
+     2,
+     "Pushed 2025-10"
+    ],
+    "licence_fit": [
+     1,
+     "NDA via tutor email, student-only"
+    ],
+    "integration_cost": [
+     0,
+     "Gated access, different modality"
+    ],
+    "evidence": [
+     2,
+     "ITSC 2022"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "List in related-work dataset table only.",
+   "verified": "gh search metadata, README; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 8
+  },
+  {
+   "repo": "TUMFTM/RadarGNN",
+   "exists": true,
+   "stars": 107,
+   "last_push": "2025-11-27",
+   "archived": false,
+   "licence_key": "gpl-3.0",
+   "licence_terms": "GPL-3.0 (copyleft).",
+   "what_it_offers": "Graph neural network for radar point-cloud segmentation/detection with configurable invariances; RadarScenes and nuScenes; Zenodo checkpoints.",
+   "data_forms": "Radar point clouds.",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     1,
+     "Point-cloud model, not RD patches"
+    ],
+    "quality": [
+     2,
+     "Modular, Docker, results tables"
+    ],
+    "health": [
+     2,
+     "Pushed 2025-11"
+    ],
+    "licence_fit": [
+     1,
+     "GPL-3 copyleft"
+    ],
+    "integration_cost": [
+     0,
+     "pytorch-geometric stack, different input"
+    ],
+    "evidence": [
+     2,
+     "arXiv 2304.06547 with benchmarks"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite for the invariance ablation (translation invariance helps) as related evidence on robustness design.",
+   "verified": "gh search metadata, README (first ~30 lines); 2026-12-16",
+   "status": "evaluated",
+   "score_total": 8
+  },
+  {
+   "repo": "tensorflow/tfjs",
+   "exists": true,
+   "stars": 19158,
+   "last_push": "2026-06-23T00:04:38Z",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "licence_terms": "Apache-2.0.",
+   "what_it_offers": "In-browser ML with WebGL/WASM/WebGPU backends.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     1,
+     "Overlaps the hand-written int8 engine; PyTorch workflow would need conversion"
+    ],
+    "quality": [
+     2,
+     "Mature but heavy"
+    ],
+    "health": [
+     1,
+     "Last push Jun 2026; npm latest 4.22.0 is from Oct 2024"
+    ],
+    "licence_fit": [
+     3,
+     "Apache-2.0"
+    ],
+    "integration_cost": [
+     0,
+     "Large runtime, conversion pipeline"
+    ],
+    "evidence": [
+     1,
+     "Paper (Smilkov et al. 2019)"
+    ]
+   },
+   "verdict": "reject",
+   "proposal": "",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm @tensorflow/tfjs metadata.",
+   "status": "evaluated",
+   "score_total": 8
+  },
+  {
+   "repo": "snail-radar/dataset_tools",
+   "exists": true,
+   "stars": 25,
+   "last_push": "2026-12-01",
+   "archived": false,
+   "licence_key": "bsd-3-clause",
+   "licence_terms": "Tools BSD-3-Clause; dataset terms at snail-radar.github.io not read.",
+   "what_it_offers": "Rosbag/folder converters, visualiser and calibration for the Snail-Radar 4D radar SLAM/localization dataset.",
+   "data_forms": "4D radar point clouds (ARS548, Oculii Eagle), lidar, stereo.",
+   "weather": "unknown (not in README).",
+   "scores": {
+    "relevance": [
+     0,
+     "Localization, no object classes"
+    ],
+    "quality": [
+     1,
+     "Small converter scripts"
+    ],
+    "health": [
+     2,
+     "Pushed 2026-12"
+    ],
+    "licence_fit": [
+     2,
+     "BSD-3"
+    ],
+    "integration_cost": [
+     1,
+     "ROS-oriented"
+    ],
+    "evidence": [
+     1,
+     "Paper not linked in README"
+    ]
+   },
+   "verdict": "reject",
+   "proposal": "",
+   "verified": "gh search metadata, README; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 7
+  },
+  {
+   "repo": "theatre-js/theatre",
+   "exists": true,
+   "stars": 13327,
+   "last_push": "2024-08-14T13:20:18Z",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "licence_terms": "Core vs studio (from README and npm): @theatre/core is Apache-2.0 and ships in the final bundle; @theatre/studio (the editor UI) is AGPL-3.0-only and the README says it is meant for design/development only, so production only carries Apache terms. Shipping studio on the public site would bring AGPL obligations.",
+   "what_it_offers": "Motion-design sequencer with a visual keyframe editor and three.js integration; sequence position can be set directly (scrubbable). Maintained? Last public push 2024-08-14, npm @theatre/core and studio 0.7.2 both 2024-05-19. The README says development 'temporarily' moved to a private repo for 1.0, so the public repo has had no pushes for about 2 years 4 months.",
+   "data_forms": "n/a (software)",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     2,
+     "Scrubbable timeline fits, but it is a heavy editor-oriented tool"
+    ],
+    "quality": [
+     2,
+     "Good design, still pre-1.0"
+    ],
+    "health": [
+     0,
+     "Public repo dormant since Aug 2024; development is private"
+    ],
+    "licence_fit": [
+     2,
+     "Core Apache OK; studio AGPL only acceptable as a dev tool"
+    ],
+    "integration_cost": [
+     1,
+     "CommonJS package, needs bundling or an ESM CDN; extra weight"
+    ],
+    "evidence": [
+     0,
+     "None"
+    ]
+   },
+   "verdict": "watch",
+   "proposal": "",
+   "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm registry metadata for @theatre/core and @theatre/studio.",
+   "status": "evaluated",
+   "score_total": 7
+  },
+  {
+   "repo": "merlresearch/radar-detection-transformer",
+   "exists": true,
+   "stars": 24,
+   "last_push": "2024-12-06",
+   "archived": false,
+   "licence_key": "agpl-3.0",
+   "licence_terms": "AGPL-3.0-or-later.",
+   "what_it_offers": "RETR: DETR-style multi-view radar detector for indoor human perception on the MMVR dataset (Zenodo).",
+   "data_forms": "Indoor multi-view radar heatmaps (MMVR).",
+   "weather": "n/a (indoor)",
+   "scores": {
+    "relevance": [
+     0,
+     "Indoor human perception"
+    ],
+    "quality": [
+     2,
+     "Clean research code"
+    ],
+    "health": [
+     1,
+     "Last push 2024-12"
+    ],
+    "licence_fit": [
+     0,
+     "AGPL"
+    ],
+    "integration_cost": [
+     0,
+     "Unrelated pipeline"
+    ],
+    "evidence": [
+     3,
+     "NeurIPS 2024"
+    ]
+   },
+   "verdict": "reject",
+   "proposal": "",
+   "verified": "gh search metadata, README (first ~100 lines); 2026-12-16",
+   "status": "evaluated",
+   "score_total": 6
+  },
+  {
+   "repo": "jgiroux8/T_FFTRadNet",
+   "exists": true,
+   "stars": 44,
+   "last_push": "2023-09-02",
+   "archived": false,
+   "licence_key": "none",
+   "licence_terms": "No LICENSE file (all rights reserved by default).",
+   "what_it_offers": "Code for T-FFTRadNet: Swin transformer detector on raw ADC with learned complex Fourier layers (RADIal).",
+   "data_forms": "Uses RADIal raw ADC.",
+   "weather": "n/a",
+   "scores": {
+    "relevance": [
+     1,
+     "Learned-DFT idea relevant, task not"
+    ],
+    "quality": [
+     0,
+     "README not retrievable (404)"
+    ],
+    "health": [
+     1,
+     "Last push 2023-09"
+    ],
+    "licence_fit": [
+     0,
+     "No licence"
+    ],
+    "integration_cost": [
+     0,
+     "Cannot reuse code"
+    ],
+    "evidence": [
+     2,
+     "arXiv 2303.16940"
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Cite the learned complex-DFT front end as an alternative to fixed FFT preprocessing.",
+   "verified": "gh search metadata, README/LICENSE probes (404), arXiv 2303.16940 abstract; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 4
+  },
+  {
+   "repo": "ZF4DRadSet/ZF-4DRadar-Dataset",
+   "exists": true,
+   "stars": 58,
+   "last_push": "2023-03-27",
+   "archived": false,
+   "licence_key": "none",
+   "licence_terms": "None; data never released per README ('will make the dataset publicly available in this year'), last push 2023-03.",
+   "what_it_offers": "Announcement of 7,000 frames ZF FRGen21 4D radar + camera + lidar, classes Car, Bicycle, Pedestrian, Truck_Bus.",
+   "data_forms": "unknown (announced only).",
+   "weather": "None stated (urban, parking, tunnel, highway).",
+   "scores": {
+    "relevance": [
+     0,
+     "No data available"
+    ],
+    "quality": [
+     0,
+     "Placeholder README"
+    ],
+    "health": [
+     0,
+     "Dormant since 2023"
+    ],
+    "licence_fit": [
+     0,
+     "No licence"
+    ],
+    "integration_cost": [
+     0,
+     "Nothing to integrate"
+    ],
+    "evidence": [
+     0,
+     "No paper linked"
+    ]
+   },
+   "verdict": "reject",
+   "proposal": "",
+   "verified": "gh search metadata, README (29 lines); 2026-12-16",
+   "status": "evaluated",
+   "score_total": 0
+  }
+ ],
+ "triaged": [
+  {
+   "repo": "junzhang2016/NTU4DRadLM",
+   "status": "triaged",
+   "areas": [
+    "A"
+   ],
+   "stars": 194,
+   "last_push": "2024-03-22",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "NTU 4D Radar-centric Multi-Modal Dataset for Localization and Mapping (NTU4DRadLM)",
+   "found_by": [
+    "4D radar dataset"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "jettbrains/-L-",
+   "status": "triaged",
+   "areas": [
+    "A"
+   ],
+   "stars": 179,
+   "last_push": "2021-08-18",
+   "archived": false,
+   "licence_key": "gpl-3.0",
+   "description": "W3C Strategic Highlights  September 2019  This report was prepared for the September 2019 W3C Advisory Committee Meeting (W3C Member link). See the accompanying",
+   "found_by": [
+    "automotive radar dataset"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "yizzfz/MiliPoint",
+   "status": "triaged",
+   "areas": [
+    "A",
+    "E"
+   ],
+   "stars": 132,
+   "last_push": "2024-05-24",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "A point cloud dataset for mmWave radar human activity recognition.",
+   "found_by": [
+    "mmwave radar dataset",
+    "radar human activity recognition"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "kaist-avelab/K-Radar_V1",
+   "status": "triaged",
+   "areas": [
+    "A"
+   ],
+   "stars": 115,
+   "last_push": "2023-01-16",
+   "archived": false,
+   "licence_key": "",
+   "description": "4D Radar Object Detection Dataset and Benchmark for Autonomous Driving in Various Weather Conditions",
+   "found_by": [
+    "4D radar dataset"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "phish-tech/mmWave-Heartbeat-Dataset-Preprocessing-Toolbox-",
+   "status": "triaged",
+   "areas": [
+    "A",
+    "K"
+   ],
+   "stars": 68,
+   "last_push": "2026-04-15",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "This repository releases raw 77 GHz mmWave .bin data and a minimal MATLAB pipeline for preprocessing and EEMD-based respiration/heartbeat separation, serving as",
+   "found_by": [
+    "mmwave radar dataset",
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "aimlab-koreauniv/mmWave-dataset",
+   "status": "triaged",
+   "areas": [
+    "A"
+   ],
+   "stars": 60,
+   "last_push": "2022-02-22",
+   "archived": false,
+   "licence_key": "gpl-2.0",
+   "description": "MMsys 2022 Open Dataset - 60 GHz Millimeter-Wave FMCW Radar-based Open Dataset for Hand Gesture Recognition",
+   "found_by": [
+    "mmwave radar dataset"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "radar-lab/autolabelling_radar",
+   "status": "triaged",
+   "areas": [
+    "A",
+    "F"
+   ],
+   "stars": 53,
+   "last_push": "2022-01-23",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Automatic Radar-Camera Dataset Generation for Sensor-Fusion Applications",
+   "found_by": [
+    "radar camera dataset",
+    "radar camera fusion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "snail-radar/snail-radar.github.io",
+   "status": "triaged",
+   "areas": [
+    "A"
+   ],
+   "stars": 40,
+   "last_push": "2026-12-13",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Source of the 4D radar dataset website.",
+   "found_by": [
+    "4D radar dataset"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "liynjy/FMCW-Radar-Simulator",
+   "status": "triaged",
+   "areas": [
+    "B"
+   ],
+   "stars": 101,
+   "last_push": "2022-02-13",
+   "archived": false,
+   "licence_key": "",
+   "description": "This is a RF Radar Simulator. It generates FMCW radar data for close handwave chirp level signal data. Your can try develop your radar data processing algorithm",
+   "found_by": [
+    "fmcw radar simulator"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "IMS-AS-LUH/sar-sim",
+   "status": "triaged",
+   "areas": [
+    "B"
+   ],
+   "stars": 95,
+   "last_push": "2024-03-19",
+   "archived": false,
+   "licence_key": "",
+   "description": "Python Based Simulation and Analysis tool for Synthetic Aperture Radar",
+   "found_by": [
+    "fmcw radar simulator",
+    "radar simulator python"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "dbekaert/RAiDER",
+   "status": "triaged",
+   "areas": [
+    "B"
+   ],
+   "stars": 93,
+   "last_push": "2026-12-15",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Raytracing Atmospheric Delay Estimation for RADAR",
+   "found_by": [
+    "radar raytracing"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "pyapril/pyapril",
+   "status": "triaged",
+   "areas": [
+    "B"
+   ],
+   "stars": 90,
+   "last_push": "2023-12-10",
+   "archived": false,
+   "licence_key": "gpl-3.0",
+   "description": "Passive radar signal processing library for python",
+   "found_by": [
+    "radar signal processing python"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Tkwer/RadarStream",
+   "status": "triaged",
+   "areas": [
+    "B"
+   ],
+   "stars": 74,
+   "last_push": "2026-09-03",
+   "archived": false,
+   "licence_key": "other",
+   "description": "Real-time raw data acquisition, multi-dimensional signal processing, and gesture recognition for TI MIMO mmWave radar and DCA1000.",
+   "found_by": [
+    "mmwave radar processing"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "jman4162/Phased-Array-Antenna-Model",
+   "status": "triaged",
+   "areas": [
+    "B"
+   ],
+   "stars": 72,
+   "last_push": "2026-11-30",
+   "archived": false,
+   "licence_key": "mit",
+   "description": " This tutorial offers a comprehensive guide to computing and visualizing the radiation patterns of phased array antennas using Python, suitable for both beginne",
+   "found_by": [
+    "radar signal processing python"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "liynjy/FMCW-2T4R-SIM-MUSIC",
+   "status": "triaged",
+   "areas": [
+    "B"
+   ],
+   "stars": 58,
+   "last_push": "2021-04-28",
+   "archived": false,
+   "licence_key": "",
+   "description": "FMCW 2T4R Radar Simulator and MUSIC Algorithm High Resolution DOA Estimation",
+   "found_by": [
+    "fmcw radar simulator"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "thomaswengerter/FMCW_Radar_Target_Simulator",
+   "status": "triaged",
+   "areas": [
+    "B",
+    "K"
+   ],
+   "stars": 50,
+   "last_push": "2022-08-18",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "This Matlab code simulates FMCW radar baseband signals for measurements in urban traffic scenarios with multiple targets (bicycles, pedestrians and cars). The o",
+   "found_by": [
+    "fmcw radar simulator",
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "ruslanmasinjila/AWR-1642-CNN-LSTM",
+   "status": "triaged",
+   "areas": [
+    "B"
+   ],
+   "stars": 43,
+   "last_push": "2019-05-08",
+   "archived": false,
+   "licence_key": "",
+   "description": "Acquisition and processing of data from mmwave radar awr1642 for gesture recognition using machine learning",
+   "found_by": [
+    "mmwave radar processing"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "gems-uff/pypofacets",
+   "status": "triaged",
+   "areas": [
+    "B"
+   ],
+   "stars": 40,
+   "last_push": "2026-10-28",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "A Python implementation of the Radar Cross-Section simulation, based on POFacets.",
+   "found_by": [
+    "radar cross section simulation"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "antsfamily/iprs",
+   "status": "triaged",
+   "areas": [
+    "B"
+   ],
+   "stars": 36,
+   "last_push": "2021-08-21",
+   "archived": false,
+   "licence_key": "",
+   "description": "Python Library for Radar Signal Intelligent Processing.",
+   "found_by": [
+    "radar signal processing python"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "NTIA/p528",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 39,
+   "last_push": "2026-11-24",
+   "archived": false,
+   "licence_key": "other",
+   "description": "U.S. reference implementation of Recommendation ITU-R P.528 providing propagation path loss predictions for aeronautical mobile and radionavigation services usi",
+   "found_by": [
+    "itu-r propagation"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Hongtai-Yuan/WeatherGuard-Go2",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 22,
+   "last_push": "2026-10-28",
+   "archived": false,
+   "licence_key": "",
+   "description": "Robust Go2 autonomous navigation under rain, fog, and slippery terrain, combining low-friction RL locomotion, weather-degraded LiDAR simulation, confidence-awar",
+   "found_by": [
+    "lidar fog simulation",
+    "lidar rain simulation"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "lyuxianqiang/RainyScape",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 15,
+   "last_push": "2024-08-19",
+   "archived": false,
+   "licence_key": "",
+   "description": "Code for 'RainyScape: Unsupervised Rainy Scene Reconstruction using Decoupled Neural Rendering'",
+   "found_by": [
+    "rain rendering"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "LinkClinton/rainbow-renderer",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 13,
+   "last_push": "2022-09-29",
+   "archived": false,
+   "licence_key": "",
+   "description": "a simple physical based rendering renderer.",
+   "found_by": [
+    "rain rendering"
+   ],
+   "note": "README not read; listed from search metadata only. fewer than 15 stars; no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "NTIA/p528-gui",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 9,
+   "last_push": "2026-11-24",
+   "archived": false,
+   "licence_key": "other",
+   "description": "A graphical user interface application for Recommendation ITU-R P.528",
+   "found_by": [
+    "itu-r propagation"
+   ],
+   "note": "README not read; listed from search metadata only. fewer than 15 stars"
+  },
+  {
+   "repo": "mmohamed28/Clear2Fog",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 7,
+   "last_push": "2026-08-13",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Clear2Fog (C2F): An end-to-end, physics-based pipeline for multimodal fog simulation across camera and LiDAR. ",
+   "found_by": [
+    "lidar fog simulation"
+   ],
+   "note": "README not read; listed from search metadata only. fewer than 15 stars"
+  },
+  {
+   "repo": "vbruder/RainCL",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 7,
+   "last_push": "2014-04-29",
+   "archived": false,
+   "licence_key": "",
+   "description": "Simulation and rendering of a real-time rain system using OpenGL and OpenCL.",
+   "found_by": [
+    "rain rendering"
+   ],
+   "note": "README not read; listed from search metadata only. fewer than 15 stars; no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "HuxleyW/ITU-R-P.618",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 7,
+   "last_push": "2025-06-28",
+   "archived": false,
+   "licence_key": "",
+   "description": "This program calculates rain attenuation based on the ITU-R P.618 recommendation",
+   "found_by": [
+    "rain attenuation"
+   ],
+   "note": "README not read; listed from search metadata only. fewer than 15 stars; no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "NTIA/p2108",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 6,
+   "last_push": "2026-11-24",
+   "archived": false,
+   "licence_key": "other",
+   "description": "NTIA/ITS implementation of Recommendation ITU-R P.2108. This Recommendation contains three methods for the prediction of clutter loss: the Height Gain Terminal ",
+   "found_by": [
+    "itu-r propagation"
+   ],
+   "note": "README not read; listed from search metadata only. fewer than 15 stars"
+  },
+  {
+   "repo": "KunaCornejo/Rain-Attenuation-Prediction",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 6,
+   "last_push": "2020-10-17",
+   "archived": false,
+   "licence_key": "",
+   "description": "The main objective is to train and validate the proposed models based on LSTM networks by using artificial rain attenuation time-series at the input.",
+   "found_by": [
+    "rain attenuation"
+   ],
+   "note": "README not read; listed from search metadata only. fewer than 15 stars; no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "rsamwilson2323-cloud/Rainbow-Neon-tail",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 5,
+   "last_push": "2026-06-16",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "🌈 Interactive rainbow neon trail animation with glowing particle effects, smooth color transitions, touch controls, and HTML5 Canvas rendering.",
+   "found_by": [
+    "rain rendering"
+   ],
+   "note": "README not read; listed from search metadata only. fewer than 15 stars"
+  },
+  {
+   "repo": "lloda/prop-618",
+   "status": "triaged",
+   "areas": [
+    "C"
+   ],
+   "stars": 5,
+   "last_push": "2024-01-19",
+   "archived": false,
+   "licence_key": "lgpl-3.0",
+   "description": "Propagation models for Earth-space communications from ITU-R P.618",
+   "found_by": [
+    "itu-r propagation"
+   ],
+   "note": "README not read; listed from search metadata only. fewer than 15 stars"
+  },
+  {
+   "repo": "facebookresearch/denoiser",
+   "status": "triaged",
+   "areas": [
+    "D"
+   ],
+   "stars": 1893,
+   "last_push": "2023-03-14",
+   "archived": true,
+   "licence_key": "other",
+   "description": "Real Time Speech Enhancement in the Waveform Domain (Interspeech 2020)We provide a PyTorch implementation of the paper Real Time Speech Enhancement in the Wavef",
+   "found_by": [
+    "domain generalization pytorch"
+   ],
+   "note": "README not read; listed from search metadata only. archived"
+  },
+  {
+   "repo": "tim-learn/awesome-test-time-adaptation",
+   "status": "triaged",
+   "areas": [
+    "D"
+   ],
+   "stars": 1335,
+   "last_push": "2025-11-14",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Collection of awesome test-time (domain/batch/instance) adaptation methods",
+   "found_by": [
+    "test-time adaptation"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "huytransformer/Awesome-Out-Of-Distribution-Detection",
+   "status": "triaged",
+   "areas": [
+    "D"
+   ],
+   "stars": 1032,
+   "last_push": "2026-04-03",
+   "archived": false,
+   "licence_key": "cc0-1.0",
+   "description": "Out-of-distribution detection, robustness, and generalization resources. The repository contains a curated list of papers, tutorials, books, videos, articles an",
+   "found_by": [
+    "out-of-distribution detection"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "YuejiangLIU/awesome-source-free-test-time-adaptation",
+   "status": "triaged",
+   "areas": [
+    "D"
+   ],
+   "stars": 548,
+   "last_push": "2024-06-23",
+   "archived": false,
+   "licence_key": "",
+   "description": "Test-time Adaptation, Test-time Training and Source-free Domain Adaptation",
+   "found_by": [
+    "test-time adaptation"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "CHAOZHAO-1/DG-PHM",
+   "status": "triaged",
+   "areas": [
+    "D"
+   ],
+   "stars": 487,
+   "last_push": "2026-09-11",
+   "archived": false,
+   "licence_key": "",
+   "description": "This is a reposotory that includes paper、code and datasets about domain generalization-based fault diagnosis and prognosis. (基于领域泛化的故障诊断和预测)",
+   "found_by": [
+    "domain generalization benchmark"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "DequanWang/tent",
+   "status": "triaged",
+   "areas": [
+    "D"
+   ],
+   "stars": 472,
+   "last_push": "2021-05-20",
+   "archived": true,
+   "licence_key": "mit",
+   "description": "ICLR21 Tent: Fully Test-Time Adaptation by Entropy Minimization",
+   "found_by": [
+    "test-time adaptation"
+   ],
+   "note": "README not read; listed from search metadata only. archived"
+  },
+  {
+   "repo": "qinenergy/cotta",
+   "status": "triaged",
+   "areas": [
+    "D"
+   ],
+   "stars": 328,
+   "last_push": "2024-06-17",
+   "archived": false,
+   "licence_key": "other",
+   "description": "[CVPR 2022] Official CoTTA Code for our paper Continual Test-Time Domain Adaptation",
+   "found_by": [
+    "test-time adaptation"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Sfedfcv/redesigned-pancake",
+   "status": "triaged",
+   "areas": [
+    "D"
+   ],
+   "stars": 289,
+   "last_push": "2021-05-16",
+   "archived": false,
+   "licence_key": "",
+   "description": "Skip to content github / docs Code Issues 80 Pull requests 35 Discussions Actions Projects 2 Security Insights Merge branch 'main' into 1862-Add-Travis-CI-migra",
+   "found_by": [
+    "gated domain units"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "uoguelph-mlrg/confidence_estimation",
+   "status": "triaged",
+   "areas": [
+    "D"
+   ],
+   "stars": 273,
+   "last_push": "2018-05-05",
+   "archived": false,
+   "licence_key": "other",
+   "description": "Learning Confidence for Out-of-Distribution Detection in Neural Networks",
+   "found_by": [
+    "out-of-distribution detection"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "hendrycks/error-detection",
+   "status": "triaged",
+   "areas": [
+    "D"
+   ],
+   "stars": 236,
+   "last_push": "2018-12-27",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "A Baseline for Detecting Misclassified and Out-of-Distribution Examples in Neural Networks",
+   "found_by": [
+    "out-of-distribution detection"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "mr-eggplant/SAR",
+   "status": "triaged",
+   "areas": [
+    "D"
+   ],
+   "stars": 222,
+   "last_push": "2023-09-08",
+   "archived": false,
+   "licence_key": "bsd-3-clause",
+   "description": "Code for ICLR 2023 paper (Oral) — Towards Stable Test-Time Adaptation in Dynamic Wild World",
+   "found_by": [
+    "test-time adaptation"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "nesl/RadHAR",
+   "status": "triaged",
+   "areas": [
+    "E"
+   ],
+   "stars": 246,
+   "last_push": "2024-08-23",
+   "archived": false,
+   "licence_key": "bsd-3-clause",
+   "description": "Human Activity Recognition from Point Clouds Generated through a Millimeter-wave Radar",
+   "found_by": [
+    "radar human activity recognition"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "hunterlew/mstar_deeplearning_project",
+   "status": "triaged",
+   "areas": [
+    "E"
+   ],
+   "stars": 244,
+   "last_push": "2018-03-14",
+   "archived": false,
+   "licence_key": "",
+   "description": "Radar target classification, detection and recognition using deeplearning methods on MSTAR dataset",
+   "found_by": [
+    "radar classification cnn"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "azpan/RaTrack",
+   "status": "triaged",
+   "areas": [
+    "E"
+   ],
+   "stars": 226,
+   "last_push": "2024-09-03",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "[ICRA2024] RaTrack: Moving Object Detection and Tracking with 4D Radar Point Cloud",
+   "found_by": [
+    "radar point cloud detection"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "TUMFTM/DPFT",
+   "status": "triaged",
+   "areas": [
+    "E",
+    "F"
+   ],
+   "stars": 96,
+   "last_push": "2025-01-25",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Dual Perspective Fusion Transformer for Camera-Radar-based Object Detection",
+   "found_by": [
+    "radar transformer",
+    "radar camera fusion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "DJNing/See_beyond_seeing",
+   "status": "triaged",
+   "areas": [
+    "E"
+   ],
+   "stars": 50,
+   "last_push": "2024-10-09",
+   "archived": false,
+   "licence_key": "",
+   "description": "[ICRA 2024] Robust 3D Object Detection from LiDAR-Radar Point Clouds Via Cross-Modal Feature Augmentation",
+   "found_by": [
+    "radar point cloud detection"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "liyih/RCTrans",
+   "status": "triaged",
+   "areas": [
+    "E"
+   ],
+   "stars": 48,
+   "last_push": "2025-03-14",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "[AAAI 2025] RCTrans: Radar-Camera Transformer via Radar Densiffer and Sequential Decoder for 3D Object Detection",
+   "found_by": [
+    "radar transformer"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "phatli/TransLoc4D",
+   "status": "triaged",
+   "areas": [
+    "E"
+   ],
+   "stars": 48,
+   "last_push": "2025-08-05",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Implementation of CVPR2024 paper \"TransLoc4D: Transformer-based 4D Radar Place Recognition.\"",
+   "found_by": [
+    "radar transformer"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "TUMFTM/CamRaDepth",
+   "status": "triaged",
+   "areas": [
+    "E"
+   ],
+   "stars": 43,
+   "last_push": "2024-11-23",
+   "archived": false,
+   "licence_key": "gpl-3.0",
+   "description": "Semantic Guided Depth Estimation with Transformers Using Monocular Camera and Sparse Radar",
+   "found_by": [
+    "radar transformer"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Matnay/Sensor_Fusion_Object_Detection_KPIT",
+   "status": "triaged",
+   "areas": [
+    "E",
+    "F"
+   ],
+   "stars": 39,
+   "last_push": "2022-04-02",
+   "archived": false,
+   "licence_key": "",
+   "description": "Fusion of LiDAR and depth camera data with deep learning for object detection and classification",
+   "found_by": [
+    "radar object detection deep learning",
+    "radar camera fusion",
+    "radar lidar fusion"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "Qiong-Hu/RadHAR",
+   "status": "triaged",
+   "areas": [
+    "E"
+   ],
+   "stars": 35,
+   "last_push": "2021-07-07",
+   "archived": false,
+   "licence_key": "",
+   "description": "Human Activity Recognition from Point Clouds Generated through a Millimeter-wave Radar",
+   "found_by": [
+    "radar human activity recognition"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "Andrew-Mackay/Adapting-the-WaveNet-Deep-Learning-Model-for-RADAR-Classification",
+   "status": "triaged",
+   "areas": [
+    "E"
+   ],
+   "stars": 31,
+   "last_push": "2019-03-26",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "An investigation into radar classification. This project adapts the WaveNet deep learning model to classify radar data directly from the range profiles represen",
+   "found_by": [
+    "radar classification cnn"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "pykalman/pykalman",
+   "status": "triaged",
+   "areas": [
+    "F"
+   ],
+   "stars": 1346,
+   "last_push": "2026-04-20",
+   "archived": false,
+   "licence_key": "other",
+   "description": "Kalman Filter, Smoother, and EM Algorithm for Python",
+   "found_by": [
+    "kalman filter python"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "simondlevy/TinyEKF",
+   "status": "triaged",
+   "areas": [
+    "F"
+   ],
+   "stars": 1227,
+   "last_push": "2026-04-09",
+   "archived": false,
+   "licence_key": "other",
+   "description": "Lightweight C/C++ Extended Kalman Filter with Python for prototyping",
+   "found_by": [
+    "kalman filter python"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "balzer82/Kalman",
+   "status": "triaged",
+   "areas": [
+    "F"
+   ],
+   "stars": 1145,
+   "last_push": "2024-04-01",
+   "archived": false,
+   "licence_key": "",
+   "description": "Some Python Implementations of the Kalman Filter",
+   "found_by": [
+    "kalman filter python"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "Cybrarist/Discount-Bandit",
+   "status": "triaged",
+   "areas": [
+    "F"
+   ],
+   "stars": 773,
+   "last_push": "2026-10-26",
+   "archived": false,
+   "licence_key": "",
+   "description": "A Multi-User Selfhosted price tracker for Amazon, Aliexpress, ebay and many more along with custom stores.  Get notified when price matches one or more criteria",
+   "found_by": [
+    "multi target tracking"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "Unity-Technologies/com.unity.demoteam.mesh-to-sdf",
+   "status": "triaged",
+   "areas": [
+    "F"
+   ],
+   "stars": 719,
+   "last_push": "2024-10-17",
+   "archived": false,
+   "licence_key": "other",
+   "description": "A light and fast real-time SDF generator, primarily for animated characters. The dynamic SDF can be used for all sorts of VFX. Also enables hair-to-character co",
+   "found_by": [
+    "time to collision"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Linzaer/Face-Track-Detect-Extract",
+   "status": "triaged",
+   "areas": [
+    "F"
+   ],
+   "stars": 622,
+   "last_push": "2019-06-01",
+   "archived": false,
+   "licence_key": "mit",
+   "description": " 💎 Detect , track and extract the optimal face in multi-target faces (exclude side face and select the optimal face).",
+   "found_by": [
+    "multi target tracking"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "TUMFTM/CameraRadarFusionNet",
+   "status": "triaged",
+   "areas": [
+    "F"
+   ],
+   "stars": 451,
+   "last_push": "2026-08-09",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "",
+   "found_by": [
+    "radar camera fusion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Radar-Camera-Fusion/Awesome-Radar-Camera-Fusion",
+   "status": "triaged",
+   "areas": [
+    "F",
+    "M"
+   ],
+   "stars": 435,
+   "last_push": "2025-07-14",
+   "archived": false,
+   "licence_key": "",
+   "description": "Radar Camera Fusion in Autonomous Driving",
+   "found_by": [
+    "radar camera fusion",
+    "awesome radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "ewan-xu/pyaec",
+   "status": "triaged",
+   "areas": [
+    "F"
+   ],
+   "stars": 425,
+   "last_push": "2021-11-29",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "simple and efficient python implemention of a series of adaptive filters. including time domain adaptive filters(lms、nlms、rls、ap、kalman)、nonlinear adaptive filt",
+   "found_by": [
+    "kalman filter python"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "zziz/kalman-filter",
+   "status": "triaged",
+   "areas": [
+    "F"
+   ],
+   "stars": 399,
+   "last_push": "2022-09-14",
+   "archived": false,
+   "licence_key": "",
+   "description": "Kalman Filter implementation in Python using Numpy only in 30 lines. ",
+   "found_by": [
+    "kalman filter python"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "useflashpunk/FlashPunk",
+   "status": "triaged",
+   "areas": [
+    "F"
+   ],
+   "stars": 395,
+   "last_push": "2016-03-31",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "A free ActionScript 3 library designed for developing 2D Flash games. It provides you with a fast, clean framework to prototype and develop your games in. This ",
+   "found_by": [
+    "time to collision"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Stevee87/Tactical-Radar-System-ESP32-P4-elcrow-Display",
+   "status": "triaged",
+   "areas": [
+    "F",
+    "J"
+   ],
+   "stars": 314,
+   "last_push": "2026-11-10",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Tactical LiDAR + 24GHz mmWave radar sensor fusion on ESP32-P4 — 360° room mapping, proximity detection and cyberpunk HUD display.",
+   "found_by": [
+    "radar lidar fusion",
+    "mmwave radar esp32"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "img2threejs/img2threejs",
+   "status": "triaged",
+   "areas": [
+    "G"
+   ],
+   "stars": 23295,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Rebuild the object in a reference image as a code-only, procedural, quality-gated, animation-ready Three.js model. Token-efficient image-to-3D.",
+   "found_by": [
+    "three.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "bgstaal/multipleWindow3dScene",
+   "status": "triaged",
+   "areas": [
+    "G"
+   ],
+   "stars": 18892,
+   "last_push": "2023-11-29",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "A quick example of how one can \"synchronize\" a 3d scene across multiple windows using three.js and localStorage",
+   "found_by": [
+    "three.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+   "status": "triaged",
+   "areas": [
+    "G",
+    "M"
+   ],
+   "stars": 15728,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Game dev agent skills for Claude Code, Codex, Cursor and more. 82 game development skills for Godot, Unity, Unreal, Bevy, Phaser, three.js, Roblox and 5 more en",
+   "found_by": [
+    "three.js",
+    "awesome three.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "pandao/editor.md",
+   "status": "triaged",
+   "areas": [
+    "G"
+   ],
+   "stars": 14307,
+   "last_push": "2024-04-26",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "The open source embeddable online markdown editor (component).",
+   "found_by": [
+    "katex"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "mromidev/claude-animated-shorts",
+   "status": "triaged",
+   "areas": [
+    "G"
+   ],
+   "stars": 7098,
+   "last_push": "2026-11-01",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Free Claude skill: viral animated story shorts (2D characters in a 3D world) with three.js + Remotion",
+   "found_by": [
+    "three.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "WhitestormJS/whs.js",
+   "status": "triaged",
+   "areas": [
+    "G"
+   ],
+   "stars": 6384,
+   "last_push": "2025-01-01",
+   "archived": false,
+   "licence_key": "mit",
+   "description": ":rocket: 🌪 Super-fast 3D framework for Web Applications 🥇 & Games 🎮. Based on Three.js",
+   "found_by": [
+    "three.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "moshang-ax/lottery",
+   "status": "triaged",
+   "areas": [
+    "G"
+   ],
+   "stars": 4595,
+   "last_push": "2026-09-04",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "🎉🌟✨🎈年会抽奖程序，基于 Express +  Vue + Three.js的 3D 球体抽奖程序，奖品🧧🎁，文字，图片，抽奖规则均可配置，😜抽奖人员信息Excel一键导入😍，抽奖结果Excel导出😎，给你的抽奖活动带来全新酷炫体验🚀🚀🚀",
+   "found_by": [
+    "three.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "shd101wyy/markdown-preview-enhanced",
+   "status": "triaged",
+   "areas": [
+    "G"
+   ],
+   "stars": 4463,
+   "last_push": "2026-12-04",
+   "archived": false,
+   "licence_key": "other",
+   "description": "One of the 'BEST' markdown preview extensions for Atom editor!",
+   "found_by": [
+    "katex"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "alyssaxuu/motionity",
+   "status": "triaged",
+   "areas": [
+    "G",
+    "I"
+   ],
+   "stars": 4164,
+   "last_push": "2022-09-12",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "The web-based motion graphics editor for everyone 📽",
+   "found_by": [
+    "animation timeline editor web",
+    "motion canvas"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "sparkjsdev/spark",
+   "status": "triaged",
+   "areas": [
+    "G"
+   ],
+   "stars": 4088,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "mit",
+   "description": ":sparkles:  An advanced 3D Gaussian Splatting renderer for THREE.js",
+   "found_by": [
+    "three.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "majidmanzarpour/threejs-game-skills",
+   "status": "triaged",
+   "areas": [
+    "G"
+   ],
+   "stars": 3811,
+   "last_push": "2026-12-10",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Agent skills for building playable, polished Three.js browser games with gameplay, AAA-style graphics, UI, QA, and optional AI-generated 3D, image, and audio as",
+   "found_by": [
+    "three.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Dujltqzv/Some-Many-Books",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 27396,
+   "last_push": "2026-06-18",
+   "archived": false,
+   "licence_key": "",
+   "description": "个人收藏书籍列表　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "justadudewhohacks/face-api.js",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 17996,
+   "last_push": "2024-01-24",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "JavaScript API for face detection and face recognition in the browser and nodejs with tensorflow.js",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "tensorflow/tfjs-models",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 14819,
+   "last_push": "2026-06-23",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Pretrained models for TensorFlow.js",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "PeterL1n/RobustVideoMatting",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 9717,
+   "last_push": "2024-04-02",
+   "archived": false,
+   "licence_key": "gpl-3.0",
+   "description": "Robust Video Matting in PyTorch, TensorFlow, TensorFlow.js, ONNX, CoreML!",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "infinitered/nsfwjs",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 9042,
+   "last_push": "2026-10-29",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "NSFW detection on the client-side via TensorFlow.js",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "tensorflow/tfjs-examples",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 6782,
+   "last_push": "2026-09-22",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Examples built with TensorFlow.js",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "yeemachine/kalidokit",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 5741,
+   "last_push": "2025-08-18",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Blendshape and kinematics calculator for Mediapipe/Tensorflow.js Face, Eyes, Pose, and Finger tracking models.",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "tensorspace-team/tensorspace",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 5207,
+   "last_push": "2022-12-05",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Neural network 3D visualization framework, build interactive and intuitive model in browsers, support pre-trained deep learning models from TensorFlow, Keras, T",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "jasonmayes/Real-Time-Person-Removal",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 5148,
+   "last_push": "2021-10-06",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Removing people from complex backgrounds in real time using TensorFlow.js in the web browser",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "cirosantilli/china-dictatorship",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 3409,
+   "last_push": "2026-02-05",
+   "archived": false,
+   "licence_key": "cc-by-sa-4.0",
+   "description": "反中共政治宣传库。Anti Chinese government propaganda. 住在中国真名用户的网友请别给星星，不然你要被警察请喝茶。常见问答集，新闻集和饭店和音乐建议。卐习万岁卐。冠状病毒审查郝海东新疆改造中心六四事件法轮功 996.ICU709大抓捕巴拿马文件邓家贵低端人口西藏骚乱。Friends wh",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "hiukim/mind-ar-js",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 2779,
+   "last_push": "2024-06-11",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Web Augmented Reality. Image Tracking, Face Tracking. Tensorflow.js",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "onnx/tensorflow-onnx",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 2564,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Convert TensorFlow, Keras, Tensorflow.js and Tflite models to ONNX",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "gege-circle/.github",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 2158,
+   "last_push": "2025-10-04",
+   "archived": false,
+   "licence_key": "",
+   "description": "这里是GitHub的草场，也是戈戈圈爱好者的交流地，主要讨论动漫、游戏、科技、人文、生活等所有话题，欢迎各位小伙伴们在此讨论趣事。This is GitHub grassland, and the community place for Gege circle lovers, mainly discusses anim",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "nsfw-filter/nsfw-filter",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 1803,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "gpl-3.0",
+   "description": "A free, open source, and privacy-focused browser extension to block “not safe for work” content built using TensorFlow.js.",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "reiinakano/arbitrary-image-stylization-tfjs",
+   "status": "triaged",
+   "areas": [
+    "H"
+   ],
+   "stars": 1205,
+   "last_push": "2022-12-03",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Arbitrary style transfer using TensorFlow.js",
+   "found_by": [
+    "tensorflow.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "stablyai/orca",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 188239,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Orca lets you run a fleet of bots with your own subscription (e.g. Claude Code, Grok, Agy, Codex). Available on desktop, mobile and remote runtime.",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "rustdesk/rustdesk",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 135775,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "agpl-3.0",
+   "description": "An open-source remote desktop application designed for self-hosting, as an alternative to TeamViewer.",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "OpenMontageInc/OpenMontage",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 88968,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "agpl-3.0",
+   "description": "Create and edit videos with AI agents. OpenMontage is an open-source video production system that turns plain-language prompts into complete videos, from script",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "ansible/ansible",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 71756,
+   "last_push": "2026-12-15",
+   "archived": false,
+   "licence_key": "gpl-3.0",
+   "description": "Ansible is a radically simple IT automation platform that makes your applications and systems easier to deploy and maintain. Automate everything from code deplo",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "lukasz-madon/awesome-remote-job",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 56114,
+   "last_push": "2026-09-21",
+   "archived": false,
+   "licence_key": "",
+   "description": "A curated list of awesome remote jobs and resources. Inspired by https://github.com/vinta/awesome-python",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "remoteintech/remote-jobs",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 41409,
+   "last_push": "2026-12-11",
+   "archived": false,
+   "licence_key": "other",
+   "description": "Source for remoteintech.company — a community-maintained directory of remote-friendly tech companies",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Vincentwei1021/video-shotcraft",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 27414,
+   "last_push": "2026-12-14",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "AI video skill for Claude Code & Codex — cinematic, editable product promos with Remotion: 124 shot recipe cards, 150 motion previews, beat sync, sound design, ",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "select2/select2",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 25890,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Select2 is a jQuery based replacement for select boxes. It supports searching, remote data sets, and infinite scrolling of results.",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "HBAI-Ltd/Toonflow-app",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 24632,
+   "last_push": "2026-12-12",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "短剧、漫剧制作工具 Toonflow：开源 AI 视频创作平台，集成剧本创作、智能分镜、角色与场景资产管理、图像生成和视频生成。融合无限画布、AI Agent 与可视化工作流，支持本地部署、自选模型、跨平台客户端、MCP 与插件扩展。Open-source AI short drama and motion comic",
+   "found_by": [
+    "motion canvas"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Netflix/Hystrix",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 24476,
+   "last_push": "2025-12-17",
+   "archived": false,
+   "licence_key": "",
+   "description": "Hystrix is a latency and fault tolerance library designed to isolate points of access to remote systems, services and 3rd party libraries, stop cascading failur",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "JuneYaooo/rea-video",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 19575,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Reverse-engineer any video, shot by shot: filmed, AI-generated or coded, and how to remake it. Breakdowns in the open VIDEO.md format. 逆向一切视频，逐个镜头看是拍的、AI 生成的还是代",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "NanmiCoder/cc-haha",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 15860,
+   "last_push": "2026-12-14",
+   "archived": false,
+   "licence_key": "other",
+   "description": "本地优先的跨平台 Claude Code / AI Agent 桌面工作台：多 Agent 协作、Git Worktree、代码 Diff、技能市场、多模型、Computer Use、桌面宠物；支持微信、飞书、钉钉及 H5 等远程访问。 | Local-first Claude Code / AI Agent desk",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "fabric/fabric",
+   "status": "triaged",
+   "areas": [
+    "I"
+   ],
+   "stars": 15538,
+   "last_push": "2026-04-10",
+   "archived": false,
+   "licence_key": "bsd-2-clause",
+   "description": "Simple, Pythonic remote execution and deployment.",
+   "found_by": [
+    "remotion"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Stevee87/Arduino-ESP32-Radarproject",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 815,
+   "last_push": "2026-12-02",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "humans, 1 radar, 0 wires 📡  24GHz mmWave radar (RD-03D) tracking 3 moving targets in real time — distance, position, speed.  Wireless sensor node: XIAO ESP32-S3",
+   "found_by": [
+    "mmwave radar esp32"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "ai-techsystems/deepC",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 604,
+   "last_push": "2025-07-22",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "vendor independent TinyML deep learning library, compiler and inference framework microcomputers and micro-controllers",
+   "found_by": [
+    "esp32 deep learning"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Stevee87/Lidar-Radar-combination-Raspberry",
+   "status": "triaged",
+   "areas": [
+    "F",
+    "J"
+   ],
+   "stars": 96,
+   "last_push": "2026-07-27",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "esp32 lidar mmwave-radar radar embedded-systems iot pygame sensor-fusion clockworkpi rd-03d fhl-ld19 maker",
+   "found_by": [
+    "radar lidar fusion",
+    "mmwave radar esp32"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "eric-rolph/esp32-radar-tracker",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 38,
+   "last_push": "2026-12-14",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "ESP32 & ESP32-S3 24GHz mmWave radar motion tracker using the LD2450 (HLK-LD2450) sensor and SSD1306 OLED display. Includes Arduino C++ and CircuitPython Alien M",
+   "found_by": [
+    "mmwave radar esp32"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "yazhinisenguttuvan16-del/AI-Based-EV-Charging-Optimization",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 37,
+   "last_push": "2026-12-11",
+   "archived": false,
+   "licence_key": "",
+   "description": "AI-Based EV Charging Optimization using Solar PV, Battery Storage, ESP32, IoT, and Deep Learning for intelligent and sustainable EV charging. ",
+   "found_by": [
+    "esp32 deep learning"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "boochow/TFLite_Micro_MicroSpeech_M5Stack",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 33,
+   "last_push": "2020-12-22",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "M5Stack (ESP32) port of TensorFlow Lite for Microcontrollers demo \"Micro Speech\"",
+   "found_by": [
+    "tflite micro esp32"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "nhatuan84/tensorflow-lite-esp32-person-detection",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 33,
+   "last_push": "2022-01-09",
+   "archived": false,
+   "licence_key": "",
+   "description": "Bring Tensorflow Lite to ESP32 Arduino - person detection application using deep learning with ESP32 CAM",
+   "found_by": [
+    "esp32 deep learning"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "mauriciobarroso/mtcnn_esp32s3",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 32,
+   "last_push": "2023-04-19",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Face detection with MTCNN, TensorFlow Lite Micro and ESP32-S3",
+   "found_by": [
+    "tflite micro esp32"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "Fiooodooor/HLK-LD245X",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 28,
+   "last_push": "2026-05-06",
+   "archived": false,
+   "licence_key": "bsd-3-clause",
+   "description": "Easy-to-use implementation of HLK-LD2450 aned HLK-LD2451 protocols for mmWave radar sensors (human & vehicle presence detection)",
+   "found_by": [
+    "mmwave radar esp32"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "PHANzgz/embedded-deep-learning",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 27,
+   "last_push": "2021-05-23",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Research and code examples about embedded deep learning applications in different areas and microcontrollers, like ESP32 or STM32 MCUs.",
+   "found_by": [
+    "esp32 deep learning"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "briand-hub/Esp32AI",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 25,
+   "last_push": "2023-08-23",
+   "archived": false,
+   "licence_key": "gpl-3.0",
+   "description": "C++17 Neural Network (NN), Convolutional Neural Network (CNN) and Deep Learning for Esp32 on IDF from scratch",
+   "found_by": [
+    "esp32 deep learning"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "EliZucker/ESP32CAM-Vehicle-Classifier",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 25,
+   "last_push": "2021-01-14",
+   "archived": false,
+   "licence_key": "other",
+   "description": "Deep learning model running on ESP32. Custom model used with TensorFlow Lite Micro to classify captured images of flying vehicles.",
+   "found_by": [
+    "esp32 deep learning"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "0015/Multi_Sensor_Object_Tracking",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 21,
+   "last_push": "2026-10-18",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Object tracking projects built on different sensor combinations: mmWave radar, thermal imaging, and more.",
+   "found_by": [
+    "mmwave radar esp32"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "tjaworski997/whisli-sense",
+   "status": "triaged",
+   "areas": [
+    "J"
+   ],
+   "stars": 20,
+   "last_push": "2026-10-30",
+   "archived": false,
+   "licence_key": "",
+   "description": "Open-source ESP32 presence sensor with mmWave radar, environmental monitoring, web-based configuration and Home Assistant integration.",
+   "found_by": [
+    "mmwave radar esp32"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "ngageoint/MATLAB_SAR",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 258,
+   "last_push": "2024-11-22",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "A basic MATLAB library to demonstrate reading, writing, display, and simple processing of complex SAR data using the NGA SICD standard.",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "RadarBook/software",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 180,
+   "last_push": "2025-08-31",
+   "archived": false,
+   "licence_key": "",
+   "description": "Companion software for Introduction to Radar Using Python and MATLAB",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "davidscmx/radar-target-generation-and-detection",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 160,
+   "last_push": "2024-09-12",
+   "archived": false,
+   "licence_key": "",
+   "description": "Configures the FMCW waveform based on the system requirements. Then defines the range and velocity of a target and simulates its displacement. For the same simu",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "Marksman007577/Autonomous-Drive",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 131,
+   "last_push": "2026-04-15",
+   "archived": false,
+   "licence_key": "",
+   "description": "Autonomous Vehicle modelling using MATLAB and Simulink",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "fzzfbyx/CFAR-radar-algorithm_MATLAB_GUI",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 121,
+   "last_push": "2021-09-13",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "利用MATLAB GUI设计平台，设计多算法雷达一维恒虚警检测CFAR可视化界面，通过选择噪声类型、目标类型、算法类型，手动输入相关参数，可视化显示噪声波形与目标检测的回波-检测门限波形图。",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "wxy1018/Waveform-Reflection-Design-for-RIS-ISAC",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 114,
+   "last_push": "2023-11-22",
+   "archived": false,
+   "licence_key": "",
+   "description": "Matlab codes for paper \"Joint Waveform Design and Passive Beamforming for RIS-Assisted Dual-functional Radar-Communication System\" in IEEE TVT",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "SARBook/software",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 108,
+   "last_push": "2025-07-16",
+   "archived": false,
+   "licence_key": "",
+   "description": "Introduction to Synthetic Aperture Radar Using Python and MATLAB",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "lewsilver/radar_doa",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 103,
+   "last_push": "2024-01-13",
+   "archived": false,
+   "licence_key": "",
+   "description": "Code for RADAR doa algorithm with Matlab. including Capon, MUSIC, DML, Propagator Method, IAA, DBF, OMP, ISTA.......",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "mathworks/FPGA-Adaptive-Beamforming-and-Radar-Examples",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 89,
+   "last_push": "2023-07-26",
+   "archived": false,
+   "licence_key": "other",
+   "description": "This repository contains FPGA/HDL demonstrations several beamforming and radar designs. Simulink models and MATLAB reference code are provided to showcase high-",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "haoyangli16/ROS-SLAM-MATLAB-Moveit2.0",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 89,
+   "last_push": "2025-12-17",
+   "archived": false,
+   "licence_key": "",
+   "description": "This project uses the ROS platform for excavator simulation. It includes the deployment of SLAM mapping and navigation algorithms, simulation of excavator arm m",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "lwh521jll/Radar-SAR-simu",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 88,
+   "last_push": "2019-01-17",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Radar SAR imaging simulation under Matlab",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "likemoongg/SARbackprojection",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 87,
+   "last_push": "2017-07-10",
+   "archived": false,
+   "licence_key": "",
+   "description": "this is a example about BackProjection algorithm of SAR(synthetic aperture radar) writed by MATLAB",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "radarmimo/Download-Center",
+   "status": "triaged",
+   "areas": [
+    "K"
+   ],
+   "stars": 74,
+   "last_push": "2026-12-10",
+   "archived": false,
+   "licence_key": "other",
+   "description": "A centralized hub for accessing and downloading code samples, scripts, and resources from radarmimo.com. Explore open-source code snippets covering radar signal",
+   "found_by": [
+    "matlab radar"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "HuddleEng/PhantomCSS",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 4674,
+   "last_push": "2018-12-10",
+   "archived": true,
+   "licence_key": "mit",
+   "description": "Visual/CSS regression testing with PhantomJS",
+   "found_by": [
+    "visual regression testing"
+   ],
+   "note": "README not read; listed from search metadata only. archived"
+  },
+  {
+   "repo": "facebookarchive/huxley",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 4028,
+   "last_push": "2021-09-07",
+   "archived": true,
+   "licence_key": "apache-2.0",
+   "description": "A testing system for catching visual regressions in Web applications.",
+   "found_by": [
+    "visual regression testing"
+   ],
+   "note": "README not read; listed from search metadata only. archived"
+  },
+  {
+   "repo": "americanexpress/jest-image-snapshot",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 3921,
+   "last_push": "2026-12-09",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "✨ Jest matcher for image comparisons. Most commonly used for visual regression testing.",
+   "found_by": [
+    "visual regression testing"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "mojoaxel/awesome-regression-testing",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 2431,
+   "last_push": "2026-10-02",
+   "archived": false,
+   "licence_key": "cc-by-sa-4.0",
+   "description": "🕶️ A curated list of resources around the topic: visual regression testing",
+   "found_by": [
+    "visual regression testing"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "GoogleChromeLabs/lighthousebot",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 2215,
+   "last_push": "2020-07-07",
+   "archived": true,
+   "licence_key": "apache-2.0",
+   "description": "Run Lighthouse in CI, as a web service, using Docker. Pass/Fail GH pull requests.",
+   "found_by": [
+    "lighthouse ci"
+   ],
+   "note": "README not read; listed from search metadata only. archived"
+  },
+  {
+   "repo": "oblador/loki",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 1915,
+   "last_push": "2026-10-29",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "👁 Visual Regression Testing for Storybook",
+   "found_by": [
+    "visual regression testing"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "bamlab/flashlight",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 1618,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "📱⚡️ Lighthouse for Mobile - audits your app and gives a performance score to your Android apps (native, React Native, Flutter..). Measure performance on CLI, E2",
+   "found_by": [
+    "lighthouse ci"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "reg-viz/reg-suit",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 1312,
+   "last_push": "2026-12-09",
+   "archived": false,
+   "licence_key": "mit",
+   "description": ":recycle: Visual Regression Testing tool",
+   "found_by": [
+    "visual regression testing"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "treosh/lighthouse-ci-action",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 1292,
+   "last_push": "2026-12-10",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Audit URLs using Lighthouse and test performance with Lighthouse CI.",
+   "found_by": [
+    "lighthouse ci"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "juliangruber/review",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 903,
+   "last_push": "2023-01-10",
+   "archived": false,
+   "licence_key": "",
+   "description": "Visual regression testing tool for responsive websites",
+   "found_by": [
+    "visual regression testing"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "Visual-Regression-Tracker/Visual-Regression-Tracker",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 733,
+   "last_push": "2026-11-13",
+   "archived": false,
+   "licence_key": "apache-2.0",
+   "description": "Backend and Frontend application for tracking differences via image comparison",
+   "found_by": [
+    "visual regression testing"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "FormidableLabs/react-native-owl",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 693,
+   "last_push": "2025-01-15",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Visual regression testing library for React Native that enables developers to introduce visual regression tests to their apps.",
+   "found_by": [
+    "visual regression testing"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "cypress-visual-regression/cypress-visual-regression",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 661,
+   "last_push": "2026-11-13",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Module for adding visual regression testing to Cypress",
+   "found_by": [
+    "visual regression testing"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "NimaSoroush/differencify",
+   "status": "triaged",
+   "areas": [
+    "L"
+   ],
+   "stars": 637,
+   "last_push": "2020-06-02",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Differencify is a library for visual regression testing",
+   "found_by": [
+    "visual regression testing"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "awesome-spectral-indices/awesome-spectral-indices",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 1224,
+   "last_push": "2026-12-01",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "A ready-to-use curated list of Spectral Indices for Remote Sensing applications.",
+   "found_by": [
+    "awesome radar"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "RadarCODE/awesome-sar",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 1216,
+   "last_push": "2025-07-22",
+   "archived": false,
+   "licence_key": "other",
+   "description": "A curated list of awesome Synthetic Aperture Radar (SAR) software, libraries, and resources.",
+   "found_by": [
+    "awesome radar"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "scottstts/Threejs-Awesome-Graphics-Agent-Skills",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 1123,
+   "last_push": "2026-12-04",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "A three.js agent skills for producing awesome graphics for scenes and games",
+   "found_by": [
+    "awesome three.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "aarsy/GoogleMapsAnimations",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 813,
+   "last_push": "2019-12-31",
+   "archived": false,
+   "licence_key": "",
+   "description": "[DEPRECATED]\"GoogleMapsAnimations is an awesome android library to show radar and multiple types of circular ripple effects on google map. ",
+   "found_by": [
+    "awesome radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "ladunjexa/reactjs18-3d-portfolio",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 802,
+   "last_push": "2024-12-08",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "incredible 3D developer portfolio website with awesome graphics - built with React & Three.js 🪄",
+   "found_by": [
+    "awesome three.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "logicrw/awesome-jev-projects",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 754,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "Awesome Jev: source-backed open-source ecosystem radar, plain-language project discovery, and automatic GitHub sync",
+   "found_by": [
+    "awesome radar"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "radareorg/awesome-radare2",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 739,
+   "last_push": "2020-04-30",
+   "archived": false,
+   "licence_key": "cc0-1.0",
+   "description": "A curated list of awesome projects, articles and the other materials powered by Radare2",
+   "found_by": [
+    "awesome radar"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "hmans/composer-suite",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 573,
+   "last_push": "2026-02-27",
+   "archived": false,
+   "licence_key": "mit",
+   "description": "A suite of libraries for making game development with Three.js and React not only awesome, but so good, it would feel wrong to use anything else.",
+   "found_by": [
+    "awesome three.js"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "junkunyuan/Awesome-Domain-Generalization",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 546,
+   "last_push": "2026-11-07",
+   "archived": false,
+   "licence_key": "",
+   "description": "Awesome things about domain generalization, including papers, code, etc.",
+   "found_by": [
+    "awesome domain generalization"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "adapt-python/adapt",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 379,
+   "last_push": "2025-12-02",
+   "archived": false,
+   "licence_key": "bsd-2-clause",
+   "description": "Awesome Domain Adaptation Python Toolbox",
+   "found_by": [
+    "awesome domain generalization"
+   ],
+   "note": "README not read; listed from search metadata only. "
+  },
+  {
+   "repo": "liuzengyun/Awesome-3D-Detection-with-4D-Radar",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 268,
+   "last_push": "2026-05-21",
+   "archived": false,
+   "licence_key": "",
+   "description": "A Collection of Works Related to 3D Object Detection with 4D mmWave Radar",
+   "found_by": [
+    "awesome radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  },
+  {
+   "repo": "Radar-Camera-Fusion/Awesome-Radar-Perception",
+   "status": "triaged",
+   "areas": [
+    "M"
+   ],
+   "stars": 189,
+   "last_push": "2025-06-04",
+   "archived": false,
+   "licence_key": "",
+   "description": "Radar Perception in Autonomous Driving",
+   "found_by": [
+    "awesome radar"
+   ],
+   "note": "README not read; listed from search metadata only. no licence detected (all rights reserved: reference only)"
+  }
+ ]
+}
