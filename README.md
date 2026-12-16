@@ -25,28 +25,37 @@ This repo is a small but complete study of that question:
 
 **Live:** https://zraza6.github.io/radar-dg-gdu/ (GitHub Pages, served from `/docs`)
 
-**Promo (43 s, with music):** [docs/assets/promo.mp4](docs/assets/promo.mp4), made in Remotion from real captures of the site (`video/`). A plain 46 s tour is in [docs/assets/demo.mp4](docs/assets/demo.mp4).
-
-A single-page, animated site with seven parts:
+A single-page site, designed phone first, that tells the project as a story: problem, method, proof, reach.
 
 | Section | What you can do |
 |---|---|
-| **Scenario simulator** | 13 cases on roads, in the air, at sea, indoors and on rails: highway rain, night pedestrian, dense fog, snowstorm, low-sun glare, child behind a parked car, tunnel with radar interference, reversing in a car park, deer at night, a drone flying at a power line in fog, a ferry and a kayak at night (X-band marine radar), a warehouse robot in dust, and a train at a snowy level crossing. Each machine has its own reaction time and braking, so the same sensor range can be enough for a car and hopeless for a train. |
-| **Radar AI lab** | The repo's simulator ported to JavaScript plus the **two trained CNNs, quantised to int8, running live in the browser**. Turn rain on: the standard model says "cyclist", the weather-randomised one still says "pedestrian". Includes a live range-Doppler map and a scrolling micro-Doppler spectrogram. |
-| **CFAR lab** | CA / GO / OS-CFAR on a range profile with two close targets, a clutter edge and interference. Count hits, misses and false alarms. |
-| **Results** | All benchmark numbers, with a confusion matrix for every model and domain. |
-| **Physics** | Detection range vs rain, fog, snow and night for camera, LiDAR, radar and ultrasonic, with a hover read-out. |
-| **Beyond cars** | Radar in weather forecasting, health care (live demo: breathing and heartbeat from the phase of a 24/60/77 GHz echo), drones, ships, airports and industry. |
-| **About** | Project summary and references. |
+| **Hero** | A night street through a rainy windshield. One radar sweep clears the glass and marks the pedestrian. On desktop the rain builds as you scroll and a readout shows camera, LiDAR and radar range shrinking. |
+| **Scenarios** | 13 cases on roads, in the air, at sea, indoors and on rails. Open one to change the weather and see each sensor's range against the stopping distance of that machine. |
+| **How a radar sees** | Chirp → range-Doppler map (real simulator output) → network, as a pinned three-step explainer. |
+| **Lab** | The repo's simulator ported to JavaScript and the **two trained CNNs, int8, running in the browser**. Pick a target and a domain, press Run, compare the standard and the physics-trained model. |
+| **CFAR** | Cell-averaging, greatest-of and ordered-statistic CFAR on a range profile with close targets and a clutter edge. |
+| **Results** | The leave-one-domain-out numbers, read from `results/` at build time, with data table, confusion matrices and GDU gate usage. |
+| **Physics** | Range and braking in rain and fog: the link budget of `scripts/sensor_weather.py` as an instrument. |
+| **Beyond** | Vital signs from radar phase at 24, 60 and 77 GHz. |
 
-![website: scenario simulator](figures/site_scenarios.png)
-![website: radar AI lab](figures/site_lab.png)
+**Design system.** `brand/tokens.json` is the single source for colours, the two self-hosted variable fonts
+(Anybody, Instrument Sans), type scale, spacing, continuous (squircle) corner radii, shadows and motion curves.
+`npm run tokens` writes `docs/assets/tokens.css` for the site and `video/src/tokens.ts` + `video/src/fonts.ts`
+for the Remotion video. Change the font there and both follow (`tests/test_font_swap.mjs`).
+Every project number on the page is written from the result files by `npm run stats`; CI fails if they drift.
 
-The browser port is tested against PyTorch (`tests/test_web_parity.cjs`): 32/32 identical predictions on a parity set, and the JS simulator + int8 networks reproduce the benchmark (unseen rain: standard ≈ 66 %, weather-randomised ≈ 94 %).
+**Media.** Scenario images were generated with Higgsfield and are served as local AVIF/WebP
+(`scripts/build_media.py`), with the hosted originals as fallback.
 
-**AI media.** Scenario images and the hero video were generated with Higgsfield, and the narrated intro (with word-synced captions) was voiced with ElevenLabs. The page loads local copies from `docs/assets/` first and falls back to the hosted copies.
+```bash
+npm run build          # tokens + page numbers
+npm run serve          # http://localhost:8765
+npm test               # tokens/numbers up to date + browser network matches PyTorch
+npm run test:links     # every external source link answers
+npm run qa             # screenshots at 9 widths, flags overflow and text too close to an edge
+```
 
-![AI concept art: LiDAR vs radar in rain](https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261215_182517_5d6283af-836d-4a7f-a422-381604a872d3.png)
+The browser port is tested against PyTorch (`tests/test_web_parity.cjs`): 32/32 identical predictions on a parity set.
 
 ---
 
@@ -167,10 +176,11 @@ radar_dg/sim.py          FMCW simulator, object models, domains, weather randomi
 radar_dg/models.py       CNN backbone, ERM, Gated Domain Units layer
 radar_dg/train.py        leave-one-domain-out training / evaluation
 scripts/                 experiments, figures, LiDAR-vs-radar link budget, CFAR demo
+brand/tokens.json        design tokens shared by the site and the video (+ brand/fonts/)
 docs/index.html          the website (GitHub Pages: Settings → Pages → main /docs)
+docs/assets/js/          site modules: hero, scenarios, lab, CFAR, results, physics, tour
 docs/assets/radar.js     JS port of the simulator + int8 CNN inference
 docs/assets/models.js    the two trained networks (BatchNorm folded, int8)
-docs/assets/site.js      scenarios, AEB, labs, charts
 results/                 raw JSON per run: accuracies, confusion matrices, gate usage
 tests/                   physics and simulator sanity checks
 ```
