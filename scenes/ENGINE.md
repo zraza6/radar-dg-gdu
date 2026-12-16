@@ -26,6 +26,11 @@ enough: one scene module, one physics module, a small page script.
   real lamp lights moved to the lamps nearest the car, a low-beam spot light, an articulated
   pedestrian with a sinusoidal walk cycle; speed and braking-sensor choices (90 km/h with camera
   braking hits at 37 km/h, checked by hand and by test).
+- `scenes/drone-wire.js` — delivery drone in fog (library `farmland()`, `powerLine()`,
+  `deliveryDrone()`). Wires are not boxes: `scan(..., { lines })` intersects each ray with the line's
+  vertical plane and hits if it passes within the wire radius, so a 2 cm wire gets few returns
+  except close up (tested: 600 returns level with a channel, 24 at 0.5 m off). The drone flies at
+  the middle conductor's height where its path crosses the line.
 - `scenes/rail.js` — level crossing at dusk in snow (library `railLine()`, `levelCrossing()`,
   `train()`, `RAIL_TOP`). The stalled car stands across the track; the "Stopping distance" label
   rides ahead of the train until the brakes come on. The top view thins the fog so a kilometre of

@@ -1,6 +1,7 @@
 // LiDAR scan must agree with the site's first-order LiDAR range and be deterministic.
 import { SCENARIOS, ranges, weatherOf } from "../docs/assets/js/physics.js";
 import { pattern, scan, lidarWeather } from "../docs/assets/scenes/physics/lidar.js";
+let wireInfo = "";
 const errors = [], ok = (c, m) => { if (!c) errors.push(m); };
 const one = { dirs: new Float32Array([1, 0, 0]), count: 1 }; // a single ray straight ahead
 for (const rain of [0, 10, 25, 40, 80]) {
@@ -37,5 +38,13 @@ for (const d of [1, 2, 3, 4, 5, 6, 7, 8]) { // the parking scene's slider range
   if (bare.hits.bike) blind++;
 }
 ok(blind >= 6, "parking: without the car body the bike should be visible at most distances");
+// thin wire: a 2 cm wire level with a LiDAR channel gives a full row of returns; 0.5 m above the
+// sensor it is hit only where a channel's height crosses it, so it gives few returns
+{ const wire = (dy) => [{ id: "wire", rho: 1, x: 20, r: 0.01, yAt: () => 25 + dy }];
+  const lvl = scan(pat, [0, 25, 0], [], { target: "wire", weather: dry, rain: 0, frame: 0, lines: wire(0) }).hits.wire || 0;
+  const off = scan(pat, [0, 25, 0], [], { target: "wire", weather: dry, rain: 0, frame: 0, lines: wire(0.5) }).hits.wire || 0;
+  ok(lvl >= 400, `wire level with a channel: only ${lvl} returns`);
+  ok(off > 0 && off < 40, `wire 0.5 m above: ${off} returns, expected a few`);
+  wireInfo = `${lvl} / ${off}`; }
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log(`test_lidar: ok (pattern ${pat.channels} × ${pat.cols} rays; 40 mm/h scan: ${a.n} returns, ${a.hits.car} on the car)`);
+console.log(`test_lidar: ok (pattern ${pat.channels} × ${pat.cols} rays; 40 mm/h scan: ${a.n} returns, ${a.hits.car} on the car; thin wire level / 0.5 m above: ${wireInfo} returns)`);

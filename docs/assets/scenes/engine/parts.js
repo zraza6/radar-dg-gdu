@@ -58,7 +58,7 @@ export function radarBeam({ az = 9, el = 4 } = {}) {
   return mesh;
 }
 
-/** translucent walls across the road at each sensor's range; dir −1 places them behind x (reversing) */
+/** translucent walls across the road at each sensor's range; dir −1 places them behind x (reversing), y is their centre height */
 export function rangeWalls(scene, width) {
   const walls = {};
   for (const [k, c] of Object.entries(SENSOR_COLOR)) {
@@ -66,7 +66,7 @@ export function rangeWalls(scene, width) {
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0.8 })));
     scene.add(m); walls[k] = m;
   }
-  walls.place = (x, zc, ranges, dir = 1) => { for (const k of Object.keys(SENSOR_COLOR)) { walls[k].position.set(x + dir * ranges[k], 1.3, zc); walls[k].visible = ranges[k] > 0; } };
+  walls.place = (x, zc, ranges, dir = 1, y = 1.3) => { for (const k of Object.keys(SENSOR_COLOR)) { walls[k].position.set(x + dir * ranges[k], y, zc); walls[k].visible = ranges[k] > 0; } };
   return walls;
 }
 
@@ -80,8 +80,8 @@ export function lidarCloud(scene, { hFov = 120, hStep = 0.2 } = {}) {
   const COL = [new THREE.Color("#7a4a3d"), new THREE.Color(SENSOR_COLOR.lidar), new THREE.Color("#ffe1d6")]; // ground, objects, rain returns
   let info = { hits: {}, n: 0 };
   return {
-    update(origin, boxes, { target, rain = 0, fog = 100, snow = 0, frame = 0, maxRange = 250 }) {
-      const sc = scan(pat, origin, boxes, { target, weather: lidarWeather(rain, fog, snow), rain: rain + 3 * snow, frame, maxRange }); // near-range returns from flakes use the same illustrative rate
+    update(origin, boxes, { target, rain = 0, fog = 100, snow = 0, frame = 0, maxRange = 250, lines }) {
+      const sc = scan(pat, origin, boxes, { target, weather: lidarWeather(rain, fog, snow), rain: rain + 3 * snow, frame, maxRange, lines }); // near-range returns from flakes use the same illustrative rate
       geo.attributes.position.array.set(sc.points.subarray(0, sc.n * 3));
       const col = geo.attributes.color.array;
       for (let i = 0; i < sc.n; i++) { const c = COL[sc.kind[i]]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }

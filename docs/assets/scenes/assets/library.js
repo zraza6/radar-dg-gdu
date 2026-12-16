@@ -666,3 +666,112 @@ export function train({ cars = 2, carLen = 26, gap = 1 } = {}) {
   for (const z of [-0.95, 0.95]) { const t = new THREE.Mesh(new THREE.CircleGeometry(0.09, 16).rotateY(-Math.PI / 2), tail); t.position.set(-L - 0.07, 1.05, z); g.add(t); }
   return { group: g, length: L, head: g.userData.head, wheels };
 }
+
+/**
+ * Farmland seen from the air: grass fields with darker strips, a farm track and seeded broadleaf
+ * trees and hedges. Appearance only.
+ */
+export function farmland({ x0 = -200, x1 = 600, z0 = -300, z1 = 300, seed = 41 } = {}) {
+  const g = new THREE.Group(), L = x1 - x0, W = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  const field = grassMat(L, W); field.color.set("#8fa07c");
+  add(new THREE.PlaneGeometry(L, W).rotateX(-Math.PI / 2), field, cx, 0, cz);
+  let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const tones = ["#7d8f68", "#9aa27a", "#6f8060", "#a7a37f"];
+  for (let x = x0; x < x1; x += 60 + rnd() * 50) { // field strips of different crops, along z
+    const w = 30 + rnd() * 30, m = grassMat(w, W); m.color.set(tones[Math.floor(rnd() * tones.length)]);
+    add(new THREE.PlaneGeometry(w, W).rotateX(-Math.PI / 2), m, x + w / 2, 0.02, cz);
+  }
+  add(new THREE.PlaneGeometry(L, 3.5).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#9b8f7c", roughness: 1 }), cx, 0.04, -38); // farm track
+  const crown = new THREE.IcosahedronGeometry(3, 1), trunk = new THREE.CylinderGeometry(0.25, 0.35, 4, 6), n = Math.floor(L * W / 2500);
+  const cm = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ color: "#4f6243", roughness: 1, flatShading: true }), n);
+  const tm = new THREE.InstancedMesh(trunk, new THREE.MeshStandardMaterial({ map: texture("bark", 1, 2), color: "#c9c2bb", roughness: 1 }), n);
+  for (let i = 0; i < n; i++) {
+    const x = x0 + rnd() * L, z = z0 + rnd() * W, k = 0.8 + rnd() * 0.9;
+    cm.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, 4 + 3 * k, z), new THREE.Quaternion(), new THREE.Vector3(k, k * 0.85, k)));
+    tm.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 2, z));
+  }
+  g.add(cm, tm);
+  return { group: g };
+}
+
+/**
+ * An overhead power line along z at x = xL (typical dimensions, assumed): lattice towers 30 m high
+ * every `span` m with arms on the −x side, one circuit of three conductors (attachment 18, 22, 26 m)
+ * and an earth wire (30 m), all in the plane x = xL, sagging `sag` m at mid-span (parabola). Conductor
+ * diameter 2 cm (the scenario's wire). Returns the group, the wires as { y0, yAt(z) } and tower boxes.
+ */
+export function powerLine(xL, { z0 = -450, z1 = 450, span = 300, sag = 8, arm = 4 } = {}) {
+  const g = new THREE.Group(), boxes = [], H = 30, steel = new THREE.MeshStandardMaterial({ color: "#8a9097", roughness: 0.6, metalness: 0.5 });
+  const towers = []; for (let z = Math.ceil(z0 / span) * span; z <= z1; z += span) towers.push(z);
+  const lattice = new THREE.LineBasicMaterial({ color: "#7d848b" }), pts = [];
+  const xc = xL + arm; // tower centre; arms reach back to x = xL
+  for (const zt of towers) {
+    const half = (y) => 3 - 2.25 * (y / H); // base 6 m, top 1.5 m
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { // legs
+      pts.push(new THREE.Vector3(xc + sx * half(0), 0, zt + sz * half(0)), new THREE.Vector3(xc + sx * half(H), H, zt + sz * half(H)));
+    }
+    for (let y = 0; y < H; y += 3) { // horizontal rings and X bracing on each face
+      const a = half(y), b = half(y + 3);
+      const c = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]];
+      for (let k = 0; k < 4; k++) {
+        const [sx1, sz1] = c[k], [sx2, sz2] = c[k + 1];
+        pts.push(new THREE.Vector3(xc + sx1 * a, y, zt + sz1 * a), new THREE.Vector3(xc + sx2 * b, y + 3, zt + sz2 * b));
+        pts.push(new THREE.Vector3(xc + sx2 * a, y, zt + sz2 * a), new THREE.Vector3(xc + sx1 * b, y + 3, zt + sz1 * b));
+        pts.push(new THREE.Vector3(xc + sx1 * b, y + 3, zt + sz1 * b), new THREE.Vector3(xc + sx2 * b, y + 3, zt + sz2 * b));
+      }
+    }
+    for (const ya of [20, 24, 28]) { // arms to the −x side, and the insulators hanging 2 m below their tips
+      const a = new THREE.Mesh(box(arm + 0.5, 0.25, 0.25), steel); a.position.set(xL + arm / 2 - 0.25, ya, zt); g.add(a);
+      const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2, 10), new THREE.MeshStandardMaterial({ color: "#c7d3d9", roughness: 0.3 })); ins.position.set(xL, ya - 1, zt); g.add(ins);
+    }
+    const peak = new THREE.Mesh(box(arm + 0.5, 0.2, 0.2), steel); peak.position.set(xL + arm / 2, H, zt); g.add(peak);
+    boxes.push({ id: "tower", rho: 0.4, min: [xc - 3, 0, zt - 3], max: [xc + 3, H, zt + 3] });
+  }
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), lattice));
+  // wires: parabolic sag between towers; drawn as a 2 cm tube (close up) and a 1 px line (far away)
+  const wires = [], wireM = new THREE.MeshStandardMaterial({ color: "#3a3f45", roughness: 0.4, metalness: 0.7 }), lineM = new THREE.LineBasicMaterial({ color: "#3a3f45" });
+  for (const y0 of [18, 22, 26, 30]) {
+    const yAt = (z) => { const k = Math.floor((z - towers[0]) / span), za = towers[0] + k * span, u = (z - za) / span; return y0 - 4 * sag * u * (1 - u); };
+    const path = []; for (let z = towers[0]; z <= towers.at(-1) + 1e-6; z += 5) path.push(new THREE.Vector3(xL, yAt(z), z));
+    const curve = new THREE.CatmullRomCurve3(path);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, path.length * 2, y0 === 30 ? 0.008 : 0.01, 6), wireM));
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(path), lineM));
+    wires.push({ y0, yAt, earth: y0 === 30 });
+  }
+  return { group: g, wires, boxes, towers };
+}
+
+/**
+ * A delivery quadcopter (about 1.3 m across the rotors, a parcel underneath; typical, assumed). Origin
+ * at its centre, facing +x. setRotors(t) spins the propellers. Navigation lights red (left) and
+ * green (right). Returns the group and setRotors.
+ */
+export function deliveryDrone() {
+  const g = new THREE.Group();
+  const shell = new THREE.MeshStandardMaterial({ color: "#e9ecef", roughness: 0.35, metalness: 0.2 });
+  const dark = new THREE.MeshStandardMaterial({ color: "#2b2f34", roughness: 0.6, metalness: 0.3 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.36, 6, 14).rotateZ(Math.PI / 2), shell); body.scale.set(1, 0.75, 1.15); g.add(body);
+  const props = [];
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const ax = 0.46 * sx, az = 0.46 * sz;
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, Math.hypot(ax, az), 8), dark);
+    arm.position.set(ax / 2, 0.02, az / 2); arm.rotation.set(0, -Math.atan2(az, ax), Math.PI / 2); g.add(arm);
+    const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.07, 14), dark); motor.position.set(ax, 0.06, az); g.add(motor);
+    const p = new THREE.Group(); p.position.set(ax, 0.105, az); g.add(p);
+    const blur = new THREE.Mesh(new THREE.CircleGeometry(0.19, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#c9cfd5", transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide })); p.add(blur);
+    for (const a of [0, Math.PI]) { const b = new THREE.Mesh(box(0.36, 0.006, 0.03), dark); b.rotation.y = a; p.add(b); }
+    props.push({ p, dir: sx * sz });
+  }
+  for (const sz of [-1, 1]) { // landing skids
+    const leg = new THREE.Mesh(box(0.02, 0.2, 0.02), dark); leg.position.set(0, -0.17, sz * 0.18); g.add(leg);
+    const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 6).rotateZ(Math.PI / 2), dark); skid.position.set(0, -0.27, sz * 0.18); g.add(skid);
+  }
+  const parcel = new THREE.Mesh(box(0.3, 0.2, 0.25), new THREE.MeshStandardMaterial({ color: "#b98a57", roughness: 0.9 })); parcel.position.set(0, -0.19, 0); g.add(parcel);
+  const pod = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), dark); pod.position.set(0.3, -0.05, 0); g.add(pod); // camera gimbal
+  const radar = new THREE.Mesh(box(0.02, 0.07, 0.1), dark); radar.position.set(0.32, 0.03, 0); g.add(radar);  // radar panel
+  const lidar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.06, 16), dark); lidar.position.set(0.24, 0.1, 0); g.add(lidar);
+  for (const [sz, c] of [[-1, "#ff3b30"], [1, "#34c759"]]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 3 })); l.position.set(0.46, 0.1, sz * 0.46); g.add(l); }
+  const setRotors = (t) => props.forEach(({ p, dir }) => { p.rotation.y = dir * t * 37.7; }); // illustrative spin
+  return { group: g, setRotors };
+}

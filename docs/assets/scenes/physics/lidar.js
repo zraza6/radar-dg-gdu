@@ -50,7 +50,8 @@ const hash = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.im
  * @param origin [x, y, z] sensor position (m)
  * @param boxes  [{ min:[..], max:[..], rho, id, self }] surfaces; rho is reflectivity relative to the target.
  *               A box with self: true (the sensor's own car) blocks rays but gives no return.
- * @param opt    { target: TARGETS key (sets Z0), weather: lidarWeather(), groundRho, maxRange, rain, frame, backscatter }
+ * @param opt    { target: TARGETS key (sets Z0), weather: lidarWeather(), groundRho, maxRange, rain, frame, backscatter,
+ *                 lines: [{ id, rho, x, r, yAt(z) }] thin wires across the path (vertical plane at x, radius r) }
  * @returns { points: Float32Array xyz, kind: Uint8Array (0 ground, 1 object, 2 rain), n, hits: {id: count} }
  */
 export function scan(pat, origin, boxes, opt) {
@@ -69,6 +70,13 @@ export function scan(pat, origin, boxes, opt) {
       const [t, axis] = hitBox(ox, oy, oz, dx, dy, dz, b);
       // incidence on the face actually entered (its normal is along `axis`)
       if (t < best) { best = t; rho = b.rho; cosI = axis < 0 ? 1 : Math.abs([dx, dy, dz][axis]); k = 1; id = b.id; self = !!b.self; }
+    }
+    // thin lines across the path (wires): the ray meets the line's vertical plane x = L.x, and hits
+    // if it passes within the wire radius of the wire's height there (a thin-line test, no boxes)
+    if (opt.lines && dx > 1e-9) for (const L of opt.lines) {
+      const t = (L.x - ox) / dx;
+      if (t <= 0 || t >= best) continue;
+      if (Math.abs(oy + dy * t - L.yAt(oz + dz * t)) <= L.r) { best = t; rho = L.rho; cosI = dx; k = 1; id = L.id; self = false; }
     }
     if (pRain > 0 && hash(i, opt.frame | 0) < pRain) {
       const d = 0.8 + 4 * hash(i + 7919, opt.frame | 0); // within 5 m of the sensor

@@ -495,6 +495,50 @@
         "secondary confirmation of the Atlas et al. fall-speed fit"
       ],
       "kind": "published"
+    },
+    {
+      "id": "sarabandi-park-1999",
+      "type": "paper",
+      "title": "Millimeter-wave radar phenomenology of power lines and a polarimetric detection algorithm",
+      "authors": [
+        "K. Sarabandi",
+        "Moonsoo Park"
+      ],
+      "year": 1999,
+      "identifier": "IEEE Transactions on Antennas and Propagation 47(12):1807-1813, doi:10.1109/8.817656",
+      "url": "https://doi.org/10.1109/8.817656",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record: title, authors, journal, volume, issue, pages and year match. Abstract read through OpenAlex: polarimetric backscatter of power-line samples measured at 94 GHz over many incidence angles; the braided (stranded) structure gives scattering features that a proposed algorithm uses to detect power lines in strong clutter with a poor signal-to-clutter ratio. Full text not read (closed access).",
+      "used_for": [
+        "drone scene: millimetre-wave radar can detect power lines through the scattering of the stranded surface"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "full text not read; no detection range for a 77 GHz automotive-class radar taken from it"
+      ]
+    },
+    {
+      "id": "ma-2011-powerline",
+      "type": "paper",
+      "title": "An Algorithm for Power Line Detection and Warning Based on a Millimeter-Wave Radar Video",
+      "authors": [
+        "Qirong Ma",
+        "D. S. Goshi",
+        "Yi-Chi Shih",
+        "Ming-Ting Sun"
+      ],
+      "year": 2011,
+      "identifier": "IEEE Transactions on Image Processing 20(12):3534-3543, doi:10.1109/TIP.2011.2155079",
+      "url": "https://doi.org/10.1109/TIP.2011.2155079",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record: title, authors, journal, volume, issue, pages and year match. Abstract read through OpenAlex: power lines detected in millimetre-wave radar video for low-flying aircraft; ground returns make the video noisy; the Bragg pattern from the periodic surface of the conductors is used to tell cables from noise. Full text not read (closed access).",
+      "used_for": [
+        "drone scene: power lines are detectable in millimetre-wave radar, with ground clutter as the main difficulty"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "full text not read"
+      ]
     }
   ]
 }
