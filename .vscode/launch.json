@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Site in Chrome", "type": "chrome", "request": "launch", "url": "http://localhost:8765", "webRoot": "${workspaceFolder}/docs", "preLaunchTask": "Serve site (localhost:8765)" },
+    { "name": "Python: pytest", "type": "debugpy", "request": "launch", "module": "pytest", "args": ["-q", "tests"] },
+    { "name": "Python: sensor_weather", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/scripts/sensor_weather.py" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Build: tokens + numbers", "type": "shell", "command": "npm run build", "group": "build" },
+    { "label": "Serve site (localhost:8765)", "type": "shell", "command": "python -m http.server 8765 -d docs --bind 0.0.0.0", "isBackground": true,
+      "problemMatcher": { "pattern": { "regexp": "^$" }, "background": { "activeBegins": true, "beginsPattern": "Serving", "endsPattern": "Serving" } } },
+    { "label": "Test: all", "type": "shell", "command": "python -m pytest -q tests && npm test", "group": "test" },
+    { "label": "Test: links", "type": "shell", "command": "npm run test:links" },
+    { "label": "QA: screenshots", "type": "shell", "command": "npm run qa", "dependsOn": "Serve site (localhost:8765)" },
+    { "label": "Video: capture", "type": "shell", "command": "node scripts/capture.cjs", "options": { "cwd": "${workspaceFolder}/video" } },
+    { "label": "Video: studio", "type": "shell", "command": "npm run studio", "options": { "cwd": "${workspaceFolder}/video" } },
+    { "label": "Video: render", "type": "shell", "command": "npm run render", "options": { "cwd": "${workspaceFolder}/video" } },
+    { "label": "MATLAB: tests", "type": "shell", "command": "matlab -batch \"cd matlab; buildtool test\"" },
+    { "label": "MATLAB: tracking + TTC", "type": "shell", "command": "matlab -batch \"cd matlab; startup_project; run('experiments/tracking_ttc.m')\"" },
+    { "label": "Python: export ONNX", "type": "shell", "command": "python scripts/export_onnx.py" }
+  ]
+}
