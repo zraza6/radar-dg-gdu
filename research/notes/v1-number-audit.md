@@ -69,7 +69,7 @@ New values with the fixes:
 | warehouse | 51.0 | 21.1 | 50.0 | 2.1 |
 | rail | 140.3 | 71.5 | 391.9 | 578.9 |
 
-Still open (not number errors, but claims to check in research): "Radar can partly see under parked
-cars through multipath" (occluded child) needs a verified source or a "hypothesis" label; the radar
+Resolved 2026-12-16: "Radar can partly see under parked cars through multipath" (occluded child) had
+no verified source; it is now an opt-in hypothesis (radar 35 m → 14 m by default); the radar
 range in fog equalled the clear-air range; fixed on 2026-12-16 with an ITU-R P.840-9 term (see
 `research/validation/itu_p840.md`).

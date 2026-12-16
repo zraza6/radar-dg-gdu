@@ -66,7 +66,10 @@ export function ranges(w, tk) {
   const I = Math.max(0, w.interf - (w.mitig ? 12 : 0));
   const LI = w.interf > 0 ? 10 * Math.log10(1 + Math.pow(10, I / 10)) : 0;
   let radar = solveRange(t.radar, (z) => 40 * Math.log10(t.radar / z) - 2 * gR * z / 1000 - LI);
-  if (w.occluded) radar = Math.min(radar * 0.55, 35);
+  // Occlusion: every sensor needs a line of sight, so it sees the target only once it emerges.
+  // "Radar sees under parked cars through multipath" is a hypothesis here (w.multipath, off by default)
+  // until a verified source supports it; the old fixed value (55 %, at most 35 m) is kept for that case.
+  if (w.occluded) radar = w.multipath ? Math.min(radar * 0.55, 35) : Math.min(radar, w.emerge || 14);
   const gL = gLidarRain(w.rain) + 3 * gLidarRain(w.snow) + (fogOn(V) ? kimDbPerKm(V) : 0);
   const win = 3 * (1 - Math.exp(-(w.rain + 3 * w.snow) / 10)) + (w.glare ? 1.5 : 0);
   let lidar = solveRange(t.lidar, (z) => 20 * Math.log10(t.lidar / z) - 2 * gL * z / 1000 - win);
@@ -112,7 +115,7 @@ export const SCENARIOS = [
   { id: "glare", world: "road", vehicle: "car", title: "Low sun", hard: "A pedestrian against the low sun, where the camera is nearly blind.", target: "pedestrian", speed: 50, rain: 0, fog: 100, snow: 0, interf: 0, light: "day", glare: true,
     lesson: "Sun straight ahead blinds the camera. LiDAR loses a little to sunlight noise. Radar is not affected." },
   { id: "occluded-child", world: "road", vehicle: "car", title: "Child behind a parked car", hard: "A child steps out 14 m ahead, hidden until the last moment.", target: "child", speed: 40, rain: 0, fog: 100, snow: 0, interf: 0, light: "day", occluded: true,
-    lesson: "Camera and LiDAR need a line of sight. Radar can partly see under parked cars through multipath." },
+    lesson: "Every sensor needs a line of sight here, so speed decides. That radar can see under parked cars through multipath is treated as a hypothesis, off by default, until a source is verified." },
   { id: "tunnel", world: "road", vehicle: "car", title: "Tunnel full of radars", hard: "The end of a traffic jam, with dozens of radars in one tube.", target: "car", speed: 90, rain: 0, fog: 100, snow: 0, interf: 18, light: "tunnel",
     lesson: "Many radars in one tunnel raise the noise floor: radar reaches about {radar} m instead of {radarClear} m. Interference mitigation brings it back to about {radarMitig} m." },
   { id: "parking", world: "road", vehicle: "car", title: "Reversing in a car park", hard: "A child’s bike lies right behind the car, below the LiDAR’s view.", target: "bike", speed: 6, rain: 0, fog: 100, snow: 0, interf: 0, light: "tunnel", lidarBlind: true,
@@ -130,7 +133,7 @@ export const SCENARIOS = [
 ];
 export const WORLD_NAME = { road: "Road", air: "Air", sea: "Sea", indoor: "Indoor", rail: "Rail" };
 export function weatherOf(s, over = {}) {
-  return { rain: s.rain, fog: s.fog, snow: s.snow, interf: s.interf, light: s.light, glare: !!s.glare, occluded: !!s.occluded, band: s.band || "77", lidarBlind: !!s.lidarBlind, dust: !!s.dust, mitig: false, emerge: 14, ...over };
+  return { rain: s.rain, fog: s.fog, snow: s.snow, interf: s.interf, light: s.light, glare: !!s.glare, occluded: !!s.occluded, band: s.band || "77", lidarBlind: !!s.lidarBlind, dust: !!s.dust, multipath: false, mitig: false, emerge: 14, ...over };
 }
 
 // ---- texts with numbers are filled from the model, never typed by hand

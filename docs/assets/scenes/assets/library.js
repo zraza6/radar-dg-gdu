@@ -170,12 +170,13 @@ export function countryRoad({ x0 = -60, x1 = 320, lane = 3.5, rain = 0, postEver
 }
 
 /** facade texture drawn in code: a grid of windows, some lit (seeded); appearance only */
-function facadeTexture(seed, lit = 0.35) {
+function facadeTexture(seed, lit = 0.35, day = false) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d");
   let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-  g.fillStyle = "#1a1d22"; g.fillRect(0, 0, 256, 256);
+  const walls = ["#b9ad9c", "#a99f94", "#c4b7a2", "#9e9a92"];
+  g.fillStyle = day ? walls[Math.floor(rnd() * walls.length)] : "#1a1d22"; g.fillRect(0, 0, 256, 256);
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-    const on = rnd() < lit; g.fillStyle = on ? (rnd() < 0.5 ? "#f3d9a0" : "#e8e1c8") : "#0c0e11";
+    const on = rnd() < lit; g.fillStyle = day ? (rnd() < 0.15 ? "#5d6670" : "#2f363d") : on ? (rnd() < 0.5 ? "#f3d9a0" : "#e8e1c8") : "#0c0e11";
     g.fillRect(x * 32 + 7, y * 32 + 6, 18, 20);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
@@ -187,7 +188,7 @@ function facadeTexture(seed, lit = 0.35) {
  * (typical spacing, assumed) whose light pools are drawn as soft discs on the ground.
  * Returns the group and LiDAR boxes for the buildings and lamp posts.
  */
-export function cityStreet({ x0 = -60, x1 = 260, lane = 3.5, parking = 2.2, pavement = 3, lampEvery = 30, seed = 11 } = {}) {
+export function cityStreet({ x0 = -60, x1 = 260, lane = 3.5, parking = 2.2, pavement = 3, lampEvery = 30, seed = 11, day = false, heights = [7, 15] } = {}) {
   const g = new THREE.Group(), L = x1 - x0, cx = (x0 + x1) / 2, boxes = [];
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
   const kerbZ = lane + parking;
@@ -207,10 +208,10 @@ export function cityStreet({ x0 = -60, x1 = 260, lane = 3.5, parking = 2.2, pave
   for (const sgn of [-1, 1]) {
     let x = x0;
     while (x < x1) {
-      const w = 8 + rnd() * 8, h = 7 + rnd() * 8, d = 10, zc = sgn * (kerbZ + pavement + d / 2);
-      const tex = facadeTexture(Math.floor(rnd() * 1e6)); tex.repeat.set(w / 8, h / 8);
-      const side = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: "#ffffff", emissiveIntensity: 0.28, roughness: 0.8 });
-      const plain = new THREE.MeshStandardMaterial({ color: "#16191d", roughness: 0.9 });
+      const w = 8 + rnd() * 8, h = heights[0] + rnd() * (heights[1] - heights[0]), d = 10, zc = sgn * (kerbZ + pavement + d / 2);
+      const tex = facadeTexture(Math.floor(rnd() * 1e6), 0.35, day); tex.repeat.set(w / 8, h / 8);
+      const side = day ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }) : new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: "#ffffff", emissiveIntensity: 0.28, roughness: 0.8 });
+      const plain = new THREE.MeshStandardMaterial({ color: day ? "#8d857b" : "#16191d", roughness: 0.9 });
       const mats = [plain, plain, plain, plain, plain, plain]; mats[sgn > 0 ? 5 : 4] = side; // street-facing face
       const b = new THREE.Mesh(box(w - 0.3, h, d), mats); b.position.set(x + w / 2, h / 2, zc); g.add(b);
       boxes.push({ id: "building", rho: 0.5, min: [x + 0.15, 0, zc - d / 2], max: [x + w - 0.15, h, zc + d / 2] });
@@ -219,7 +220,7 @@ export function cityStreet({ x0 = -60, x1 = 260, lane = 3.5, parking = 2.2, pave
   }
   // street lamps: pole, head, and a soft light pool on the ground (additive disc, illustrative)
   const poleMat = new THREE.MeshStandardMaterial({ color: "#3b4045", roughness: 0.6, metalness: 0.5 });
-  const headMat = new THREE.MeshStandardMaterial({ color: "#fff1d0", emissive: "#ffd9a0", emissiveIntensity: 3 });
+  const headMat = new THREE.MeshStandardMaterial({ color: "#fff1d0", emissive: "#ffd9a0", emissiveIntensity: day ? 0 : 3 });
   const pc = document.createElement("canvas"); pc.width = pc.height = 128; const pg = pc.getContext("2d");
   const grad = pg.createRadialGradient(64, 64, 0, 64, 64, 64); grad.addColorStop(0, "rgba(255,214,160,0.55)"); grad.addColorStop(1, "rgba(255,214,160,0)");
   pg.fillStyle = grad; pg.fillRect(0, 0, 128, 128);
@@ -229,7 +230,7 @@ export function cityStreet({ x0 = -60, x1 = 260, lane = 3.5, parking = 2.2, pave
     const z = sgn * (kerbZ + 0.5), xx = x + (sgn > 0 ? lampEvery / 2 : 0);
     add(new THREE.CylinderGeometry(0.08, 0.1, 8, 8), poleMat, xx, 4, z);
     add(box(0.5, 0.12, 0.25), headMat, xx, 8, z - sgn * 0.6);
-    add(new THREE.PlaneGeometry(16, 16).rotateX(-Math.PI / 2), poolMat, xx, 0.02, z - sgn * 2.5);
+    if (!day) add(new THREE.PlaneGeometry(16, 16).rotateX(-Math.PI / 2), poolMat, xx, 0.02, z - sgn * 2.5);
     boxes.push({ id: "lamp", rho: 0.6, min: [xx - 0.1, 0, z - 0.1], max: [xx + 0.1, 8, z + 0.1] });
     lamps.push([xx, z]);
   }
@@ -269,4 +270,21 @@ export function pedestrian({ cloth = "#23272c", skin = "#8a6b5a" } = {}) {
   }
   setPose(0);
   return { group: g, setPose };
+}
+
+/** A generic panel van (5.2 × 2.0 × 2.2 m; typical). Origin at the front bumper, facing +x. */
+export function van({ color = "#d7dadd" } = {}) {
+  const g = new THREE.Group(), paint = new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.4 });
+  const glass = new THREE.MeshStandardMaterial({ color: "#0b1015", roughness: 0.06, metalness: 0.3 });
+  const sh = new THREE.Shape();
+  sh.moveTo(-0.05, 0.32); sh.quadraticCurveTo(0.02, 0.6, -0.08, 0.95); sh.lineTo(-0.9, 1.25); sh.lineTo(-1.25, 2.15);
+  sh.lineTo(-5.15, 2.2); sh.lineTo(-5.2, 0.34); sh.lineTo(-4.55, 0.32); sh.absarc(-4.1, 0.32, 0.42, Math.PI, 0, true);
+  sh.lineTo(-1.32, 0.32); sh.absarc(-0.9, 0.32, 0.42, Math.PI, 0, true); sh.lineTo(-0.05, 0.32);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 1.9, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3, curveSegments: 10 });
+  geo.translate(0, 0, -0.95); g.add(new THREE.Mesh(geo, paint));
+  const ws = new THREE.Shape(); ws.moveTo(-0.84, 1.3); ws.lineTo(-1.2, 2.1); ws.lineTo(-1.95, 2.1); ws.lineTo(-1.95, 1.3); ws.lineTo(-0.84, 1.3);
+  const wg = new THREE.ExtrudeGeometry(ws, { depth: 1.96, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2 }); wg.translate(0, 0, -0.98); g.add(new THREE.Mesh(wg, glass));
+  const tyre = new THREE.MeshStandardMaterial({ color: "#121416", roughness: 0.9 });
+  for (const x of [-0.9, -4.1]) for (const z of [-0.85, 0.85]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.24, 24).rotateX(Math.PI / 2), tyre); w.position.set(x, 0.35, z); g.add(w); }
+  return { group: g, length: 5.2, width: 2.0, height: 2.2 };
 }

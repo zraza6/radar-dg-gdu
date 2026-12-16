@@ -17,8 +17,11 @@
   recommendation's two typical points; assumed). Fog scenario: radar 250.0 m → 241.7 m. The dusty
   warehouse is excluded (dust is not liquid water).
 
+- Occluded child: radar no longer "sees under parked cars" by default (35 m → 14 m, like camera and
+  LiDAR). That multipath effect has no verified source; it is now an opt-in hypothesis in the scene.
+
 ### Added
-- Scenes: night pedestrian scene (speed slider, camera-only braking case), shared engine parts, fog scene, LiDAR returns, rounded car, generic stage page.
+- Scenes: occluded child scene (hidden area computed from the windscreen, multipath as hypothesis), night pedestrian scene (speed slider, camera-only braking case), shared engine parts, fog scene, LiDAR returns, rounded car, generic stage page.
 - Surface textures generated with Higgsfield (2.25 credits, approved by the owner), made seamless in post.
 - `CLAUDE.md`, `research/` (verified source register, validation notes), `design/DECISION.md`.
 - Tests: `test_sources.mjs`, `test_itu_p838.py`, `test_itu_p840.py`, `test_scene_texts.mjs`.
