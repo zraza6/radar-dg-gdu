@@ -33,6 +33,7 @@ export const sources = {
   ],
   behaviour: [{ what: "Reaction 0.5 s, 6 m/s² on a wet road", src: "assumption-braking", kind: "assumed" }],
   visual: [
+    { what: "Asphalt, grass and bark textures generated with Higgsfield (appearance only, no data)", src: null, kind: "generated" },
     { what: "Radar beam drawn as a visible volume (radar waves are invisible)", src: null, kind: "exaggerated" },
     { what: "Only a fraction of the drops is drawn; streak length is the fall in a 1/60 s shutter", src: null, kind: "exaggerated" },
     { what: "LiDAR points enlarged to 3 px; near-range rain returns at an illustrative rate", src: null, kind: "exaggerated" },

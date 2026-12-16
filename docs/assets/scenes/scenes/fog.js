@@ -35,6 +35,7 @@ export const sources = {
   ],
   behaviour: [{ what: "Reaction 0.5 s, 8 m/s² on a dry road", src: "assumption-braking", kind: "assumed" }],
   visual: [
+    { what: "Asphalt, grass and bark textures generated with Higgsfield (appearance only, no data)", src: null, kind: "generated" },
     { what: "Fog drawn with exp(−(d·k)²), matched to 2 % contrast at the visibility distance; real fog is exp(−σd)", src: null, kind: "exaggerated" },
     { what: "Radar beam drawn as a visible volume; LiDAR points enlarged", src: null, kind: "exaggerated" },
   ],

@@ -110,7 +110,9 @@ $("#panel").innerHTML = S.meta.params.map((q) => q.options
 for (const q of S.meta.params) $(`#p-${q.key}`).addEventListener(q.options ? "change" : "input", replan);
 new ResizeObserver(resize).observe(view);
 for (const x of $("#views").children) x.setAttribute("aria-pressed", String(x.dataset.v === state.view));
+const { texturesReady } = await import("../../docs/assets/scenes/assets/library.js");
 replan(); resize();
+await texturesReady(); // deterministic: the first rendered frame already has its textures
 // deterministic hook for tests and film frames: render exactly the frame at time t
 window.__spike = { renderAt(t, v) { state.t = t; if (v) { state.view = v; for (const x of $("#views").children) x.setAttribute("aria-pressed", String(x.dataset.v === v)); } placeCamera(); S.setTime(t, camera); S.setEgoVisible(state.view !== "driver"); renderer.render(S.scene, camera); drawLabels(); ui(); return canvas.toDataURL("image/png").length; }, plan: () => S.plan };
 document.documentElement.dataset.ready = "1";

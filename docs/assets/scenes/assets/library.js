@@ -5,11 +5,27 @@ import * as THREE from "three";
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
-/** wet-able asphalt: roughness falls as the rain rate rises (wet look), declared illustrative */
-export function asphalt(rain) {
-  const wet = Math.min(1, rain / 20);
-  return new THREE.MeshStandardMaterial({ color: new THREE.Color("#1d2126").lerp(new THREE.Color("#121518"), wet), roughness: 0.88 - 0.6 * wet, metalness: 0 });
+// Surface textures: tileable photographs generated with Higgsfield (nano_banana_3, 2026-12-16),
+// made seamless in post; appearance only, they carry no data. See THIRD_PARTY.md.
+const TEX_URL = new URL("../textures/", import.meta.url);
+const texCache = new Map(), pending = [];
+function texture(name, repeatX, repeatY) {
+  if (!texCache.has(name)) {
+    const loader = new THREE.TextureLoader();
+    const p = new Promise((res) => { const t = loader.load(new URL(`${name}-512.webp`, TEX_URL).href, () => res(t), undefined, () => res(t)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; texCache.set(name, t); });
+    pending.push(p);
+  }
+  const t = texCache.get(name).clone(); t.repeat.set(repeatX, repeatY); t.needsUpdate = true; return t;
 }
+/** resolves when every texture requested so far has loaded (deterministic renders wait for it) */
+export const texturesReady = () => Promise.all(pending);
+
+/** wet-able asphalt: roughness falls as the rain rate rises (wet look), declared illustrative */
+export function asphalt(rain, L = 1, W = 1) {
+  const wet = Math.min(1, rain / 20); // the tile is 4 m wide
+  return new THREE.MeshStandardMaterial({ map: texture("asphalt", L / 4, W / 4), color: new THREE.Color("#8f949a").lerp(new THREE.Color("#767a7f"), wet), roughness: 0.88 - 0.6 * wet, metalness: 0 });
+}
+const grassMat = (L, W) => new THREE.MeshStandardMaterial({ map: texture("grass", L / 6, W / 6), color: "#9aa58f", roughness: 1 }); // 6 m tile
 
 /**
  * A dual carriageway along +x from x0 to x1. Ego carriageway z ∈ [0, 2·lane], hard shoulder after it,
@@ -17,14 +33,13 @@ export function asphalt(rain) {
  */
 export function dualCarriageway({ x0 = -60, x1 = 420, lane = 3.5, rain = 0 } = {}) {
   const g = new THREE.Group(), L = x1 - x0, cx = (x0 + x1) / 2;
-  const road = asphalt(rain), verge = new THREE.MeshStandardMaterial({ color: "#1b241d", roughness: 1 });
   const paint = new THREE.MeshStandardMaterial({ color: "#d9dde2", roughness: 0.6, emissive: "#2a2d31" });
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
   const W = 2 * lane, shoulder = 2.5;
-  add(new THREE.PlaneGeometry(L, W + shoulder).rotateX(-Math.PI / 2), road, cx, 0, (W + shoulder) / 2);
-  add(new THREE.PlaneGeometry(L, W + 1).rotateX(-Math.PI / 2), road, cx, 0, -1 - W / 2);
-  add(new THREE.PlaneGeometry(L, 60).rotateX(-Math.PI / 2), verge, cx, -0.02, W + shoulder + 30);
-  add(new THREE.PlaneGeometry(L, 60).rotateX(-Math.PI / 2), verge, cx, -0.02, -1 - W - 30);
+  add(new THREE.PlaneGeometry(L, W + shoulder).rotateX(-Math.PI / 2), asphalt(rain, L, W + shoulder), cx, 0, (W + shoulder) / 2);
+  add(new THREE.PlaneGeometry(L, W + 1).rotateX(-Math.PI / 2), asphalt(rain, L, W + 1), cx, 0, -1 - W / 2);
+  add(new THREE.PlaneGeometry(L, 60).rotateX(-Math.PI / 2), grassMat(L, 60), cx, -0.02, W + shoulder + 30);
+  add(new THREE.PlaneGeometry(L, 60).rotateX(-Math.PI / 2), grassMat(L, 60), cx, -0.02, -1 - W - 30);
   // markings: solid edge lines, broken lane line (3 m dash, 9 m gap: typical, assumed)
   for (const z of [0.2, W - 0.1, -1.2, -1 - W + 0.1]) add(new THREE.PlaneGeometry(L, 0.15).rotateX(-Math.PI / 2), paint, cx, 0.005, z);
   const dash = new THREE.PlaneGeometry(3, 0.15).rotateX(-Math.PI / 2), n = Math.floor(L / 12);
@@ -123,11 +138,10 @@ export function car({ color = "#9aa3ab", facing = 1 } = {}) {
  */
 export function countryRoad({ x0 = -60, x1 = 320, lane = 3.5, rain = 0, postEvery = 10, seed = 7 } = {}) {
   const g = new THREE.Group(), L = x1 - x0, cx = (x0 + x1) / 2;
-  const road = asphalt(rain), verge = new THREE.MeshStandardMaterial({ color: "#26301f", roughness: 1 });
   const paint = new THREE.MeshStandardMaterial({ color: "#d9dde2", roughness: 0.6, emissive: "#2a2d31" });
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
-  add(new THREE.PlaneGeometry(L, 2 * lane + 1).rotateX(-Math.PI / 2), road, cx, 0, 0);
-  add(new THREE.PlaneGeometry(L, 120).rotateX(-Math.PI / 2), verge, cx, -0.02, 0);
+  add(new THREE.PlaneGeometry(L, 2 * lane + 1).rotateX(-Math.PI / 2), asphalt(rain, L, 2 * lane + 1), cx, 0, 0);
+  add(new THREE.PlaneGeometry(L, 120).rotateX(-Math.PI / 2), grassMat(L, 120), cx, -0.02, 0);
   for (const z of [lane + 0.3, -lane - 0.3]) add(new THREE.PlaneGeometry(L, 0.12).rotateX(-Math.PI / 2), paint, cx, 0.005, z);
   const dash = new THREE.PlaneGeometry(3, 0.12).rotateX(-Math.PI / 2), n = Math.floor(L / 12), mat4 = new THREE.Matrix4();
   const dashes = new THREE.InstancedMesh(dash, paint, n);
@@ -145,7 +159,7 @@ export function countryRoad({ x0 = -60, x1 = 320, lane = 3.5, rain = 0, postEver
   let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   const crown = new THREE.ConeGeometry(1.6, 6, 7), trunk = new THREE.CylinderGeometry(0.18, 0.25, 2, 6);
   const nT = Math.floor(L / 6), cm = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ color: "#1f3324", roughness: 1 }), nT);
-  const tm = new THREE.InstancedMesh(trunk, new THREE.MeshStandardMaterial({ color: "#3a2e24", roughness: 1 }), nT);
+  const tm = new THREE.InstancedMesh(trunk, new THREE.MeshStandardMaterial({ map: texture("bark", 1, 2), color: "#c9c2bb", roughness: 1 }), nT);
   for (let i = 0; i < nT; i++) {
     const side = rnd() < 0.5 ? -1 : 1, x = x0 + rnd() * L, z = side * (lane + 7 + rnd() * 30), k = 0.7 + rnd() * 0.7;
     cm.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, 2 + 3 * k, z), new THREE.Quaternion(), new THREE.Vector3(k, k, k)));
