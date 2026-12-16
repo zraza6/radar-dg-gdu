@@ -36,7 +36,7 @@ Independent student project; not affiliated with any company.
     npm run build            # tokens + page numbers
     npm test                 # tokens up to date + browser/PyTorch parity 32/32
     python -m pytest -q tests
-    node tests/test_sources.mjs
+    node tests/test_sources.mjs && node tests/test_scene_texts.mjs
     npm run serve            # http://localhost:8765
 Do not add `"type": "module"` to package.json (it breaks the CommonJS parity test).
 

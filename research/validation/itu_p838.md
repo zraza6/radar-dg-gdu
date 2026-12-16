@@ -22,6 +22,7 @@ the equations independently, checks them against Table 5, then compares with `ph
   an earlier version of the recommendation (not verified). The effect on the harbour scene is small
   (12 mm/h), but the citation is wrong as written.
 
-**Proposed change (waiting for the owner):** use the P.838-3 values. Either use 10 GHz horizontal
-(0.01217 / 1.2571), or compute the coefficients at the marine radar frequency with the equations.
-Update the code, the test (remove the xfail) and the copy together.
+**Change made (2026-12-16, approved by the owner):** `physics.js` now uses the 9 GHz row of
+Table 5, horizontal polarisation (k = 0.007535, α = 1.3155), for marine X-band radar, which works at
+about 9.4 GHz. `tests/test_itu_p838.py` checks it against the recommendation's equations. At 12 mm/h,
+the harbour scene's rain, γ goes from 0.24 to 0.20 dB/km.

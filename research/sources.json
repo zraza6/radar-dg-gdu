@@ -178,12 +178,12 @@
       "identifier": "Recommendation ITU-R P.838-3 (03/2005)",
       "url": "https://www.itu.int/rec/R-REC-P.838-3-200503-I/en",
       "accessed": "2026-12-16",
-      "verified_by": "Fetched the recommendation page (HTTP 200, title matches) and the PDF. Table 5 at 77 GHz: kH = 1.1320, alphaH = 0.7177; kV = 1.1276, alphaV = 0.7073. Recomputed from equations (2)-(3) with Tables 1-4: same values. At 10 GHz Table 5 gives kH = 0.01217, alphaH = 1.2571, which differs from the 0.0101 / 1.276 used in physics.js.",
+      "verified_by": "Fetched the recommendation page (HTTP 200, title matches) and the PDF. Table 5 at 77 GHz: kH = 1.1320, alphaH = 0.7177; kV = 1.1276, alphaV = 0.7073. Recomputed from equations (2)-(3) with Tables 1-4: same values. At 9 GHz Table 5 gives kH = 0.007535, alphaH = 1.3155; physics.js uses these for marine X-band radar since 2026-12-16 (before: 0.0101 / 1.276, which matched no row of P.838-3).",
       "used_for": [
         "radar rain attenuation at 77 GHz",
         "X-band rain attenuation (harbour scene)"
       ],
-      "quote_or_value": "77 GHz horizontal: k = 1.1320, alpha = 0.7177 (Table 5)",
+      "quote_or_value": "Horizontal: 77 GHz k = 1.1320, alpha = 0.7177; 9 GHz k = 0.007535, alpha = 1.3155 (Table 5)",
       "licence_note": "cite; do not copy tables beyond the values used",
       "kind": "measured"
     },

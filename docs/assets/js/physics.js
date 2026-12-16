@@ -1,9 +1,10 @@
 // First-order sensor physics, scenarios and braking. Ported from the previous site.js and
-// scripts/sensor_weather.py. Coefficients: ITU-R P.838-3 (77 GHz k=1.132, a=0.7177; 10 GHz
-// k=0.0101, a=1.276), LiDAR 35 dB/km at 25 mm/h with exponent 0.6, Kim fog model at 905 nm.
+// scripts/sensor_weather.py. Coefficients: ITU-R P.838-3 Table 5, horizontal polarisation
+// (77 GHz k=1.1320, a=0.7177; 9 GHz k=0.007535, a=1.3155 for marine X-band radar), LiDAR 35 dB/km
+// at 25 mm/h with exponent 0.6, Kim fog model at 905 nm.
 
 export const gRadar = (R) => (R > 0 ? 1.132 * Math.pow(R, 0.7177) : 0);
-export const gRadarX = (R) => (R > 0 ? 0.0101 * Math.pow(R, 1.276) : 0);
+export const gRadarX = (R) => (R > 0 ? 0.007535 * Math.pow(R, 1.3155) : 0);
 export const gLidarRain = (R) => (R > 0 ? 35 * Math.pow(R / 25, 0.6) : 0);
 export const fogVis = (s) => 20 * Math.pow(500, s / 100); // slider 0..100 -> visibility 20 m .. 10 km
 export function kimDbPerKm(Vm) {
@@ -48,7 +49,11 @@ export const TARGETS = {
 export function ranges(w, tk) {
   const t = TARGETS[tk], V = fogVis(w.fog);
   const gR = w.band === "x" ? gRadarX(w.rain) + gRadarX(w.snow) : gRadar(w.rain) + gRadar(w.snow);
-  const I = Math.max(0, w.interf - (w.mitig ? 12 : 0)), LI = 10 * Math.log10(1 + Math.pow(10, I / 10));
+  // w.interf is the interference-to-noise ratio in dB (0 = no interfering radars). The loss is
+  // the rise of the noise floor, 10·log10(1 + 10^(I/10)); mitigation removes 12 dB (assumed).
+  // Without interference there is no loss (not 10·log10(2) = 3 dB).
+  const I = Math.max(0, w.interf - (w.mitig ? 12 : 0));
+  const LI = w.interf > 0 ? 10 * Math.log10(1 + Math.pow(10, I / 10)) : 0;
   let radar = solveRange(t.radar, (z) => 40 * Math.log10(t.radar / z) - 2 * gR * z / 1000 - LI);
   if (w.occluded) radar = Math.min(radar * 0.55, 35);
   const gL = gLidarRain(w.rain) + 3 * gLidarRain(w.snow) + (fogOn(V) ? kimDbPerKm(V) : 0);
@@ -89,30 +94,52 @@ export const SCENARIOS = [
     lesson: "Rain cuts LiDAR range far more than radar range, and spray hurts the camera. A wet road also needs longer to stop." },
   { id: "night-pedestrian", world: "road", vehicle: "car", title: "City street at night", hard: "A pedestrian in dark clothes crosses outside the headlights.", target: "pedestrian", speed: 50, rain: 0, fog: 100, snow: 0, interf: 0, light: "night", box: [0.424, 0.423, 0.558, 0.798],
     lesson: "LiDAR and radar bring their own illumination. The camera only sees as far as the headlights reach." },
-  { id: "fog", world: "road", vehicle: "car", title: "Dense fog", hard: "A stopped car in 60 m of visibility, at 80 km/h.", target: "car", speed: 80, rain: 0, fog: 18, snow: 0, interf: 0, light: "day",
+  { id: "fog", world: "road", vehicle: "car", title: "Dense fog", hard: "A stopped car in about {visibility} m of visibility, at {speed} km/h.", target: "car", speed: 80, rain: 0, fog: 18, snow: 0, interf: 0, light: "day",
     lesson: "Fog is the worst case for LiDAR and the camera. At 77 GHz radar barely notices it." },
-  { id: "snow", world: "road", vehicle: "car", title: "Snowstorm at dusk", hard: "A cyclist at the road edge, and a road that needs three times the distance to stop.", target: "cyclist", speed: 70, rain: 0, fog: 70, snow: 6, interf: 0, light: "dusk",
-    lesson: "Snowflakes scatter light strongly, and on snow the car needs almost three times the distance to stop." },
+  { id: "snow", world: "road", vehicle: "car", title: "Snowstorm at dusk", hard: "A cyclist at the road edge, on a road where the car needs {snowRatio} times its dry-road distance to stop.", target: "cyclist", speed: 70, rain: 0, fog: 70, snow: 6, interf: 0, light: "dusk",
+    lesson: "Snowflakes scatter light strongly. On snow the car needs about {stop} m to stop, {snowRatio} times the distance on a dry road." },
   { id: "glare", world: "road", vehicle: "car", title: "Low sun", hard: "A pedestrian against the low sun, where the camera is nearly blind.", target: "pedestrian", speed: 50, rain: 0, fog: 100, snow: 0, interf: 0, light: "day", glare: true,
     lesson: "Sun straight ahead blinds the camera. LiDAR loses a little to sunlight noise. Radar is not affected." },
   { id: "occluded-child", world: "road", vehicle: "car", title: "Child behind a parked car", hard: "A child steps out 14 m ahead, hidden until the last moment.", target: "child", speed: 40, rain: 0, fog: 100, snow: 0, interf: 0, light: "day", occluded: true,
     lesson: "Camera and LiDAR need a line of sight. Radar can partly see under parked cars through multipath." },
   { id: "tunnel", world: "road", vehicle: "car", title: "Tunnel full of radars", hard: "The end of a traffic jam, with dozens of radars in one tube.", target: "car", speed: 90, rain: 0, fog: 100, snow: 0, interf: 18, light: "tunnel",
-    lesson: "Many radars in one tunnel raise the noise floor. Interference mitigation recovers most of the range." },
+    lesson: "Many radars in one tunnel raise the noise floor: radar reaches about {radar} m instead of {radarClear} m. Interference mitigation brings it back to about {radarMitig} m." },
   { id: "parking", world: "road", vehicle: "car", title: "Reversing in a car park", hard: "A child’s bike lies right behind the car, below the LiDAR’s view.", target: "bike", speed: 6, rain: 0, fog: 100, snow: 0, interf: 0, light: "tunnel", lidarBlind: true,
     lesson: "Close to the car, a roof LiDAR cannot see low objects. Ultrasonic sensors and the rear camera are made for this." },
   { id: "deer", world: "road", vehicle: "car", title: "Rural road, deer", hard: "An animal on the road at night, at 90 km/h.", target: "deer", speed: 90, rain: 0, fog: 85, snow: 0, interf: 0, light: "night",
-    lesson: "At 90 km/h a car needs about 65 m to stop. Low beams reach less; radar and LiDAR see the deer well before that." },
+    lesson: "At {speed} km/h on a dry road the car needs about {stop} m to stop. With low beams the camera sees the deer at about {camera} m, a thin margin; LiDAR and radar see it well before that." },
   { id: "drone-wire", world: "air", vehicle: "drone", title: "Drone in fog", hard: "A thin power line ahead, in fog, seen from a delivery drone.", target: "wire", speed: 54, rain: 0, fog: 26, snow: 0, interf: 0, light: "day",
     lesson: "The camera loses thin cables in fog and LiDAR gets few points off a 2 cm wire. A radar sees a long cable as a strong line reflector." },
   { id: "harbour", world: "sea", vehicle: "ship", title: "Harbour at night", hard: "A kayak in a ferry’s path, in light rain.", target: "kayak", speed: 22, rain: 12, fog: 80, snow: 0, interf: 0, light: "night", band: "x",
-    lesson: "A ferry needs hundreds of metres to stop. Marine radars use the 9 GHz X-band, where rain barely attenuates." },
+    lesson: "Even at {speed} km/h the ferry needs about {stop} m to stop. Marine radars use the X-band around 9 GHz, where rain barely attenuates." },
   { id: "warehouse", world: "indoor", vehicle: "robot", title: "Dusty warehouse", hard: "A worker steps into a robot’s aisle through airborne dust.", target: "worker", speed: 8, rain: 0, fog: 30, snow: 0, interf: 0, light: "tunnel",
     lesson: "Dust is fog for light. LiDAR scanners and cameras lose range, while radar barely notices." },
-  { id: "rail", world: "rail", vehicle: "train", title: "Level crossing in snow", hard: "A car stalled on the tracks, with a train that needs half a kilometre to stop.", target: "stalled", speed: 100, rain: 0, fog: 55, snow: 4, interf: 0, light: "dusk",
-    lesson: "A train needs about 500 m to stop from 100 km/h in snow, more than any onboard sensor sees. Crossings get their own radar that warns the train." },
+  { id: "rail", world: "rail", vehicle: "train", title: "Level crossing in snow", hard: "A car stalled on the tracks, with a train that needs about {stop} m to stop.", target: "stalled", speed: 100, rain: 0, fog: 55, snow: 4, interf: 0, light: "dusk",
+    lesson: "The train needs about {stop} m to stop from {speed} km/h in snow, more than any onboard sensor sees. Crossings get their own radar that warns the train." },
 ];
 export const WORLD_NAME = { road: "Road", air: "Air", sea: "Sea", indoor: "Indoor", rail: "Rail" };
 export function weatherOf(s, over = {}) {
   return { rain: s.rain, fog: s.fog, snow: s.snow, interf: s.interf, light: s.light, glare: !!s.glare, occluded: !!s.occluded, band: s.band || "77", lidarBlind: !!s.lidarBlind, mitig: false, emerge: 14, ...over };
 }
+
+// ---- texts with numbers are filled from the model, never typed by hand
+// Placeholders: {stop} {camera} {lidar} {radar} {visibility} (metres, scene conditions), {radarClear}
+// and {radarMitig} (radar range without interference / with mitigation), {speed} (km/h),
+// {snowRatio} (stopping distance on snow / on a dry road, same vehicle and speed).
+export function sceneNumbers(s) {
+  const w = weatherOf(s), r = ranges(w, s.target), st = stopping(s.vehicle, s.speed, w).stop;
+  const dry = stopping(s.vehicle, s.speed, { ...w, rain: 0, snow: 0 }).stop;
+  const snow = stopping(s.vehicle, s.speed, { ...w, rain: 0, snow: 1 }).stop;
+  const radarClear = ranges({ ...w, interf: 0 }, s.target).radar, radarMitig = ranges({ ...w, mitig: true }, s.target).radar;
+  return { stop: st, camera: r.camera, lidar: r.lidar, radar: r.radar, radarClear, radarMitig, visibility: r.V,
+           speed: s.speed, snowRatio: snow / dry };
+}
+export function fillText(text, s) {
+  const n = sceneNumbers(s);
+  return text.replace(/\{(\w+)\}/g, (m, k) => {
+    if (!(k in n)) throw new Error(`unknown placeholder ${m} in scenario ${s.id}`);
+    return k === "snowRatio" ? n[k].toFixed(1) : String(Math.round(n[k]));
+  });
+}
+export const hardText = (s) => fillText(s.hard, s);
+export const lessonText = (s) => fillText(s.lesson, s);

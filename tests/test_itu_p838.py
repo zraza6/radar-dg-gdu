@@ -2,7 +2,6 @@
 Tables 1-4, compared with the coefficients used by this project (scripts/sensor_weather.py and
 docs/assets/js/physics.js). See research/validation/itu_p838.md."""
 import math, re, pathlib
-import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 KH = ([(-5.33980, -0.10008, 1.13098), (-0.35351, 1.26970, 0.45400),
@@ -38,10 +37,8 @@ def test_project_77ghz_matches_itu():
     assert abs(k - k_h(77)) < 5e-4 and abs(a - alpha_h(77)) < 5e-4
 
 
-@pytest.mark.xfail(reason="physics.js uses k=0.0101, alpha=1.276 at 10 GHz; P.838-3 gives "
-                          "0.01217 / 1.2571. Awaiting the owner's decision before changing site numbers.",
-                   strict=True)
-def test_project_10ghz_matches_itu():
+def test_project_xband_matches_itu_9ghz():
+    # marine X-band radar (about 9.4 GHz) uses the 9 GHz row of Table 5, horizontal polarisation
     js = (ROOT / "docs/assets/js/physics.js").read_text()
-    k, a = _coeffs(js, "0.0101")
-    assert abs(k - k_h(10)) / k_h(10) < 0.01 and abs(a - alpha_h(10)) < 0.005
+    k, a = _coeffs(js, "0.007535")
+    assert abs(k - k_h(9)) / k_h(9) < 1e-3 and abs(a - alpha_h(9)) < 1e-3

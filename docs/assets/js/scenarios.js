@@ -1,7 +1,7 @@
 // Scenarios: 13 cards with a world filter (sliding pill, FLIP re-flow) and a panel per card with
 // live weather controls, sensor ranges and the stopping distance drawn on the image.
 import { $, $$, C, FONT_TEXT, reduced, segmented, range, fitCanvas, fmtM, icon, ease, isDesktop } from "./core.js";
-import { SCENARIOS, WORLDS, WORLD_NAME, ranges, stopping, weatherOf, fogVis, VEHICLES } from "./physics.js";
+import { SCENARIOS, WORLDS, WORLD_NAME, ranges, stopping, weatherOf, fogVis, VEHICLES, hardText, lessonText } from "./physics.js";
 import { swipeToClose } from "./nav.js";
 import { createViewer, preload3d } from "./viewer3d.js";
 
@@ -39,7 +39,7 @@ export function initScenarios() {
     const { L } = still(s.id);
     return `<button type="button" class="card sq sq-lg" role="listitem" data-id="${s.id}" data-world="${s.world}" aria-label="${s.title}. Open scenario">
       <div class="card-img" style="${L ? `background-image:url(${L.ph})` : ""}">${pictureHTML(s.id, "(min-width:1280px) 33vw, (min-width:600px) 50vw, 84vw")}<span class="open-hint" aria-hidden="true">${icon(model(s.id) ? "i-turn" : "i-expand")}</span>${model(s.id) ? `<span class="card-3d">3D</span>` : ""}</div>
-      <div class="card-body"><span class="card-world">${WORLD_NAME[s.world]} · ${VEHICLES[s.vehicle].name.toLowerCase()} at ${s.speed} km/h</span><h3 class="t-h3">${s.title}</h3><p class="card-hard">${s.hard}</p>
+      <div class="card-body"><span class="card-world">${WORLD_NAME[s.world]} · ${VEHICLES[s.vehicle].name.toLowerCase()} at ${s.speed} km/h</span><h3 class="t-h3">${s.title}</h3><p class="card-hard">${hardText(s)}</p>
         <div class="sbars" aria-label="Detection range in this weather">${bars(r, max)}</div></div></button>`;
   }).join("");
   const cards = $$(".card", host);
@@ -109,12 +109,12 @@ function openPanel(s, card) {
   const img = $("#scpImg");
   img.src = L ? L.srcset.webp[L.srcset.webp.length - 1][0] : media().remote.scenarios[s.id];
   img.dataset.remote = (media().remote && media().remote.scenarios[s.id]) || "";
-  img.alt = `${s.title}: ${s.hard}`;
+  img.alt = `${s.title}: ${hardText(s)}`;
   $("#scpMedia").style.backgroundImage = L ? `url(${L.ph})` : "";
   $("#scpMedia").style.backgroundSize = "cover";
   $("#scp-h").textContent = s.title;
-  $("#scpWorld").textContent = `${WORLD_NAME[s.world]} · ${VEHICLES[s.vehicle].name.toLowerCase()} at ${s.speed} km/h · ${s.hard}`;
-  $("#scpLesson").textContent = s.lesson;
+  $("#scpWorld").textContent = `${WORLD_NAME[s.world]} · ${VEHICLES[s.vehicle].name.toLowerCase()} at ${s.speed} km/h · ${hardText(s)}`;
+  $("#scpLesson").textContent = lessonText(s);
   P.rain.set(s.rain); P.fog.set(s.fog); P.weather.set("scene"); P.over = {};
   $("#scpView").hidden = !model(s.id);
   P.dlg.showModal();

@@ -1,0 +1,18 @@
+# Changelog
+
+## v2 (in progress, branch `v2`)
+
+### Corrections (2026-12-16)
+- Radar ranges in the scenarios no longer lose 3 dB when there is no interference
+  (10·log10(1 + 10^0) was applied even with zero interference). Radar ranges rise by about 19%
+  in every scenario without interference; the tunnel scenario is unchanged.
+- Marine X-band rain attenuation now uses ITU-R P.838-3 (9 GHz, horizontal: k = 0.007535,
+  α = 1.3155) instead of coefficients that matched no row of the recommendation.
+- Scenario texts with numbers are now computed from the model. Corrected statements: deer
+  (52 m to stop on a dry road, not 65 m), rail (579 m, not "about 500 m"), snow (2.2 times the
+  dry-road distance, not three times), harbour (66 m at 22 km/h, not "hundreds of metres"),
+  tunnel (mitigation recovers about half the lost range, not "most"), fog (61 m of visibility).
+
+### Added
+- `CLAUDE.md`, `research/` (verified source register, validation notes), `design/DECISION.md`.
+- Tests: `test_sources.mjs`, `test_itu_p838.py`, `test_scene_texts.mjs`.
