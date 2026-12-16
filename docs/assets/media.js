@@ -779,6 +779,11 @@ globalThis.RADAR_MEDIA = {
    }
   },
   "models": {
+   "deer": {
+    "src": "assets/models/deer.glb",
+    "kb": 1802,
+    "azimuth": 135
+   },
    "fog": {
     "src": "assets/models/fog.glb",
     "kb": 1681,
@@ -807,6 +812,10 @@ globalThis.RADAR_MEDIA = {
     "kb": 1888,
     "azimuth": 135
    },
+   "rail": {
+    "src": "assets/models/rail.glb",
+    "kb": 1839
+   },
    "sensor": {
     "src": "assets/models/sensor.glb",
     "kb": 1021
@@ -815,6 +824,11 @@ globalThis.RADAR_MEDIA = {
     "src": "assets/models/snow.glb",
     "kb": 1716,
     "azimuth": -110
+   },
+   "warehouse": {
+    "src": "assets/models/warehouse.glb",
+    "kb": 1800,
+    "azimuth": 135
    }
   }
  },

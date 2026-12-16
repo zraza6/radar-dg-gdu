@@ -3,7 +3,8 @@
 //
 //   node scripts/build_models.mjs scripts/models.json      (network and npx needed)
 //
-// models.json: { "<id>": { "url": "<hosted GLB>", "ratio": 0.1, "texture": 2048 }, ... }
+// models.json: { "<id>": { "url": "<hosted GLB>", "ratio": 0.1, "texture": 2048, "azimuth": 45, "skip": "why" }, ... }
+// azimuth: first view (deg) so it matches the 2D render; skip: a generation that did not pass review
 // Output: docs/assets/models/<id>.glb. Then run scripts/build_media.py so media.js lists them.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
@@ -17,6 +18,7 @@ mkdirSync(OUT, { recursive: true });
 const tmp = path.join(tmpdir(), "rdg-models"); mkdirSync(tmp, { recursive: true });
 
 for (const [id, m] of Object.entries(list)) {
+  if (m.skip) { console.log(`${id}: skipped (${m.skip})`); continue; }
   const raw = path.join(tmp, `${id}.raw.glb`), out = path.join(OUT, `${id}.glb`);
   if (!existsSync(raw)) {
     const res = await fetch(m.url);

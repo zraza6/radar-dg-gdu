@@ -29,5 +29,20 @@
  "occluded-child": {
   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_131428_42d5f399-5fd2-4b81-8eda-5f8ad8f5a123.glb",
   "azimuth": 135
+ },
+ "drone-wire": {
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_132221_24c53918-083d-4d99-85b0-89608bb85e9d.glb",
+  "skip": "generated mesh lost the hill and split the power line; not used on the site"
+ },
+ "rail": {
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_132226_3e4505dd-9c78-41ca-98d2-da468ff33271.glb"
+ },
+ "deer": {
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_132206_c02c095c-8b46-4b98-aef0-7e8f03501359.glb",
+  "azimuth": 135
+ },
+ "warehouse": {
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_132224_ff545b2e-2566-4ca4-89b3-b9c31f1636e2.glb",
+  "azimuth": 135
  }
 }
