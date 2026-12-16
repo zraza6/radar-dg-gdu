@@ -45,7 +45,7 @@ export const shots = (): Shot[] => [
   { from: W("LiDAR"), to: W("Radar"), src: "cap/physics.mp4", start: 0.6, move: "left", focus: [0.5, 0.42], zoom: 1.12 },
   // "Radar keeps its range, but the network behind it can still be fooled."
   { from: W("Radar"), to: W("but"), src: "cap/physics.mp4", start: 1.4, move: "rise", focus: [0.5, 0.42] },
-  { from: W("but"), to: W("This"), src: "cap/labVerdict.mp4", start: 0.6, move: "push", focus: [0.75, 0.8], zoom: 1.55 },
+  { from: W("but"), to: W("This"), src: "cap/labVerdict.mp4", start: 0.6, move: "push", focus: [0.8, 0.73], zoom: 1.3 },
   // "This project builds a radar from physics: chirps, echoes, and a map of distance against speed."
   { from: W("This"), to: W("chirps,"), src: "cap/chirp.mp4", start: 0, move: "push", sweepIn: true },
   { from: W("chirps,"), to: W("map"), src: "cap/chirp.mp4", start: 1.2, move: "left", focus: [0.3, 0.55], zoom: 1.2 },
@@ -58,9 +58,9 @@ export const shots = (): Shot[] => [
   { from: W("Train"), to: W("Test"), src: "cap/bars.mp4", start: 0.9, move: "right", focus: [0.4, 0.6], zoom: 1.1 },
   { from: W("Test"), to: W("On"), src: "cap/lab.mp4", start: 1.6, move: "arcL", focus: [0.3, 0.55], zoom: 1.16 },
   // "On unseen rain, the standard network gets two out of three right."
-  { from: W("On"), to: W("Add"), src: "cap/labVerdict.mp4", start: 0.4, move: "push", focus: [0.74, 0.82], zoom: 1.5 },
+  { from: W("On"), to: W("Add"), src: "cap/labVerdict.mp4", start: 0.4, move: "push", focus: [0.8, 0.73], zoom: 1.3 },
   // "Add the physics of rain to training, and it rises to ninety-three percent."
-  { from: W("Add"), to: W("rises"), src: "cap/labVerdict.mp4", start: 1.6, move: "left", focus: [0.86, 0.82], zoom: 1.6 },
+  { from: W("Add"), to: W("rises"), src: "cap/labVerdict.mp4", start: 1.6, move: "left", focus: [0.86, 0.73], zoom: 1.6 },
   { from: W("rises"), to: W("The"), src: "cap/results.mp4", start: 0, move: "pull", focus: [0.28, 0.5] },
   // "The same idea reaches drones near power lines, ships in fog, robots in dust and trains at night."
   { from: W("The"), to: W("drones"), src: "cap/bars.mp4", start: 2.2, move: "rise", sweepIn: true },
@@ -186,7 +186,8 @@ const Outro: React.FC<{ vertical: boolean }> = ({ vertical }) => {
             Seeing through{vertical ? <br /> : " "}the rain
           </div>
           <div style={{ opacity: subA, transform: `translateY(${Math.round((1 - subA) * 16)}px)`, fontFamily: FONT_T, fontSize: vertical ? 38 : 34, lineHeight: 1.45, color: C.ink2 }}>
-            zraza6.github.io/radar-dg-gdu<br />Built by Serafim Raza, Automation, UTCN Cluj-Napoca
+            zraza6.github.io/radar-dg-gdu<br />Built by Serafim Raza,{vertical ? <br /> : " "}
+            <span style={{ whiteSpace: "nowrap" }}>Automation, UTCN Cluj-Napoca</span>
           </div>
         </div>
       </AbsoluteFill>
