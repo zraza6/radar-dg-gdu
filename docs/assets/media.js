@@ -812,6 +812,11 @@ globalThis.RADAR_MEDIA = {
     "kb": 1888,
     "azimuth": 135
    },
+   "parking": {
+    "src": "assets/models/parking.glb",
+    "kb": 1788,
+    "azimuth": 135
+   },
    "rail": {
     "src": "assets/models/rail.glb",
     "kb": 1839

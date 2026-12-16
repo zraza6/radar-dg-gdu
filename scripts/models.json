@@ -48,5 +48,9 @@
  "tunnel": {
   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_133055_f96979e0-c32f-402f-9ee8-85a31e55f7fb.glb",
   "azimuth": 135
+ },
+ "parking": {
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gqowxx2PtNrlxPbNmf7ESxKATJ/hf_20261216_133802_8df48e5d-def3-4ffe-82bf-fdea9f4f1661.glb",
+  "azimuth": 135
  }
 }
