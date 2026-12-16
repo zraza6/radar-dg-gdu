@@ -1,0 +1,1092 @@
+[
+ {
+  "description": "4D Radar Object Detection for Autonomous Driving in Various Weather Conditions",
+  "fullName": "kaist-avelab/K-Radar",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "",
+   "name": "",
+   "url": ""
+  },
+  "pushedAt": "2026-06-26T07:02:20Z",
+  "stargazersCount": 630,
+  "url": "https://github.com/kaist-avelab/K-Radar",
+  "exists": true,
+  "query_name": "kaist-avelab/K-Radar",
+  "redirected": false
+ },
+ {
+  "description": "[CVPR 2022] RADIAl: Raw High-Definition Radar for Multi-Task Learning",
+  "fullName": "valeoai/RADIal",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Jupyter Notebook",
+  "license": {
+   "key": "",
+   "name": "",
+   "url": ""
+  },
+  "pushedAt": "2025-09-03T16:53:03Z",
+  "stargazersCount": 267,
+  "url": "https://github.com/valeoai/RADIal",
+  "exists": true,
+  "query_name": "valeoai/RADIal",
+  "redirected": false
+ },
+ {
+  "description": "",
+  "fullName": "valeoai/carrada_dataset",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Jupyter Notebook",
+  "license": {
+   "key": "gpl-3.0",
+   "name": "GNU General Public License v3.0",
+   "url": "https://api.github.com/licenses/gpl-3.0"
+  },
+  "pushedAt": "2021-09-24T07:51:59Z",
+  "stargazersCount": 132,
+  "url": "https://github.com/valeoai/carrada_dataset",
+  "exists": true,
+  "query_name": "valeoai/carrada_dataset",
+  "redirected": false
+ },
+ {
+  "description": "Range-Azimuth-Doppler Based Radar Object Detection",
+  "fullName": "ZhangAoCanada/RADDet",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2024-01-08T01:02:41Z",
+  "stargazersCount": 239,
+  "url": "https://github.com/ZhangAoCanada/RADDet",
+  "exists": true,
+  "query_name": "ZhangAoCanada/RADDet",
+  "redirected": false
+ },
+ {
+  "description": "RODNet: Radar object detection network",
+  "fullName": "yizhou-wang/RODNet",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2022-08-11T18:25:00Z",
+  "stargazersCount": 290,
+  "url": "https://github.com/yizhou-wang/RODNet",
+  "exists": true,
+  "query_name": "yizhou-wang/RODNet",
+  "redirected": false
+ },
+ {
+  "description": "The devkit of the nuScenes dataset.",
+  "fullName": "nutonomy/nuscenes-devkit",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "other",
+   "name": "Other",
+   "url": ""
+  },
+  "pushedAt": "2026-08-06T02:06:21Z",
+  "stargazersCount": 2833,
+  "url": "https://github.com/nutonomy/nuscenes-devkit",
+  "exists": true,
+  "query_name": "nutonomy/nuscenes-devkit",
+  "redirected": false
+ },
+ {
+  "description": "This repository shares the documentation and development kit of the View of Delft automotive dataset.",
+  "fullName": "tudelft-iv/view-of-delft-dataset",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Jupyter Notebook",
+  "license": {
+   "key": "other",
+   "name": "Other",
+   "url": ""
+  },
+  "pushedAt": "2026-08-19T08:58:55Z",
+  "stargazersCount": 398,
+  "url": "https://github.com/tudelft-iv/view-of-delft-dataset",
+  "exists": true,
+  "query_name": "tudelft-iv/view-of-delft-dataset",
+  "redirected": false
+ },
+ {
+  "query_name": "dbarnes/radar-robotcar-dataset-sdk",
+  "exists": false,
+  "error": "Invalid search query \"repo:dbarnes/radar-robotcar-dataset-sdk\".\nThe listed users and repositories cannot be searched either because the resources do not exist o"
+ },
+ {
+  "description": "SDK developed to access data from RADIATE dataset",
+  "fullName": "marcelsheeny/radiate_sdk",
+  "isArchived": false,
+  "isFork": false,
+  "language": "JavaScript",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2023-08-09T08:07:19Z",
+  "stargazersCount": 115,
+  "url": "https://github.com/marcelsheeny/radiate_sdk",
+  "exists": true,
+  "query_name": "marcelsheeny/radiate_sdk",
+  "redirected": false
+ },
+ {
+  "description": "Devkit for the Boreas autonomous driving dataset.",
+  "fullName": "utiasASRL/pyboreas",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "bsd-3-clause",
+   "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+   "url": "https://api.github.com/licenses/bsd-3-clause"
+  },
+  "pushedAt": "2026-09-16T18:23:54Z",
+  "stargazersCount": 128,
+  "url": "https://github.com/utiasASRL/pyboreas",
+  "exists": true,
+  "query_name": "utiasASRL/pyboreas",
+  "redirected": false
+ },
+ {
+  "description": "[ITSC 2022] TJ4DRadSet: A 4D Radar Dataset for Autonomous Driving",
+  "fullName": "TJRadarLab/TJ4DRadSet",
+  "isArchived": false,
+  "isFork": false,
+  "language": "",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2025-10-11T16:15:54Z",
+  "stargazersCount": 377,
+  "url": "https://github.com/TJRadarLab/TJ4DRadSet",
+  "exists": true,
+  "query_name": "TJRadarLab/TJ4DRadSet",
+  "redirected": false
+ },
+ {
+  "description": "A dataset for the raw ADC data of 2TX-4RX MMWave Radar for automotive object detection.",
+  "fullName": "Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2025-05-26T21:51:39Z",
+  "stargazersCount": 140,
+  "url": "https://github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection",
+  "exists": true,
+  "query_name": "Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection",
+  "redirected": false
+ },
+ {
+  "description": "Radar Simulator built with Python and C++",
+  "fullName": "radarsimx/radarsimpy",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "gpl-3.0",
+   "name": "GNU General Public License v3.0",
+   "url": "https://api.github.com/licenses/gpl-3.0"
+  },
+  "pushedAt": "2026-12-15T16:04:17Z",
+  "stargazersCount": 595,
+  "url": "https://github.com/radarsimx/radarsimpy",
+  "exists": true,
+  "query_name": "radarsimx/radarsimpy",
+  "redirected": false
+ },
+ {
+  "description": "An open source library for interacting with and processing radar data, specialized for MIMO mmWave radars",
+  "fullName": "PreSenseRadar/OpenRadar",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Jupyter Notebook",
+  "license": {
+   "key": "apache-2.0",
+   "name": "Apache License 2.0",
+   "url": "https://api.github.com/licenses/apache-2.0"
+  },
+  "pushedAt": "2024-04-30T09:40:08Z",
+  "stargazersCount": 969,
+  "url": "https://github.com/PreSenseRadar/OpenRadar",
+  "exists": true,
+  "query_name": "PreSenseRadar/OpenRadar",
+  "redirected": false
+ },
+ {
+  "description": "Codes and template data for paper \"Experiments with mmWave Automotive Radar Test-bed\"",
+  "fullName": "Xiangyu-Gao/mmWave-radar-signal-processing-and-microDoppler-classification",
+  "isArchived": false,
+  "isFork": false,
+  "language": "MATLAB",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2024-08-16T05:58:12Z",
+  "stargazersCount": 385,
+  "url": "https://github.com/Xiangyu-Gao/mmWave-radar-signal-processing-and-microDoppler-classification",
+  "exists": true,
+  "query_name": "Xiangyu-Gao/mmWave-radar-signal-processing-and-microDoppler-classification",
+  "redirected": false
+ },
+ {
+  "description": "Open-source simulator for autonomous driving research.",
+  "fullName": "carla-simulator/carla",
+  "isArchived": false,
+  "isFork": false,
+  "language": "C++",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-12-16T14:40:38Z",
+  "stargazersCount": 14837,
+  "url": "https://github.com/carla-simulator/carla",
+  "exists": true,
+  "query_name": "carla-simulator/carla",
+  "redirected": false
+ },
+ {
+  "description": "Tutorials on frequency modulated continuous wave (FMCW) and Chirp Sequence Modulation RADAR algorithms.",
+  "fullName": "kopytjuk/python-fmcw",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Jupyter Notebook",
+  "license": {
+   "key": "other",
+   "name": "Other",
+   "url": ""
+  },
+  "pushedAt": "2024-06-17T22:35:59Z",
+  "stargazersCount": 112,
+  "url": "https://github.com/kopytjuk/python-fmcw",
+  "exists": true,
+  "query_name": "kopytjuk/python-fmcw",
+  "redirected": false
+ },
+ {
+  "description": "LiDAR fog simulation",
+  "fullName": "MartinHahner/LiDAR_fog_sim",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "other",
+   "name": "Other",
+   "url": ""
+  },
+  "pushedAt": "2025-08-16T14:50:13Z",
+  "stargazersCount": 234,
+  "url": "https://github.com/MartinHahner/LiDAR_fog_sim",
+  "exists": true,
+  "query_name": "MartinHahner/LiDAR_fog_sim",
+  "redirected": false
+ },
+ {
+  "description": "LiDAR snowfall simulation",
+  "fullName": "SysCV/LiDAR_snow_sim",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "other",
+   "name": "Other",
+   "url": ""
+  },
+  "pushedAt": "2026-02-22T00:03:43Z",
+  "stargazersCount": 237,
+  "url": "https://github.com/SysCV/LiDAR_snow_sim",
+  "exists": true,
+  "query_name": "SysCV/LiDAR_snow_sim",
+  "redirected": false
+ },
+ {
+  "query_name": "MartinHahner/LiDAR_snow_sim",
+  "exists": false,
+  "error": "Invalid search query \"repo:MartinHahner/LiDAR_snow_sim\".\nThe listed users and repositories cannot be searched either because the resources do not exist or you d"
+ },
+ {
+  "description": "",
+  "fullName": "velatkilic/LISA",
+  "isArchived": true,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "gpl-3.0",
+   "name": "GNU General Public License v3.0",
+   "url": "https://api.github.com/licenses/gpl-3.0"
+  },
+  "pushedAt": "2024-07-24T10:02:32Z",
+  "stargazersCount": 62,
+  "url": "https://github.com/velatkilic/LISA",
+  "exists": true,
+  "query_name": "velatkilic/LISA",
+  "redirected": false
+ },
+ {
+  "description": "A python implementation of the ITU-R P. Recommendations for atmospheric attenuation modeling",
+  "fullName": "inigodelportillo/ITU-Rpy",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-07-26T23:16:08Z",
+  "stargazersCount": 174,
+  "url": "https://github.com/inigodelportillo/ITU-Rpy",
+  "exists": true,
+  "query_name": "inigodelportillo/ITU-Rpy",
+  "redirected": false
+ },
+ {
+  "description": "Rain Rendering for Evaluating and Improving Robustness to Bad Weather (Tremblay et al., 2020) (S. S. Halder et al., 2019)",
+  "fullName": "astra-vision/rain-rendering",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "other",
+   "name": "Other",
+   "url": ""
+  },
+  "pushedAt": "2025-01-10T09:46:37Z",
+  "stargazersCount": 177,
+  "url": "https://github.com/astra-vision/rain-rendering",
+  "exists": true,
+  "query_name": "astra-vision/rain-rendering",
+  "redirected": false
+ },
+ {
+  "description": "DomainBed is a suite to test domain generalization algorithms",
+  "fullName": "facebookresearch/DomainBed",
+  "isArchived": true,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2025-12-16T17:09:28Z",
+  "stargazersCount": 1632,
+  "url": "https://github.com/facebookresearch/DomainBed",
+  "exists": true,
+  "query_name": "facebookresearch/DomainBed",
+  "redirected": false
+ },
+ {
+  "description": "Transfer Learning Library for Domain Adaptation, Task Adaptation, and Domain Generalization",
+  "fullName": "thuml/Transfer-Learning-Library",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2024-05-10T06:59:42Z",
+  "stargazersCount": 3951,
+  "url": "https://github.com/thuml/Transfer-Learning-Library",
+  "exists": true,
+  "query_name": "thuml/Transfer-Learning-Library",
+  "redirected": false
+ },
+ {
+  "description": "A PyTorch toolbox for domain generalization, domain adaptation and semi-supervised learning.",
+  "fullName": "KaiyangZhou/Dassl.pytorch",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2023-11-03T10:38:13Z",
+  "stargazersCount": 1428,
+  "url": "https://github.com/KaiyangZhou/Dassl.pytorch",
+  "exists": true,
+  "query_name": "KaiyangZhou/Dassl.pytorch",
+  "redirected": false
+ },
+ {
+  "description": "Transfer learning / domain adaptation / domain generalization / multi-task learning etc. Papers, codes, datasets, applications, tutorials.-迁移学习",
+  "fullName": "jindongwang/transferlearning",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-12-15T08:54:27Z",
+  "stargazersCount": 14384,
+  "url": "https://github.com/jindongwang/transferlearning",
+  "exists": true,
+  "query_name": "jindongwang/transferlearning",
+  "redirected": false
+ },
+ {
+  "description": "Benchmarking Generalized Out-of-Distribution Detection",
+  "fullName": "Jingkang50/OpenOOD",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-11-26T13:39:37Z",
+  "stargazersCount": 1095,
+  "url": "https://github.com/Jingkang50/OpenOOD",
+  "exists": true,
+  "query_name": "Jingkang50/OpenOOD",
+  "redirected": false
+ },
+ {
+  "description": "👽 Out-of-Distribution Detection with PyTorch",
+  "fullName": "kkirchheim/pytorch-ood",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "apache-2.0",
+   "name": "Apache License 2.0",
+   "url": "https://api.github.com/licenses/apache-2.0"
+  },
+  "pushedAt": "2026-12-15T10:58:47Z",
+  "stargazersCount": 354,
+  "url": "https://github.com/kkirchheim/pytorch-ood",
+  "exists": true,
+  "query_name": "kkirchheim/pytorch-ood",
+  "redirected": false
+ },
+ {
+  "description": "CenterFusion: Center-based Radar and Camera Fusion for 3D Object Detection",
+  "fullName": "mrnabati/CenterFusion",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2022-10-25T04:06:23Z",
+  "stargazersCount": 645,
+  "url": "https://github.com/mrnabati/CenterFusion",
+  "exists": true,
+  "query_name": "mrnabati/CenterFusion",
+  "redirected": false
+ },
+ {
+  "description": "A software project to provide the target tracking community with a framework for the development and testing of tracking algorithms.",
+  "fullName": "dstl/Stone-Soup",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-12-15T17:12:03Z",
+  "stargazersCount": 697,
+  "url": "https://github.com/dstl/Stone-Soup",
+  "exists": true,
+  "query_name": "dstl/Stone-Soup",
+  "redirected": false
+ },
+ {
+  "description": "Python Kalman filtering and optimal estimation library. Implements Kalman filter, particle filter, Extended Kalman filter, Unscented Kalman filter, g-h (alpha-beta), least squares, H Infinity, smoothers, and more. Has companion book 'Kalman and Bayesian Filters in Python'.",
+  "fullName": "rlabbe/filterpy",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Python",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-10-27T00:18:13Z",
+  "stargazersCount": 3912,
+  "url": "https://github.com/rlabbe/filterpy",
+  "exists": true,
+  "query_name": "rlabbe/filterpy",
+  "redirected": false
+ },
+ {
+  "description": "Kalman Filter book using Jupyter Notebook. Focuses on building intuition and experience, not formal proofs.  Includes Kalman filters,extended Kalman filters, unscented Kalman filters, particle filters, and more. All exercises include solutions.",
+  "fullName": "rlabbe/Kalman-and-Bayesian-Filters-in-Python",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Jupyter Notebook",
+  "license": {
+   "key": "other",
+   "name": "Other",
+   "url": ""
+  },
+  "pushedAt": "2024-08-07T13:19:15Z",
+  "stargazersCount": 19552,
+  "url": "https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python",
+  "exists": true,
+  "query_name": "rlabbe/Kalman-and-Bayesian-Filters-in-Python",
+  "redirected": false
+ },
+ {
+  "description": "JavaScript 3D Library.",
+  "fullName": "mrdoob/three.js",
+  "isArchived": false,
+  "isFork": false,
+  "language": "JavaScript",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-12-16T15:08:37Z",
+  "stargazersCount": 121380,
+  "url": "https://github.com/mrdoob/three.js",
+  "exists": true,
+  "query_name": "mrdoob/three.js",
+  "redirected": false
+ },
+ {
+  "description": "🇨🇭 A React renderer for Three.js",
+  "fullName": "pmndrs/react-three-fiber",
+  "isArchived": false,
+  "isFork": false,
+  "language": "TypeScript",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-12-08T15:33:10Z",
+  "stargazersCount": 34440,
+  "url": "https://github.com/pmndrs/react-three-fiber",
+  "exists": true,
+  "query_name": "pmndrs/react-three-fiber",
+  "redirected": false
+ },
+ {
+  "description": "🥉 useful helpers for react-three-fiber",
+  "fullName": "pmndrs/drei",
+  "isArchived": false,
+  "isFork": false,
+  "language": "JavaScript",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-12-08T21:55:03Z",
+  "stargazersCount": 10286,
+  "url": "https://github.com/pmndrs/drei",
+  "exists": true,
+  "query_name": "pmndrs/drei",
+  "redirected": false
+ },
+ {
+  "description": "A post processing library for three.js.",
+  "fullName": "pmndrs/postprocessing",
+  "isArchived": false,
+  "isFork": false,
+  "language": "JavaScript",
+  "license": {
+   "key": "zlib",
+   "name": "zlib License",
+   "url": "https://api.github.com/licenses/zlib"
+  },
+  "pushedAt": "2026-12-16T00:27:46Z",
+  "stargazersCount": 3101,
+  "url": "https://github.com/pmndrs/postprocessing",
+  "exists": true,
+  "query_name": "pmndrs/postprocessing",
+  "redirected": false
+ },
+ {
+  "description": "A BVH implementation to speed up raycasting and enable spatial queries against three.js meshes.",
+  "fullName": "gkjohnson/three-mesh-bvh",
+  "isArchived": false,
+  "isFork": false,
+  "language": "JavaScript",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-12-14T04:58:10Z",
+  "stargazersCount": 3650,
+  "url": "https://github.com/gkjohnson/three-mesh-bvh",
+  "exists": true,
+  "query_name": "gkjohnson/three-mesh-bvh",
+  "redirected": false
+ },
+ {
+  "description": "A JavaScript framework for interactive 3D and 2D visualizations",
+  "fullName": "protectwise/troika",
+  "isArchived": false,
+  "isFork": false,
+  "language": "JavaScript",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-11-28T16:31:20Z",
+  "stargazersCount": 2019,
+  "url": "https://github.com/protectwise/troika",
+  "exists": true,
+  "query_name": "protectwise/troika",
+  "redirected": false
+ },
+ {
+  "description": "Motion design editor for the web",
+  "fullName": "theatre-js/theatre",
+  "isArchived": false,
+  "isFork": false,
+  "language": "TypeScript",
+  "license": {
+   "key": "apache-2.0",
+   "name": "Apache License 2.0",
+   "url": "https://api.github.com/licenses/apache-2.0"
+  },
+  "pushedAt": "2024-08-14T13:20:18Z",
+  "stargazersCount": 13326,
+  "url": "https://github.com/theatre-js/theatre",
+  "exists": true,
+  "query_name": "theatre-js/theatre",
+  "redirected": false
+ },
+ {
+  "description": "GSAP (GreenSock Animation Platform): high-performance JavaScript animation for anything JavaScript can touch. 100% free, including every plugin.",
+  "fullName": "greensock/GSAP",
+  "isArchived": false,
+  "isFork": false,
+  "language": "JavaScript",
+  "license": {
+   "key": "",
+   "name": "",
+   "url": ""
+  },
+  "pushedAt": "2026-11-04T00:56:41Z",
+  "stargazersCount": 32378,
+  "url": "https://github.com/greensock/GSAP",
+  "exists": true,
+  "query_name": "greensock/GSAP",
+  "redirected": false
+ },
+ {
+  "description": "glTF 2.0 SDK for JavaScript and TypeScript, on Web and Node.js.",
+  "fullName": "donmccurdy/glTF-Transform",
+  "isArchived": false,
+  "isFork": false,
+  "language": "TypeScript",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-12-10T01:35:24Z",
+  "stargazersCount": 2176,
+  "url": "https://github.com/donmccurdy/glTF-Transform",
+  "exists": true,
+  "query_name": "donmccurdy/glTF-Transform",
+  "redirected": false
+ },
+ {
+  "description": "An assortment of assets that demonstrate features and capabilities of the glTF format",
+  "fullName": "KhronosGroup/glTF-Sample-Assets",
+  "isArchived": false,
+  "isFork": false,
+  "language": "TypeScript",
+  "license": {
+   "key": "",
+   "name": "",
+   "url": ""
+  },
+  "pushedAt": "2026-12-16T13:33:36Z",
+  "stargazersCount": 1210,
+  "url": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+  "exists": true,
+  "query_name": "KhronosGroup/glTF-Sample-Assets",
+  "redirected": false
+ },
+ {
+  "description": "Makes a floating panel for controllers on the web. Works as a drop-in replacement for dat.gui in most projects.",
+  "fullName": "georgealways/lil-gui",
+  "isArchived": false,
+  "isFork": false,
+  "language": "JavaScript",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2025-10-12T17:36:24Z",
+  "stargazersCount": 1671,
+  "url": "https://github.com/georgealways/lil-gui",
+  "exists": true,
+  "query_name": "georgealways/lil-gui",
+  "redirected": false
+ },
+ {
+  "description": "🌋 React-first components GUI",
+  "fullName": "pmndrs/leva",
+  "isArchived": false,
+  "isFork": false,
+  "language": "TypeScript",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2025-11-09T00:28:35Z",
+  "stargazersCount": 6288,
+  "url": "https://github.com/pmndrs/leva",
+  "exists": true,
+  "query_name": "pmndrs/leva",
+  "redirected": false
+ },
+ {
+  "description": "Bring data to life with SVG, Canvas and HTML. :bar_chart::chart_with_upwards_trend::tada:",
+  "fullName": "d3/d3",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Shell",
+  "license": {
+   "key": "isc",
+   "name": "ISC License",
+   "url": "https://api.github.com/licenses/isc"
+  },
+  "pushedAt": "2026-12-12T15:56:38Z",
+  "stargazersCount": 114143,
+  "url": "https://github.com/d3/d3",
+  "exists": true,
+  "query_name": "d3/d3",
+  "redirected": false
+ },
+ {
+  "description": "A concise API for exploratory data visualization implementing a layered grammar of graphics",
+  "fullName": "observablehq/plot",
+  "isArchived": false,
+  "isFork": false,
+  "language": "HTML",
+  "license": {
+   "key": "isc",
+   "name": "ISC License",
+   "url": "https://api.github.com/licenses/isc"
+  },
+  "pushedAt": "2026-12-12T21:06:26Z",
+  "stargazersCount": 5462,
+  "url": "https://github.com/observablehq/plot",
+  "exists": true,
+  "query_name": "observablehq/plot",
+  "redirected": false
+ },
+ {
+  "description": "Fast math typesetting for the web.",
+  "fullName": "KaTeX/KaTeX",
+  "isArchived": false,
+  "isFork": false,
+  "language": "TypeScript",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-12-15T12:00:47Z",
+  "stargazersCount": 20614,
+  "url": "https://github.com/KaTeX/KaTeX",
+  "exists": true,
+  "query_name": "KaTeX/KaTeX",
+  "redirected": false
+ },
+ {
+  "description": "ONNX Runtime: cross-platform, high performance ML inferencing and training accelerator",
+  "fullName": "microsoft/onnxruntime",
+  "isArchived": false,
+  "isFork": false,
+  "language": "C++",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-12-16T15:31:43Z",
+  "stargazersCount": 199,
+  "url": "https://github.com/microsoft/onnxruntime",
+  "exists": true,
+  "query_name": "microsoft/onnxruntime",
+  "redirected": false
+ },
+ {
+  "description": "A WebGL accelerated JavaScript library for training and deploying ML models.",
+  "fullName": "tensorflow/tfjs",
+  "isArchived": false,
+  "isFork": false,
+  "language": "TypeScript",
+  "license": {
+   "key": "apache-2.0",
+   "name": "Apache License 2.0",
+   "url": "https://api.github.com/licenses/apache-2.0"
+  },
+  "pushedAt": "2026-06-23T00:04:38Z",
+  "stargazersCount": 19158,
+  "url": "https://github.com/tensorflow/tfjs",
+  "exists": true,
+  "query_name": "tensorflow/tfjs",
+  "redirected": false
+ },
+ {
+  "description": "🎥      Make videos programmatically with React",
+  "fullName": "remotion-dev/remotion",
+  "isArchived": false,
+  "isFork": false,
+  "language": "TypeScript",
+  "license": {
+   "key": "other",
+   "name": "Other",
+   "url": ""
+  },
+  "pushedAt": "2026-12-16T15:59:17Z",
+  "stargazersCount": 79830,
+  "url": "https://github.com/remotion-dev/remotion",
+  "exists": true,
+  "query_name": "remotion-dev/remotion",
+  "redirected": false
+ },
+ {
+  "description": "Visualize Your Ideas With Code",
+  "fullName": "motion-canvas/motion-canvas",
+  "isArchived": false,
+  "isFork": false,
+  "language": "TypeScript",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-07-02T20:01:32Z",
+  "stargazersCount": 21200,
+  "url": "https://github.com/motion-canvas/motion-canvas",
+  "exists": true,
+  "query_name": "motion-canvas/motion-canvas",
+  "redirected": false
+ },
+ {
+  "description": "TensorFlow Lite Micro for Espressif Chipsets",
+  "fullName": "espressif/esp-tflite-micro",
+  "isArchived": false,
+  "isFork": false,
+  "language": "C++",
+  "license": {
+   "key": "apache-2.0",
+   "name": "Apache License 2.0",
+   "url": "https://api.github.com/licenses/apache-2.0"
+  },
+  "pushedAt": "2026-12-01T07:53:32Z",
+  "stargazersCount": 728,
+  "url": "https://github.com/espressif/esp-tflite-micro",
+  "exists": true,
+  "query_name": "espressif/esp-tflite-micro",
+  "redirected": false
+ },
+ {
+  "description": "Espressif deep-learning library for AIoT applications",
+  "fullName": "espressif/esp-dl",
+  "isArchived": false,
+  "isFork": false,
+  "language": "C++",
+  "license": {
+   "key": "mit",
+   "name": "MIT License",
+   "url": "https://api.github.com/licenses/mit"
+  },
+  "pushedAt": "2026-12-16T08:30:57Z",
+  "stargazersCount": 1255,
+  "url": "https://github.com/espressif/esp-dl",
+  "exists": true,
+  "query_name": "espressif/esp-dl",
+  "redirected": false
+ },
+ {
+  "description": "Set up your GitHub Actions workflow with a specific version of MATLAB.",
+  "fullName": "matlab-actions/setup-matlab",
+  "isArchived": false,
+  "isFork": false,
+  "language": "TypeScript",
+  "license": {
+   "key": "bsd-3-clause",
+   "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+   "url": "https://api.github.com/licenses/bsd-3-clause"
+  },
+  "pushedAt": "2026-12-16T05:32:32Z",
+  "stargazersCount": 91,
+  "url": "https://github.com/matlab-actions/setup-matlab",
+  "exists": true,
+  "query_name": "matlab-actions/setup-matlab",
+  "redirected": false
+ },
+ {
+  "description": "Run a build using the MATLAB build tool.",
+  "fullName": "matlab-actions/run-build",
+  "isArchived": false,
+  "isFork": false,
+  "language": "TypeScript",
+  "license": {
+   "key": "bsd-3-clause",
+   "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+   "url": "https://api.github.com/licenses/bsd-3-clause"
+  },
+  "pushedAt": "2026-12-16T06:12:16Z",
+  "stargazersCount": 14,
+  "url": "https://github.com/matlab-actions/run-build",
+  "exists": true,
+  "query_name": "matlab-actions/run-build",
+  "redirected": false
+ },
+ {
+  "description": "Automate running Lighthouse for every commit, viewing the changes, and preventing regressions",
+  "fullName": "GoogleChrome/lighthouse-ci",
+  "isArchived": false,
+  "isFork": false,
+  "language": "JavaScript",
+  "license": {
+   "key": "apache-2.0",
+   "name": "Apache License 2.0",
+   "url": "https://api.github.com/licenses/apache-2.0"
+  },
+  "pushedAt": "2026-12-10T20:15:40Z",
+  "stargazersCount": 7192,
+  "url": "https://github.com/GoogleChrome/lighthouse-ci",
+  "exists": true,
+  "query_name": "GoogleChrome/lighthouse-ci",
+  "redirected": false
+ },
+ {
+  "description": "Accessibility engine for automated Web UI testing",
+  "fullName": "dequelabs/axe-core",
+  "isArchived": false,
+  "isFork": false,
+  "language": "HTML",
+  "license": {
+   "key": "mpl-2.0",
+   "name": "Mozilla Public License 2.0",
+   "url": "https://api.github.com/licenses/mpl-2.0"
+  },
+  "pushedAt": "2026-12-16T13:47:41Z",
+  "stargazersCount": 8030,
+  "url": "https://github.com/dequelabs/axe-core",
+  "exists": true,
+  "query_name": "dequelabs/axe-core",
+  "redirected": false
+ },
+ {
+  "description": "A curated list of awesome papers, datasets, and resources for millimeter-wave (mmWave) radar perception, with a focus on deep learning methods.",
+  "fullName": "Armorhtk/awesome-mmwave-radar-perception",
+  "isArchived": false,
+  "isFork": false,
+  "language": "",
+  "license": {
+   "key": "cc0-1.0",
+   "name": "Creative Commons Zero v1.0 Universal",
+   "url": "https://api.github.com/licenses/cc0-1.0"
+  },
+  "pushedAt": "2026-11-22T14:12:39Z",
+  "stargazersCount": 100,
+  "url": "https://github.com/Armorhtk/awesome-mmwave-radar-perception",
+  "exists": true,
+  "query_name": "Armorhtk/awesome-mmwave-radar-perception",
+  "redirected": false
+ },
+ {
+  "description": "Radar Camera Fusion in Autonomous Driving",
+  "fullName": "Radar-Camera-Fusion/Awesome-Radar-Camera-Fusion",
+  "isArchived": false,
+  "isFork": false,
+  "language": "",
+  "license": {
+   "key": "",
+   "name": "",
+   "url": ""
+  },
+  "pushedAt": "2025-07-14T23:43:40Z",
+  "stargazersCount": 435,
+  "url": "https://github.com/Radar-Camera-Fusion/Awesome-Radar-Camera-Fusion",
+  "exists": true,
+  "query_name": "Radar-Camera-Fusion/Awesome-Radar-Camera-Fusion",
+  "redirected": false
+ },
+ {
+  "description": " A curated list of radar datasets, detection, tracking and fusion",
+  "fullName": "ZHOUYI1023/awesome-radar-perception",
+  "isArchived": false,
+  "isFork": false,
+  "language": "",
+  "license": {
+   "key": "",
+   "name": "",
+   "url": ""
+  },
+  "pushedAt": "2025-04-05T08:00:29Z",
+  "stargazersCount": 1903,
+  "url": "https://github.com/ZHOUYI1023/awesome-radar-perception",
+  "exists": true,
+  "query_name": "ZHOUYI1023/awesome-radar-perception",
+  "redirected": false
+ },
+ {
+  "description": "Development Kit for the MAN TruckScenes Dataset",
+  "fullName": "TUMFTM/truckscenes-devkit",
+  "isArchived": false,
+  "isFork": false,
+  "language": "Jupyter Notebook",
+  "license": {
+   "key": "other",
+   "name": "Other",
+   "url": ""
+  },
+  "pushedAt": "2026-07-23T12:05:51Z",
+  "stargazersCount": 75,
+  "url": "https://github.com/TUMFTM/truckscenes-devkit",
+  "exists": true,
+  "query_name": "TUMFTM/truckscenes-devkit",
+  "redirected": false
+ }
+]

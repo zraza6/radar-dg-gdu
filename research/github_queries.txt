@@ -1,0 +1,84 @@
+# GitHub survey queries. Format: AREA | query (GitHub repository search syntax). One per line.
+# Areas: A datasets, B radar sim/DSP, C weather sim, D domain generalisation, E radar DL,
+# F fusion/tracking, G web 3D, H in-browser ML, I film/motion, J embedded, K MATLAB/control,
+# L quality, M curated lists.
+A | automotive radar dataset
+A | 4D radar dataset
+A | radar dataset adverse weather
+A | radar dataset fog rain snow
+A | range doppler dataset
+A | raw radar ADC dataset
+A | mmwave radar dataset
+A | micro-doppler dataset
+A | imaging radar dataset autonomous driving
+A | radar camera dataset
+B | fmcw radar simulator
+B | radar simulator python
+B | range doppler python
+B | radar signal processing python
+B | cfar detector
+B | mimo radar angle estimation
+B | micro-doppler simulation
+B | radar raytracing
+B | chirp sequence radar
+B | mmwave radar processing
+B | radar cross section simulation
+C | lidar fog simulation
+C | lidar snow simulation
+C | lidar rain simulation
+C | weather augmentation autonomous driving
+C | rain rendering
+C | fog augmentation images
+C | itu-r propagation
+C | rain attenuation
+C | radar rain clutter
+D | domain generalization benchmark
+D | domain generalization pytorch
+D | domain adaptation library pytorch
+D | test-time adaptation
+D | out-of-distribution detection
+D | domain randomization sim2real
+D | gated domain units
+D | uncertainty calibration deep learning
+E | radar object detection deep learning
+E | radar classification cnn
+E | radar point cloud detection
+E | radar transformer
+E | range azimuth doppler detection
+E | radar human activity recognition
+F | radar camera fusion
+F | radar lidar fusion
+F | kalman filter python
+F | multi target tracking
+F | time to collision
+F | automatic emergency braking
+G | three.js
+G | react three fiber
+G | three.js postprocessing
+G | bvh raycast three.js
+G | three.js rain
+G | three.js water shader
+G | volumetric fog webgl
+G | webgl text sdf
+G | animation timeline editor web
+G | gpu particles webgl
+G | lidar point cloud viewer web
+G | katex
+H | onnx runtime web
+H | tensorflow.js
+I | remotion
+I | motion canvas
+I | forced alignment
+J | tflite micro esp32
+J | esp32 deep learning
+J | mmwave radar esp32
+K | matlab radar
+K | matlab github actions
+L | lighthouse ci
+L | axe-core playwright
+L | visual regression testing
+M | awesome radar
+M | awesome autonomous driving datasets
+M | awesome domain generalization
+M | awesome adverse weather
+M | awesome three.js

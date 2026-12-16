@@ -110,14 +110,15 @@
       "identifier": "arXiv:2405.12736",
       "url": "https://arxiv.org/abs/2405.12736",
       "accessed": "2026-12-16",
-      "verified_by": "arXiv API: title and authors match; accepted at IEEE IV 2024. The abstract does NOT state the radar-vs-LiDAR comparison the site attributes to it; the exact location in the body is still to be found.",
+      "verified_by": "arXiv API: title and authors match; accepted at IEEE IV 2024. Read the v1 PDF: Section V.B 'Modeled Weather Impact': 'In relative terms, the radar experiences a slightly higher rain-induced degradation than the lidar. In contrast, the influence of fog on the lidar is significantly higher than radar.'",
       "used_for": [
         "measured nuance on radar vs LiDAR degradation in rain and fog"
       ],
       "kind": "measured",
       "open_questions": [
-        "find the table or figure that supports 'radar relative loss in rain slightly larger than LiDAR for pedestrians; fog hurts LiDAR more'"
-      ]
+        "The statement comes from their modelled weather impact (Weather Filter calibrated on their measurements of one radar and one lidar), not a general law; the site must say 'for the sensors in this study'."
+      ],
+      "quote_or_value": "radar: slightly higher relative rain-induced degradation than lidar; fog influence on lidar significantly higher (Sec. V.B)"
     },
     {
       "id": "zhang-survey-2112",
@@ -133,14 +134,15 @@
       "identifier": "ISPRS Journal of Photogrammetry and Remote Sensing 196 (2023) 146-177; arXiv:2112.08936",
       "url": "https://arxiv.org/abs/2112.08936",
       "accessed": "2026-12-16",
-      "verified_by": "arXiv API: title, authors and journal reference match. The 35 dB/km at 25 mm/h anchor is not yet located in the text.",
+      "verified_by": "arXiv API: title, authors and journal reference match. Read the v2 PDF: Section 3.2 'Influence on radar' (PDF page 8): 'the attenuation for radar at 77 GHz is at the level of 10 dB/km in a 25 mm/hr heavy rain, while 905 nm LiDAR's attenuation is about 35 dB/km under the same visibility below 0.5 km condition [69] [70]'.",
       "used_for": [
         "LiDAR rain attenuation anchor, 35 dB/km at 25 mm/h"
       ],
       "kind": "measured",
       "open_questions": [
-        "locate the 35 dB/km at 25 mm/h statement (section and the primary source it cites)"
-      ]
+        "The survey is a secondary source. Its references [69] (Ijaz et al., fog and smoke attenuation of a free-space optical link, laboratory) and [70] (Gultepe 2008, measurements of light rain, drizzle and heavy fog) do not look like a 905 nm measurement at 25 mm/h. The project's anchor '35 dB/km at 25 mm/h' is therefore weakly supported: find a primary 905 nm rain measurement or relabel the anchor as assumed."
+      ],
+      "quote_or_value": "905 nm LiDAR about 35 dB/km 'under the same visibility below 0.5 km condition' (Sec. 3.2)"
     },
     {
       "id": "goodin-2019",
@@ -163,7 +165,7 @@
       "quote_or_value": "a = 0.01 and b = 0.6 give the best fit (Eq. 7)",
       "kind": "measured",
       "open_questions": [
-        "their coefficient a = 0.01 does not reproduce the 35 dB/km anchor; check units before comparing (validation note)"
+        "Eq. (5) alpha = a R^b is the extinction coefficient, fitted (Eq. 7) to VLP-16 intensity data of Filgueira et al. The text around Eq. 7 does not state the unit of z. With z in km, a = 0.01 gives 0.30 dB/km at 25 mm/h; with z in m, about 300 dB/km. Neither is near 35 dB/km, so the project uses only the exponent b = 0.6. Say so on the site."
       ]
     },
     {
