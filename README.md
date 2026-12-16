@@ -184,7 +184,7 @@ tests/                   physics and simulator sanity checks
 
 ## Author
 
-**Serafim Raza**, 3rd-year student, Faculty of Automation and Computer Science, Technical University of Cluj-Napoca. Control systems, embedded systems (ESP32), biomedical signals. Feedback is very welcome.
+**Serafim Raza**, 3rd-year student in Automation (English-taught programme), Faculty of Automation and Computer Science, Technical University of Cluj-Napoca (UTCN). Control systems, embedded systems (ESP32), biomedical signals. Feedback is very welcome.
 
 ## References
 
