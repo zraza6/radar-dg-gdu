@@ -14,5 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
-      - run: node tests/test_web_parity.cjs
+        with: { node-version: "22" }
+      - name: Browser network matches PyTorch
+        run: node tests/test_web_parity.cjs
+      - name: Generated tokens, fonts and page numbers are up to date
+        run: node tests/test_tokens.mjs
+      - name: Every external link answers
+        run: node tests/test_links.mjs
+      - name: Font swap reaches site and video
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+          node tests/test_font_swap.mjs

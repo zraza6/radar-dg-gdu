@@ -1,0 +1,17 @@
+{
+  "name": "radar-dg-gdu-site",
+  "private": true,
+  "description": "Build and test scripts for the website (docs/) and the shared brand tokens.",
+  "type": "module",
+  "scripts": {
+    "tokens": "node scripts/build_tokens.mjs",
+    "stats": "node scripts/build_stats.mjs",
+    "build": "node scripts/build_tokens.mjs && node scripts/build_stats.mjs",
+    "serve": "python3 -m http.server 8765 -d docs",
+    "test": "node tests/test_tokens.mjs && node tests/test_web_parity.cjs",
+    "test:links": "node tests/test_links.mjs",
+    "test:fontswap": "node tests/test_font_swap.mjs",
+    "qa": "node scripts/qa_screens.mjs http://localhost:8765/ qa/screens",
+    "icons": "node scripts/build_icons.mjs"
+  }
+}
