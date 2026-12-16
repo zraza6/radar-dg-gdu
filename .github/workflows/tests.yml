@@ -23,6 +23,8 @@ jobs:
         run: node tests/test_sources.mjs
       - name: Scenario texts carry no hand-typed numbers
         run: node tests/test_scene_texts.mjs
+      - name: Scene timelines match the braking model; rain model
+        run: node tests/test_scene_physics.mjs && node tests/test_rain.mjs
       - name: Every external link answers
         run: node tests/test_links.mjs
       - name: Font swap reaches site and video

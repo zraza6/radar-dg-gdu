@@ -9,4 +9,11 @@ _Last updated 2026-12-16._
 - **Validation 1 (ITU-R P.838-3):** 77 GHz matches exactly; X-band now uses the 9 GHz row (`validation/itu_p838.md`).
 - **v1 number audit:** eight issues found and fixed on v2 (`notes/v1-number-audit.md`); scenario texts
   with numbers are now filled from the model. Not yet on the live site.
-- **Next:** GitHub survey (≥ 60 logged queries), the remaining validations, benchmarks.
+- **Validation 2 (fog, gases):** ITU-R P.840-9 implemented and matched to ITU-Rpy; radar fog term
+  added (`validation/itu_p840.md`). Gas absorption is negligible at these ranges.
+- **GitHub survey:** 80 queries, 1631 results, 64 evaluated, 157 triaged (`github_survey.md`);
+  ranked plan in `improvement_plan.md`. Best real-data path: CARRADA (clear weather), then K-Radar.
+- **Weak points found:** the LiDAR 35 dB/km anchor (secondary source, fog/smoke references);
+  Goodin's coefficient units; Marshall–Palmer and Atlas not yet verifiable (doi.org blocked).
+- **Next:** remaining validations (official stopping table, WHO cross-check, FMCW conventions),
+  website benchmarks, then P-02 (test-time adaptation) and P-03 (OOD).

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Engine spike — highway, heavy rain</title>
+<link rel="preload" href="../../brand/fonts/STRSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../directions/instrument.css">
+<style>
+  body { padding-top: 32px; }
+  .stage-view.three { aspect-ratio: 16 / 9; background: #2b333c; }
+  .lbl { position: absolute; left: 0; top: 0; pointer-events: none; font-size: 13px; font-weight: 520; padding: 3px 7px; border-radius: 5px;
+         background: rgb(10 14 19 / 0.78); border: 1px solid var(--line); white-space: nowrap; will-change: transform; }
+  .foot { padding: 12px 24px 18px; font-size: 13px; color: var(--ink3); border-top: 1px solid var(--line); }
+  @media (max-width: 600px) { .stage-view.three { aspect-ratio: 4 / 5; height: auto; } }
+</style>
+<script type="importmap">{ "imports": { "three": "../../docs/assets/vendor/three/three.module.min.js", "three/addons/": "../../docs/assets/vendor/three/addons/" } }</script>
+</head>
+<body>
+<section class="frame" aria-labelledby="t">
+  <header><h2 id="t">Highway, heavy rain</h2><p>Engine spike: the scene is built in code, to scale, and every moving part is a function of the scene time. Not part of the public site yet.</p></header>
+  <div class="stage">
+    <div class="stage-view three" id="view">
+      <canvas id="gl" role="img" aria-label="3D view of the highway scenario"></canvas>
+      <div id="labels" aria-hidden="true"></div>
+      <div class="views" role="group" aria-label="Camera view" id="views">
+        <button type="button" data-v="chase" aria-pressed="true">Chase</button><button type="button" data-v="driver" aria-pressed="false">Driver</button><button type="button" data-v="top" aria-pressed="false">Top</button><button type="button" data-v="orbit" aria-pressed="false">Orbit</button>
+      </div>
+    </div>
+    <div class="timebar">
+      <button class="icon-btn" id="play" type="button" aria-label="Play the scene"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M8 5.5v13l10.5-6.5z"/></svg></button>
+      <span class="time num" id="time">0.00 s</span>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Scene time" aria-valuemin="0" aria-valuenow="0"><div class="track-line"></div><div class="track-fill" id="fill"></div><div class="handle" id="handle"></div></div>
+      <button class="icon-btn step" id="next" type="button" aria-label="Next event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 6l7 6-7 6M17 6v12"/></svg></button>
+      <select class="speed" id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <div class="stage-below">
+      <div class="readout-box"><p id="sentence" aria-live="polite"></p><div class="ranges" id="ranges"></div></div>
+      <div class="panel">
+        <div class="param"><label for="rain">Rain rate <output id="rainOut" class="num"></output></label><input id="rain" type="range" min="0" max="100" step="1" value="40"></div>
+        <div class="param"><label for="hazard">Stopped car at <output id="hazOut" class="num"></output></label><input id="hazard" type="range" min="60" max="300" step="5" value="200"></div>
+      </div>
+    </div>
+    <p class="foot" id="foot"></p>
+  </div>
+</section>
+<script type="module" src="highway.js"></script>
+</body>
+</html>
