@@ -31,7 +31,7 @@ export const sources = {
     { what: `Mitigation removes ${MITIGATION_DB} dB of interference`, src: null, kind: "assumed" },
     { what: "Camera range in a lit tunnel (85 % of daylight)", src: "sim-link-budget", kind: "assumed" },
     { what: "Detection ranges", src: "sim-link-budget", kind: "simulated" },
-    { what: "Mutual interference between automotive radars (a verified review still to be registered)", src: null, kind: "pending verification" },
+    { what: "Mutual interference between automotive radars, measured by the interference-to-noise ratio", src: "alland-2019", kind: "published" },
   ],
   behaviour: [{ what: "Reaction 0.5 s, 8 m/s² on a dry road", src: "assumption-braking", kind: "assumed" }],
   visual: [

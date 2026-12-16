@@ -26,8 +26,8 @@ export const sources = {
     { what: "Aisle 3.6 m, racking 9 m high in 2.7 m bays, cross-aisle 3 m, pallet truck 2.2 m with a 2.2 m mast, worker 1.75 m", src: "typical-dimensions", kind: "assumed" },
   ],
   physics: [
-    { what: "Dust treated as fog for light: visibility V = 3.912/σ", src: null, kind: "pending verification (Koschmieder)" },
-    { what: "LiDAR extinction from visibility at 905 nm (Kim model)", src: null, kind: "pending verification (Kim et al. 2001)" },
+    { what: "Dust treated as fog for light: visibility V = 3.912/σ (dust as fog is our simplification)", src: "visibility-2pct", kind: "published" },
+    { what: "LiDAR extinction from visibility at 905 nm (Kim model)", src: "kim-2001", kind: "published" },
     { what: "No radar attenuation from dust (ITU-R P.840 covers liquid water only)", src: "itu-p840-9", kind: "simplified" },
     { what: "Detection ranges for a worker indoors (camera, LiDAR, radar)", src: "sim-link-budget", kind: "simulated" },
   ],

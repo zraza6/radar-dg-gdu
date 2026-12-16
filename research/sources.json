@@ -559,6 +559,71 @@
       "open_questions": [
         "the recommendation is withdrawn; find the text in force that replaced it (or an IMO performance standard) and cite that instead"
       ]
+    },
+    {
+      "id": "kim-2001",
+      "type": "paper",
+      "title": "Comparison of laser beam propagation at 785 nm and 1550 nm in fog and haze for optical wireless communications",
+      "authors": [
+        "I. I. Kim",
+        "B. McArthur",
+        "E. J. Korevaar"
+      ],
+      "year": 2001,
+      "identifier": "Proc. SPIE 4214, Optical Wireless Communications III, 26-37, doi:10.1117/12.417512",
+      "url": "https://doi.org/10.1117/12.417512",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record: title, authors (Kim, McArthur, Korevaar), proceedings, volume 4214, pages 26-37, year 2001. The paper was not read (closed access). The model used in physics.js kimDbPerKm() matches the restatement in arXiv:2411.06832 (Adebusola, Owolawi, Ojo, Maswikaneng 2024), Eq. (6), attributed to Kim et al.: size exponent 1.6 for V > 50 km, 1.3 for 6-50 km, 0.16V + 0.34 for 1-6 km, V - 0.5 for 0.5-1 km, 0 below 0.5 km, with the extinction 3.912/V scaled by (lambda/550 nm)^-exponent (Eq. 4).",
+      "used_for": [
+        "LiDAR extinction in fog and dust at 905 nm (fog, snow, warehouse scenes; physics.js kimDbPerKm)"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "original paper not read; one secondary restatement so far"
+      ]
+    },
+    {
+      "id": "visibility-2pct",
+      "type": "definition",
+      "title": "Meteorological visibility at a 2 % contrast threshold: extinction = 3.912 / V (Koschmieder)",
+      "authors": [
+        "H. Koschmieder (original, 1924, not read)"
+      ],
+      "year": 2024,
+      "identifier": "secondary: arXiv:2411.06832 Eq. (2); arXiv:2208.00835 Eq. (3)",
+      "url": "https://arxiv.org/abs/2411.06832",
+      "accessed": "2026-12-16",
+      "verified_by": "arXiv:2411.06832 (read): 'The broadcast threshold, also known as the visual threshold, for optical wireless communication systems, is set at 2%', extinction = -ln(0.02)/V = 3.912/V. arXiv:2208.00835 (Seminara et al. 2022, read): visibility 'the distance at which the optical power of a propagating beam of visible green light (550 nm) decreases down to 2% of its original value', with 3.91/V in its Eq. (3). Koschmieder's 1924 paper itself was not found online.",
+      "used_for": [
+        "visibility to extinction in the fog, snow and warehouse scenes (fogDensity, kimDbPerKm)"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "Koschmieder (1924) original not read; cite a textbook or WMO guide if one becomes reachable"
+      ]
+    },
+    {
+      "id": "alland-2019",
+      "type": "paper",
+      "title": "Interference in Automotive Radar Systems: Characteristics, Mitigation Techniques, and Current and Future Research",
+      "authors": [
+        "S. Alland",
+        "W. E. Stark",
+        "M. Ali",
+        "M. V. Hegde"
+      ],
+      "year": 2019,
+      "identifier": "IEEE Signal Processing Magazine 36(5):45-59, doi:10.1109/MSP.2019.2908214",
+      "url": "https://doi.org/10.1109/MSP.2019.2908214",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record: journal, volume 36, issue 5, pages 45-59, year 2019. Abstract read through OpenAlex: the interference-to-noise ratio (INR) at the detector output measures a radar's susceptibility to interference; it depends on the positions of interfering and victim radars, transmit power, antenna gain and bandwidth; mitigation techniques are reviewed. Full text not read (closed access).",
+      "used_for": [
+        "tunnel scene: interference modelled through an interference-to-noise ratio that raises the noise floor"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "full text not read; the 12 dB mitigation value remains an assumption"
+      ]
     }
   ]
 }

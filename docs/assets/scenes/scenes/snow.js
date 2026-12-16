@@ -26,7 +26,7 @@ export const sources = {
     { what: "Detection ranges in snow and dusk", src: "sim-link-budget", kind: "simulated" },
     { what: "Snow attenuation: the 77 GHz rain law and three times the LiDAR rain law applied to a snowfall index", src: null, kind: "illustrative stand-in" },
     { what: "Visibility in snow, V = snow^(−0.7) km, combined with fog", src: null, kind: "illustrative stand-in" },
-    { what: "LiDAR extinction in fog at 905 nm (Kim model)", src: null, kind: "pending verification (Kim et al. 2001)" },
+    { what: "LiDAR extinction in fog at 905 nm (Kim model)", src: "kim-2001", kind: "published" },
   ],
   behaviour: [
     { what: "Reaction 0.5 s, 3 m/s² on snow (8 m/s² dry)", src: "assumption-braking", kind: "assumed" },

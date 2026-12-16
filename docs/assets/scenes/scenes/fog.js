@@ -27,8 +27,8 @@ export const sources = {
     { what: "Reflector posts every 10 m, closer than on real roads so visibility can be read off the scene", src: null, kind: "exaggerated" },
   ],
   physics: [
-    { what: "Visibility and 2 % contrast threshold, V = 3.912/σ", src: null, kind: "pending verification (Koschmieder)" },
-    { what: "LiDAR extinction in fog at 905 nm (Kim model)", src: null, kind: "pending verification (Kim et al. 2001)" },
+    { what: "Visibility and 2 % contrast threshold, V = 3.912/σ", src: "visibility-2pct", kind: "published" },
+    { what: "LiDAR extinction in fog at 905 nm (Kim model)", src: "kim-2001", kind: "published" },
     { what: "Radar fog attenuation, γ = K_l·ρ_l", src: "itu-p840-9", kind: "published" },
     { what: "Fog liquid water from visibility", src: "assumption-fog-lwc", kind: "assumed" },
     { what: "Detection ranges", src: "sim-link-budget", kind: "simulated" },
