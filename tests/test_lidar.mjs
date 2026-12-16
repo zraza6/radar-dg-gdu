@@ -22,5 +22,20 @@ const a = scan(pat, [0, 1.75, 0], boxes, { target: "car", weather, rain: 40, fra
 ok(a.n === b.n && a.points.every((v, i) => v === b.points[i]), "scan not deterministic");
 ok(a.kind.slice(0, a.n).some((k) => k === 2), "no rain returns at 40 mm/h");
 ok(scan(pat, [0, 1.75, 0], boxes, { target: "car", weather: lidarWeather(0), rain: 0, frame: 3 }).kind.every((k) => k !== 2), "rain returns in dry weather");
+// parking: a roof LiDAR (360°) over its own car does not see a bike lying 1–6 m behind the rear
+// bumper, because the car's body blocks the low rays (self box: blocks, no return). Without the
+// body the same rays would reach it. This is the geometry behind lidarBlind in the scenario.
+const round = pattern({ hFov: 360, hStep: 0.4 }), dry = lidarWeather(0);
+const ego = { id: "ego", self: true, rho: 1, min: [-4.5, 0, -0.9], max: [0, 1.45, 0.9] }; // front bumper at x = 0
+let blind = 0;
+for (const d of [1, 2, 3, 4, 5, 6, 7, 8]) { // the parking scene's slider range
+  const bike = { id: "bike", rho: 1, min: [-4.5 - d - 0.6, 0, -0.65], max: [-4.5 - d, 0.35, 0.65] };
+  const seen = scan(round, [-2.2, 1.75, 0], [ego, bike], { target: "bike", weather: dry, rain: 0, frame: 0 });
+  const bare = scan(round, [-2.2, 1.75, 0], [bike], { target: "bike", weather: dry, rain: 0, frame: 0 });
+  ok(!seen.hits.bike, `parking: roof LiDAR sees the bike ${d} m behind through its own car`);
+  ok(!seen.hits.ego, "parking: returns from the sensor's own car");
+  if (bare.hits.bike) blind++;
+}
+ok(blind >= 6, "parking: without the car body the bike should be visible at most distances");
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 console.log(`test_lidar: ok (pattern ${pat.channels} × ${pat.cols} rays; 40 mm/h scan: ${a.n} returns, ${a.hits.car} on the car)`);

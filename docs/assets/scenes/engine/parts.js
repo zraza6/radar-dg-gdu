@@ -58,7 +58,7 @@ export function radarBeam({ az = 9, el = 4 } = {}) {
   return mesh;
 }
 
-/** translucent walls across the road at each sensor's range */
+/** translucent walls across the road at each sensor's range; dir −1 places them behind x (reversing) */
 export function rangeWalls(scene, width) {
   const walls = {};
   for (const [k, c] of Object.entries(SENSOR_COLOR)) {
@@ -66,13 +66,13 @@ export function rangeWalls(scene, width) {
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0.8 })));
     scene.add(m); walls[k] = m;
   }
-  walls.place = (x, zc, ranges) => { for (const k of Object.keys(SENSOR_COLOR)) { walls[k].position.set(x + ranges[k], 1.3, zc); walls[k].visible = ranges[k] > 0; } };
+  walls.place = (x, zc, ranges, dir = 1) => { for (const k of Object.keys(SENSOR_COLOR)) { walls[k].position.set(x + dir * ranges[k], 1.3, zc); walls[k].visible = ranges[k] > 0; } };
   return walls;
 }
 
 /** LiDAR point cloud: a scan per sweep, kept by the link budget (physics/lidar.js) */
-export function lidarCloud(scene) {
-  const pat = pattern(), geo = new THREE.BufferGeometry();
+export function lidarCloud(scene, { hFov = 120, hStep = 0.2 } = {}) {
+  const pat = pattern({ hFov, hStep }), geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pat.count * 3), 3));
   geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(pat.count * 3), 3));
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 3, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }));

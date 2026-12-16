@@ -26,6 +26,11 @@ enough: one scene module, one physics module, a small page script.
   real lamp lights moved to the lamps nearest the car, a low-beam spot light, an articulated
   pedestrian with a sinusoidal walk cycle; speed and braking-sensor choices (90 km/h with camera
   braking hits at 37 km/h, checked by hand and by test).
+- `scenes/parking.js` — underground car park (library `carPark()`, `kidsBike()`), reversing. The
+  roof LiDAR scans 360° (`lidarCloud(scene, { hFov: 360, hStep: 0.4 })`) and the car's own body is a
+  `self` box: it blocks rays and gives no return. The blind zone behind the bumper is computed in the
+  scene (8.5 m with the box body) and `tests/test_lidar.mjs` checks the bike is unseen at 1–8 m, the
+  slider range, which matches `lidarBlind` in the scenario. Rear camera and rear radar brake in time.
 - `scenes/deer.js` — rural road through woods at night, light mist from the scenario. A roe deer
   (library `deer()`, 0.7 m at the shoulder, assumed) stands side-on in the lane; a second one grazes
   at the forest edge (scenery). Low beams: two inverse-square spot lights. 90 km/h with camera

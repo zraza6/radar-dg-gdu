@@ -434,3 +434,85 @@ export function deer({ coat = "#5e4532" } = {}) {
   setPose(0);
   return { group: g, setPose, eyes: eyeM, glint: glintM };
 }
+
+/**
+ * An underground car park (typical dimensions, assumed): bays 2.5 × 5 m, aisles 6 m, clear height
+ * 2.6 m, columns every three bays, luminaires over the aisles. Rows run along z; the ego row has its
+ * front wall at x = 0.5 and the car park extends towards −x. The ceiling is one-sided (seen from
+ * below only) so the top view looks through it. Returns the group, LiDAR boxes, the bays (front
+ * bumper x, centre z, facing) and the luminaire positions.
+ */
+export function carPark({ z0 = -20, z1 = 20, bay = 2.5, depth = 5, aisle = 6, height = 2.6 } = {}) {
+  const g = new THREE.Group(), boxes = [], bays = [], lights = [];
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  // rows from the front wall: row (nose +x), aisle, two rows back to back, aisle, two rows, aisle, row, wall
+  const rows = [], aisles = [];
+  let x = 0;
+  rows.push([x - depth, x, 1]); x -= depth; aisles.push([x - aisle, x]); x -= aisle;
+  rows.push([x - depth, x, -1]); x -= depth; rows.push([x - depth, x, 1]); x -= depth; aisles.push([x - aisle, x]); x -= aisle;
+  rows.push([x - depth, x, -1]); x -= depth; rows.push([x - depth, x, 1]); x -= depth; aisles.push([x - aisle, x]); x -= aisle;
+  rows.push([x - depth, x, -1]); x -= depth;
+  const xEnd = x, L = 0.5 - xEnd + 0.5, W = z1 - z0 + 1, cx = (0.5 + xEnd) / 2, cz = (z0 + z1) / 2;
+  const concrete = new THREE.MeshStandardMaterial({ color: "#8a8c8d", roughness: 0.92 });
+  add(new THREE.PlaneGeometry(L, W).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#6f7274", roughness: 0.85 }), cx, 0, cz);
+  const ceil = add(new THREE.PlaneGeometry(L, W).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#5d6062", roughness: 1 }), cx, height, cz);
+  ceil.material.side = THREE.FrontSide;
+  for (const [wx, sgn] of [[0.5, 1], [xEnd - 0.2, -1]]) { // end walls, seen from inside
+    add(box(0.3, height, W), concrete, wx + sgn * 0.15, height / 2, cz);
+    boxes.push({ id: "wall", rho: 0.5, min: [wx + (sgn > 0 ? 0 : -0.3), 0, z0 - 0.5], max: [wx + (sgn > 0 ? 0.3 : 0), height, z1 + 0.5] });
+  }
+  // bay lines and the bays themselves
+  const paint = new THREE.MeshStandardMaterial({ color: "#dfe2e4", roughness: 0.6 }), m4 = new THREE.Matrix4();
+  const nb = Math.round((z1 - z0) / bay), line = new THREE.PlaneGeometry(depth, 0.1).rotateX(-Math.PI / 2);
+  const lines = new THREE.InstancedMesh(line, paint, rows.length * (nb + 1)); let li = 0;
+  for (const [xa, xb, facing] of rows) {
+    for (let i = 0; i <= nb; i++) lines.setMatrixAt(li++, m4.makeTranslation((xa + xb) / 2, 0.004, z0 + i * bay));
+    for (let i = 0; i < nb; i++) bays.push({ xf: facing > 0 ? xb - 0.3 : xa + 0.3, z: z0 + (i + 0.5) * bay, facing });
+  }
+  g.add(lines);
+  // columns (0.6 m square, painted band) every three bays on the lines between back-to-back rows
+  const colMat = new THREE.MeshStandardMaterial({ color: "#9b9d9e", roughness: 0.9 });
+  const band = new THREE.MeshStandardMaterial({ color: "#e0b030", roughness: 0.6 });
+  for (let r = 1; r < rows.length; r++) if (rows[r][1] === rows[r - 1][0]) {
+    const xc = rows[r][1];
+    for (let zc = z0; zc <= z1 + 1e-6; zc += 3 * bay) {
+      add(box(0.6, height, 0.6), colMat, xc, height / 2, zc); add(box(0.62, 0.5, 0.62), band, xc, 0.6, zc);
+      boxes.push({ id: "column", rho: 0.5, min: [xc - 0.3, 0, zc - 0.3], max: [xc + 0.3, height, zc + 0.3] });
+    }
+  }
+  // luminaires: emissive strips along the middle of each aisle every 5 m
+  const lum = new THREE.MeshStandardMaterial({ color: "#f4f7fa", emissive: "#eef4ff", emissiveIntensity: 2.2 });
+  for (const [xa, xb] of aisles) for (let zc = z0 + 2.5; zc < z1; zc += 5) { add(box(0.15, 0.06, 1.2), lum, (xa + xb) / 2, height - 0.05, zc); lights.push([(xa + xb) / 2, zc]); }
+  return { group: g, boxes, bays, lights, rows, aisles, height };
+}
+
+/**
+ * A child's bicycle (20-inch wheels, about 1.3 m long; typical, assumed) lying on its side, so it is
+ * about 0.35 m high. Origin on the ground at its centre; the frame runs along z. Returns the group and
+ * its half-extents for LiDAR boxes.
+ */
+export function kidsBike({ color = "#d0313d" } = {}) {
+  const g = new THREE.Group(), D = Math.PI / 180;
+  const frameM = new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.3 });
+  const tyreM = new THREE.MeshStandardMaterial({ color: "#1c1c1e", roughness: 0.9 });
+  const steel = new THREE.MeshStandardMaterial({ color: "#b8bdc2", roughness: 0.3, metalness: 0.8 });
+  const R = 0.25, wb = 0.42; // wheel radius, half wheelbase
+  const wheel = (z, y) => {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(R, 0.028, 8, 28), tyreM); t.rotation.x = Math.PI / 2; t.position.set(0, y, z); g.add(t);
+    for (let k = 0; k < 8; k++) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 2 * R, 4), steel); sp.rotation.set(0, k * 22.5 * D, Math.PI / 2); sp.position.set(0, y, z); g.add(sp); }
+  };
+  wheel(-wb, 0.03); wheel(wb, 0.05);
+  const tube = (a, b, r = 0.018, m = frameM) => {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), mid = A.clone().add(B).multiplyScalar(0.5), dir = B.clone().sub(A);
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, dir.length(), 8), m);
+    c.position.copy(mid); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); g.add(c);
+  };
+  // frame lying flat (in the x–z plane, slightly raised by the pedals and bars)
+  const bb = [0.0, 0.1, -0.05], seat = [0.24, 0.11, -0.12], headT = [0.22, 0.12, 0.3];
+  tube([0, 0.05, -wb], bb); tube(bb, seat); tube(seat, headT); tube(bb, headT); tube([0, 0.05, -wb], seat, 0.012);
+  tube(headT, [0, 0.07, wb], 0.016, steel); // fork
+  tube([0.34, 0.12, 0.33], [0.1, 0.32, 0.33], 0.014, steel); // handlebar sticking up from the ground
+  const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.2), tyreM); saddle.position.set(0.3, 0.12, -0.13); g.add(saddle);
+  tube([0, 0.1, -0.05], [0.0, 0.3, -0.05], 0.01, steel); // pedal crank pointing up
+  return { group: g, half: [0.36, 0.35, 0.68] };
+}

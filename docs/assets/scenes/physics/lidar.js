@@ -48,7 +48,8 @@ const hash = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.im
 
 /**
  * @param origin [x, y, z] sensor position (m)
- * @param boxes  [{ min:[..], max:[..], rho, id }] surfaces; rho is reflectivity relative to the target
+ * @param boxes  [{ min:[..], max:[..], rho, id, self }] surfaces; rho is reflectivity relative to the target.
+ *               A box with self: true (the sensor's own car) blocks rays but gives no return.
  * @param opt    { target: TARGETS key (sets Z0), weather: lidarWeather(), groundRho, maxRange, rain, frame, backscatter }
  * @returns { points: Float32Array xyz, kind: Uint8Array (0 ground, 1 object, 2 rain), n, hits: {id: count} }
  */
@@ -62,18 +63,18 @@ export function scan(pat, origin, boxes, opt) {
   const pRain = opt.rain > 0 ? 1 - Math.exp(-(opt.backscatter ?? 0.0006) * opt.rain) : 0;
   for (let i = 0; i < pat.count; i++) {
     const dx = pat.dirs[i * 3], dy = pat.dirs[i * 3 + 1], dz = pat.dirs[i * 3 + 2];
-    let best = Infinity, rho = 0, cosI = 1, id = null, k = 0;
-    if (dy < 0) { const t = -oy / dy; if (t < best) { best = t; rho = groundRho; cosI = -dy; k = 0; id = "ground"; } }
+    let best = Infinity, rho = 0, cosI = 1, id = null, k = 0, self = false;
+    if (dy < 0) { const t = -oy / dy; if (t < best) { best = t; rho = groundRho; cosI = -dy; k = 0; id = "ground"; self = false; } }
     for (const b of boxes) {
       const [t, axis] = hitBox(ox, oy, oz, dx, dy, dz, b);
       // incidence on the face actually entered (its normal is along `axis`)
-      if (t < best) { best = t; rho = b.rho; cosI = axis < 0 ? 1 : Math.abs([dx, dy, dz][axis]); k = 1; id = b.id; }
+      if (t < best) { best = t; rho = b.rho; cosI = axis < 0 ? 1 : Math.abs([dx, dy, dz][axis]); k = 1; id = b.id; self = !!b.self; }
     }
     if (pRain > 0 && hash(i, opt.frame | 0) < pRain) {
       const d = 0.8 + 4 * hash(i + 7919, opt.frame | 0); // within 5 m of the sensor
       if (d < best) { out.set([ox + dx * d, oy + dy * d, oz + dz * d], n * 3); kind[n] = 2; n++; continue; }
     }
-    if (best > maxR || !keep(best, rho, cosI)) continue;
+    if (self || best > maxR || !keep(best, rho, cosI)) continue;
     out.set([ox + dx * best, oy + dy * best, oz + dz * best], n * 3); kind[n] = k; n++;
     if (id) hits[id] = (hits[id] || 0) + 1;
   }
