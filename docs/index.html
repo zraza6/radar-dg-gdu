@@ -2,326 +2,412 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seeing through the rain</title>
-<meta name="claude:search" content="Animated, interactive website about how self-driving car sensors (camera, LiDAR, radar, ultrasonic) cope with rain, fog, snow, night, glare, occlusion and radar interference. Visitors pick driving scenarios, change the weather and watch an emergency-braking simulation, play with a live radar spectrum classified by a neural network running in the browser, tune a CFAR detector and explore benchmark results. Dark, night-road look, like an ADAS engineering showcase or a science explainer site.">
-<meta name="description" content="Interactive study of automotive perception in bad weather: scenario simulator, live radar AI, CFAR lab and domain-generalisation results.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#1a2430;--p:#212d3a;--p2:#2a3846;--line:#34485a;--ink:#eef2f5;--ink2:#a9b6c3;--radar:#4cc3ff;--lidar:#ff7d5c;--cam:#e8d27a;--us:#b99cff;--ok:#43d39a;--bad:#ff5d6c;--accent:#f0a23b;--fd:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--fd);font-stretch:100%;overflow-x:clip}
-h1,h2,h3{font-family:var(--fd);line-height:1.04;margin:0;font-stretch:125%;font-weight:800}
-h2{font-size:clamp(30px,4.6vw,50px);letter-spacing:-.01em;max-width:20ch}
-h3{font-size:18px;font-stretch:112%;font-weight:700}
-p{margin:0}
-a{color:var(--radar)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-.lead{color:var(--ink2);font-size:17px;max-width:68ch;margin-top:10px}
-.muted{color:var(--ink2);font-size:13px}
-button,select{font:inherit;color:var(--ink)}
-.btn{background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
-.btn:hover{border-color:#3a4a5e}.btn.pri{background:var(--accent);border-color:var(--accent);color:#1a1206;font-weight:700}
-.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input[type=range]{width:100%;accent-color:var(--accent);height:28px}
-.card{background:var(--p);border-radius:6px;padding:18px}
-section{padding:96px 0}section h2+.lead{margin-top:14px}
-
-
-/* motion that answers an action */
-.sc .img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.sc:hover .img,.sc:focus-visible .img{transform:scale(1.05)}
-#scene.swap{animation:swap .45s ease-out}
-@keyframes swap{from{opacity:.15;filter:blur(6px)}to{opacity:1;filter:none}}
-.verdict.reveal{animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
-.verdict.bad.reveal{animation:pop .5s cubic-bezier(.2,.9,.3,1.3),shake .45s .1s}
-@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
-@keyframes shake{0%,100%{translate:0}20%{translate:-6px}40%{translate:5px}60%{translate:-3px}80%{translate:2px}}
-.pred.flip{animation:flip .4s ease-out}
-@keyframes flip{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
-#drive[disabled]{opacity:.75;cursor:progress}
-.srow em{transition:color .3s}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seeing through the rain – radar perception in bad weather</title>
+<meta name="description" content="An interactive radar lab: a physics-based FMCW simulator, a neural network in your browser, and a test on weather the model has never seen.">
+<meta name="theme-color" content="#0F1720">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Seeing through the rain">
+<meta property="og:description" content="An interactive radar lab: a physics-based FMCW simulator, a neural network in your browser, and a test on weather the model has never seen.">
+<meta property="og:image" content="https://zraza6.github.io/radar-dg-gdu/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://zraza6.github.io/radar-dg-gdu/">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="preload" href="assets/fonts/Anybody-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/avif" imagesrcset="assets/media/scenario-night-pedestrian-720.avif 720w, assets/media/scenario-night-pedestrian-1344.avif 1344w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
+<a class="skip" href="#lab">Skip to the lab</a>
 
-<style>
-nav{position:sticky;top:0;z-index:20;background:rgba(26,36,48,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:18px;height:56px}
-@media(max-width:600px){nav .logo{display:none}}nav .logo{font-family:var(--fd);font-weight:700;white-space:nowrap;color:var(--ink);text-decoration:none;flex:none}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path class="arc" d="M4 16 A4 4 0 0 1 8 20"/>
+      <path class="arc" d="M4 13 A7 7 0 0 1 11 20"/>
+      <path class="arc" d="M4 10 A10 10 0 0 1 14 20"/>
+      <path class="arc" d="M4 7 A13 13 0 0 1 17 20"/>
+      <path class="arc" d="M4 4 A16 16 0 0 1 20 20"/>
+      <path class="drop" d="M20.06 8.8 L17.86 12"/>
+      <path class="drop" d="M16.48 4.54 L14.28 7.74"/>
+      <path class="drop" d="M11.67 1.76 L9.47 4.96"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5" stroke-width="1.5"/><path d="M5 8.2 7 10l4-4.2"/></symbol>
+    <symbol id="i-bad" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="6.5" stroke-width="1.5"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4c0 .5.6.8 1 .5l8-5.2a.6.6 0 0 0 0-1l-8-5.2c-.4-.3-1 0-1 .5Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6v4h2.5l3.5 3V3L5 6H2.5ZM11 5.5a3.5 3.5 0 0 1 0 5"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6v4h2.5l3.5 3V3L5 6H2.5ZM11 6l3 4M14 6l-3 4"/></symbol>
+    <symbol id="i-cc" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="2.5"/><path d="M7 6.6a1.8 1.8 0 1 0 0 2.8M12 6.6a1.8 1.8 0 1 0 0 2.8"/></symbol>
+  </defs>
+</svg>
 
-nav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}nav .links a:first-child{margin-left:auto}
-nav .links a{flex:none;color:var(--ink2);text-decoration:none;padding:8px 10px;border-radius:8px;white-space:nowrap;font-size:14px}
-nav .links a:hover,nav .links a.on{color:var(--ink);background:var(--p2)}
-</style>
-<nav><div class="wrap"><a class="logo" href="#top">Seeing through the rain</a>
-<div class="links"><a href="#scenarios">Scenarios</a><a href="#lab">Radar AI lab</a><a href="#cfar">CFAR lab</a><a href="#results">Results</a><a href="#physics">Physics</a><a href="#beyond">Beyond cars</a><a href="#about">About</a></div></div></nav>
+<!-- navigation: floating bar (desktop), top bar + section pill + sheet (phone) -->
+<nav class="nav pre sq sq-xl" id="nav" aria-label="Sections">
+  <a class="logo" href="#top" aria-label="Seeing through the rain, back to top"><svg aria-hidden="true"><use href="#logo"/></svg></a>
+  <div class="nav-links" id="navLinks">
+    <span class="pill" aria-hidden="true"></span>
+    <a href="#scenarios">Scenarios</a><a href="#lab">Lab</a><a href="#results">Results</a><a href="#physics">Physics</a><a href="#beyond">Beyond</a>
+  </div>
+  <a class="btn primary sq sq-md" href="https://github.com/zraza6/radar-dg-gdu">Code on GitHub</a>
+</nav>
+<div class="topbar">
+  <div class="wrap">
+    <a class="logo" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span>Seeing through the rain</span></a>
+    <button class="btn sq sq-md" type="button" id="menuBtn" aria-haspopup="dialog" aria-controls="menu">Menu</button>
+  </div>
+</div>
+<div class="dock hidden sq sq-xl" id="dock">
+  <button type="button" id="dockBtn" aria-haspopup="dialog" aria-controls="menu">
+    <span class="dock-label" id="dockLabel">Why it matters</span><span class="dock-hint">All sections</span>
+    <span class="dock-bar" aria-hidden="true"><i id="dockBar"></i></span>
+  </button>
+</div>
+<dialog class="sheet" id="menu" aria-label="All sections">
+  <div class="sheet-inner">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <nav aria-label="All sections">
+      <a href="#why">Why it matters</a><a href="#scenarios">Scenarios</a><a href="#how">How a radar sees</a><a href="#lab">Lab</a>
+      <a href="#cfar">CFAR</a><a href="#results">Results</a><a href="#physics">Physics</a><a href="#beyond">Beyond</a><a href="#ideas">The ideas behind it</a><a href="#about">About</a>
+    </nav>
+    <a class="btn primary sq sq-md" href="https://github.com/zraza6/radar-dg-gdu">Code on GitHub</a>
+  </div>
+</dialog>
 
-<style>
-#top{position:relative;min-height:min(94vh,860px);display:grid;align-items:end;overflow:hidden;border-bottom:1px solid var(--line)}
-#heroCanvas,#heroVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#heroVideo{opacity:0;transition:opacity 1.2s}
-#top::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(26,36,48,0) 40%,rgba(26,36,48,.55) 72%,var(--bg) 100%)}
-.hero{position:relative;z-index:2;padding:48px 20px 56px;max-width:1240px;margin:0 auto;width:100%}
-.hero h1{font-size:clamp(44px,9vw,120px);letter-spacing:-.02em;max-width:11ch;font-stretch:125%;font-weight:900;line-height:.95}
+<main id="main">
 
-.hero .lead{font-size:clamp(16px,2vw,19px);color:#c7d1dc}
-.hero .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:28px;max-width:860px}
-.x-stat{background:rgba(17,24,33,.75);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-family:var(--fd);font-size:clamp(20px,3vw,28px)}
-.stat span{color:var(--ink2);font-size:12.5px}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#listen{display:none}
-#caption{min-height:26px;margin-top:12px;color:#c7d1dc;font-size:17px;max-width:60ch}#caption b{color:var(--radar);font-weight:600}
-</style>
-<header id="top">
-  <canvas id="heroCanvas" aria-hidden="true"></canvas>
-  <video id="heroVideo" muted loop playsinline autoplay preload="auto" aria-hidden="true"><source src="assets/hero.mp4" type="video/mp4"></video>
-  <div class="hero">
-    <h1>Seeing through the rain</h1>
-    <p class="lead">The wiper clears the glass for a second. The radar never needed it. Cars, drones, ships, warehouse robots and trains all have to see through rain, fog, snow, dust and darkness. Pick a machine and a weather, watch which sensor still sees the danger in time, and test a radar neural network live in your browser: trained without ever seeing rain, it goes from 66 % to 93 % on rain once it learns the physics of it.</p>
-    <div class="row"><a class="btn pri" href="#scenarios">Try a scenario</a><a class="btn" href="#lab">Open the radar lab</a><button class="btn" id="listen" type="button">▶ Listen to the intro</button></div>
-    <audio id="narr" src="assets/narration.mp3" preload="metadata"></audio>
-    <p id="caption" aria-live="polite"></p>
+<!-- 7.2 hero: the windshield -->
+<header class="hero" id="top">
+  <div class="hero-stage" id="heroStage">
+    <div class="hero-frame sq sq-xl" id="heroFrame" data-sq-lux>
+      <div class="hero-ph" id="heroPh" aria-hidden="true"></div>
+      <div class="hero-layer hero-blur" aria-hidden="true">
+        <picture>
+          <source type="image/avif" srcset="assets/media/scenario-night-pedestrian-720.avif 720w, assets/media/scenario-night-pedestrian-1344.avif 1344w" sizes="100vw">
+          <source type="image/webp" srcset="assets/media/scenario-night-pedestrian-720.webp 720w, assets/media/scenario-night-pedestrian-1344.webp 1344w" sizes="100vw">
+          <img src="assets/media/scenario-night-pedestrian-1344.webp" alt="" width="1344" height="752" decoding="async">
+        </picture>
+      </div>
+      <div class="hero-layer hero-sharp" id="heroSharp">
+        <picture>
+          <source type="image/avif" srcset="assets/media/scenario-night-pedestrian-720.avif 720w, assets/media/scenario-night-pedestrian-1344.avif 1344w" sizes="100vw">
+          <source type="image/webp" srcset="assets/media/scenario-night-pedestrian-720.webp 720w, assets/media/scenario-night-pedestrian-1344.webp 1344w" sizes="100vw">
+          <img id="heroImg" src="assets/media/scenario-night-pedestrian-1344.webp" width="1344" height="752" fetchpriority="high" decoding="async"
+               alt="Night street seen through a car windshield. A radar overlay marks a pedestrian crossing ahead.">
+        </picture>
+      </div>
+      <canvas class="hero-drops" id="heroDrops" aria-hidden="true"></canvas>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <svg class="hero-overlay" id="heroOverlay" aria-hidden="true"></svg>
+      <div class="sweep-band" id="heroBand" aria-hidden="true"></div>
+      <div class="hero-readout sq" id="heroReadout" aria-live="off">
+        <h2><span>Rain on the windshield</span><span class="num" id="roRain">0 mm/h</span></h2>
+        <div class="ro-row"><span>Camera</span><span class="bar"><i style="background:var(--sig-camera)" id="roCam"></i></span><em id="roCamV">150 m</em></div>
+        <div class="ro-row"><span>LiDAR</span><span class="bar"><i style="background:var(--sig-lidar)" id="roLid"></i></span><em id="roLidV">150 m</em></div>
+        <div class="ro-row"><span>Radar</span><span class="bar"><i style="background:var(--sig-radar)" id="roRad"></i></span><em id="roRadV">150 m</em></div>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <h1 class="t-hero" id="heroTitle">Seeing through the rain</h1>
+      <p class="t-lead">A radar network that keeps recognising people in weather it has never seen. Built and tested on a physics-based FMCW radar simulator.</p>
+      <div class="btn-row">
+        <a class="btn primary sq sq-md" href="#lab" id="runCta">Run the network</a>
+        <button class="btn ghost sq sq-md" type="button" id="tourBtn" hidden><svg aria-hidden="true"><use href="#i-play"/></svg>Play the 60-second tour</button>
+      </div>
+      <p class="hero-fact">In this project, accuracy on unseen rain rose from <span data-stat="rain.std.r">66</span>% to <span data-stat="rain.ours.r">93</span>%. <a href="#results">See the results</a></p>
+    </div>
   </div>
 </header>
 
-<style>
-.gallery{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin-top:24px}
-.sc{flex:0 0 min(300px,78vw);scroll-snap-align:start;border-radius:4px;overflow:hidden;background:var(--p);border:0;cursor:pointer;text-align:left;padding:0;color:var(--ink);position:relative;outline-offset:3px}
-.sc.on{outline:3px solid var(--accent)}
-.sc .img{height:190px;background-size:cover;background-position:center;position:relative}
-.sc .img i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:38px;opacity:.9}
-.sc .t{position:absolute;left:0;right:0;bottom:0;padding:40px 14px 12px;background:linear-gradient(180deg,transparent,rgba(16,22,30,.92))}.sc .t b{display:block;font-size:16px;font-stretch:112%;font-weight:700}.sc .t span{color:var(--ink2);font-size:13px}
-.sim{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:8px}
-@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
-#scene{width:100%;aspect-ratio:3/4;display:block;border-radius:12px;background:#06090d}
-@media(max-width:900px){#scene{aspect-ratio:4/5}}
-.ctrl{display:grid;gap:12px;align-content:start}
-.ctrlrow{display:grid;grid-template-columns:120px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:14px}
-.ctrlrow output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
-.ctrlrow label{color:var(--ink2)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--p2);border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13.5px;min-height:36px}
-.chip.on{background:var(--ink);color:#0a0e13;border-color:var(--ink)}
-.sens{display:grid;gap:8px}
-.srow{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px}
-.srow .bar{height:12px;background:var(--p2);border-radius:4px;overflow:hidden;position:relative}
-.srow .bar div{height:100%;border-radius:0 4px 4px 0;transition:width .35s}
-.srow .bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);text-decoration:none}
-.srow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
-.verdict{border-radius:6px;padding:16px 18px;border-left:6px solid var(--line);background:var(--p)}
-.verdict b{font-family:var(--fd);font-size:28px;font-stretch:125%;font-weight:800;display:block;line-height:1.1;margin-bottom:4px}
-.verdict.ok{border-color:var(--ok)}.verdict.ok b{color:var(--ok)}
-.verdict.bad{border-color:var(--bad)}.verdict.bad b{color:var(--bad)}
-.lesson{border-left:3px solid var(--accent);padding:6px 0 6px 12px;color:#c7d1dc;font-size:15px}
-details{margin-top:8px}summary{cursor:pointer;color:var(--ink2);font-size:14px}
-</style>
-<section id="scenarios"><div class="wrap">
-  <h2>Who sees the danger first?</h2>
-  <p class="lead">Thirteen situations on roads, in the air, at sea, indoors and on rails. Each one sets the weather, the light, the hazard and the speed. Press <b>Run</b>: the machine moves, its sensors detect the hazard, it brakes after its own reaction time, and you see whether it stops in time. A ship and a train need far more room than a car, so the same sensor can be enough for one and hopeless for the other.</p>
-  <div class="chips" id="worlds" style="margin-top:20px"></div>
-  <div class="gallery" id="gallery" role="list"></div>
-  <div class="sim">
-    <div class="card" style="padding:10px">
-      <canvas id="scene" aria-label="Animated bird's-eye view of the driving scenario"></canvas>
-      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-        <button class="btn pri" id="drive" type="button">Run</button>
-        <button class="btn" id="reset" type="button">Reset</button>
-        <div class="chips" id="views" style="margin-left:auto;align-items:center"></div>
+<!-- 7.3 why it matters -->
+<section class="section why" id="why" aria-labelledby="why-h">
+  <div class="wrap">
+    <h2 class="t-h1 why-big" id="why-h"><span class="count" id="whyCount" data-to="1.19">1.19</span> million people die on the world’s roads every year.</h2>
+    <div class="why-grid">
+      <p class="t-lead">More than a quarter of them are pedestrians and cyclists, the people a perception system most needs to see.</p>
+      <div class="prose">
+        <p class="ink-2">Bad weather is where sensors disagree. Cameras blur. LiDAR scatters in rain and fog. Radar keeps its range, but its neural network can still be fooled by conditions it never saw in training.</p>
+        <p class="src" style="margin-top:16px">Sources: <a href="https://www.who.int/publications/i/item/9789240086517">WHO, Global status report on road safety 2023</a>; pedestrians 23% and cyclists 6% of deaths, <a href="https://www.who.int/news/item/13-12-2023-despite-notable-progress-road-safety-remains-urgent-global-issue">WHO news release, 13 December 2023</a>.</p>
       </div>
     </div>
-    <div class="ctrl">
-      <div class="card ctrl">
-        <h3 id="scTitle">Scenario</h3>
-        <p class="lesson" id="scLesson"></p>
-        <div class="ctrlrow"><label for="sSpeed">Speed</label><input id="sSpeed" type="range" min="5" max="130" step="5"><output id="oSpeed"></output></div>
-        <div class="ctrlrow"><label for="sRain">Rain</label><input id="sRain" type="range" min="0" max="100" step="1"><output id="oRain"></output></div>
-        <div class="ctrlrow"><label for="sFog">Fog visibility</label><input id="sFog" type="range" min="0" max="100" step="1"><output id="oFog"></output></div>
-        <div class="ctrlrow"><label for="sSnow">Snow</label><input id="sSnow" type="range" min="0" max="20" step="0.5"><output id="oSnow"></output></div>
-        <div class="ctrlrow"><label for="sInt">Radar interference</label><input id="sInt" type="range" min="0" max="25" step="1"><output id="oInt"></output></div>
-        <div class="ctrlrow"><label>Light</label><div class="chips" id="light"></div><span></span></div>
-        <div class="ctrlrow"><label>Target</label><select id="sTarget" class="btn" style="padding:8px"></select><span></span></div>
-        <div class="chips" id="toggles"></div>
+  </div>
+</section>
+
+<!-- 7.4 scenarios -->
+<section class="section" id="scenarios" aria-labelledby="sc-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="t-h1" id="sc-h">One sensor suite, many worlds</h2>
+      <p class="t-lead">Cars are only one case. The same question applies to a drone near a power line, a ship in a harbour, a robot in a dusty warehouse and a train at a level crossing: which sensor still sees when the weather turns?</p>
+    </div>
+    <div class="filters seg-scroll">
+      <div class="seg sq sq-md" role="group" aria-label="Filter scenarios by world" id="worlds"></div>
+    </div>
+    <div class="cards cards-scroll" id="cards" role="list"></div>
+    <p class="src" style="margin-top:16px">Bars: how far each sensor detects the hazard in that scene’s weather, from the first-order model in the physics section. Illustrative, not product specifications.</p>
+  </div>
+</section>
+<dialog class="panel" id="scPanel" aria-labelledby="scp-h">
+  <div class="panel-inner">
+    <div class="panel-media" id="scpMedia">
+      <img id="scpImg" alt="">
+      <canvas id="scpCanvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="panel-body">
+      <div style="display:grid;gap:8px">
+        <span class="card-world ink-3" id="scpWorld"></span>
+        <h2 class="t-h2" id="scp-h">Scenario</h2>
+        <p class="ink-2" id="scpLesson"></p>
       </div>
-      <div class="card">
-        <h3 style="margin-bottom:10px">Detection range for this target</h3>
-        <div class="sens" id="sens"></div>
-        <p class="muted" style="margin-top:8px">White tick = distance needed to stop. Bar = how far each sensor detects the target now.</p>
+      <div class="field" id="scpWeatherF">
+        <span class="label" id="scpWeatherL">Weather</span>
+        <div class="seg sq sq-md" role="group" aria-labelledby="scpWeatherL" id="scpWeather"></div>
       </div>
-      <div class="verdict" id="verdict"><b>–</b><span class="muted"></span></div>
+      <div class="field"><div class="field-head"><label for="scpRain">Rain rate</label><output id="scpRainO" for="scpRain"></output></div><input id="scpRain" type="range" min="0" max="100" step="1"></div>
+      <div class="field"><div class="field-head"><label for="scpFog">Fog visibility</label><output id="scpFogO" for="scpFog"></output></div><input id="scpFog" type="range" min="0" max="100" step="1"></div>
+      <div class="sbars" id="scpBars"></div>
+      <p class="readout" id="scpReadout" aria-live="polite"></p>
+      <p class="verdict-line" id="scpVerdict"></p>
     </div>
   </div>
-  <details><summary>How the sensors are modelled</summary><p class="muted" style="margin-top:8px;max-width:90ch">
-  First-order, illustrative models. <b>Radar (77 GHz)</b>: rain and wet-snow attenuation from ITU-R P.838-3 (k = 1.132, α = 0.7177), point-target range law z⁻⁴, interference treated as a raised noise floor, occluded targets seen only through under-body multipath at reduced range.
-  <b>LiDAR (905 nm)</b>: rain ≈ 35 dB/km at 25 mm/h with exponent 0.6, snow 3× stronger, fog from the Kim visibility model, window wetting up to 3 dB, extended-target law z⁻², blind behind occluders.
-  <b>Camera</b>: limited by meteorological visibility (fog, rain, snow combined), by headlight reach at night and almost blind against low sun.
-  <b>Ultrasonic</b>: about 5 m regardless of light. Braking and reaction time depend on the machine: a car 0.5 s and 8, 6 or 3 m/s² on dry, wet or snowy road; a drone 0.3 s and about 5 m/s²; a warehouse robot 1.5 m/s²; a ferry 0.35 m/s² after 2 s; a train about 1 m/s². Marine radar uses the 9 GHz X-band (ITU-R P.838-3 at 10 GHz). Clear-weather ranges per target are typical values, not specifications of any product.</p></details>
-</div></section>
+  <button class="panel-close" type="button" id="scpClose" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+</dialog>
 
-<style>
-.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:24px}
-@media(max-width:980px){.lab{grid-template-columns:minmax(0,1fr)}}
-.lab canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:10px;background:#000;image-rendering:pixelated}
-.probs{display:grid;gap:7px;margin-top:8px}
-.prow{display:grid;grid-template-columns:86px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:13.5px}
-.prow .bar{height:12px;background:var(--p2);border-radius:4px;overflow:hidden}.prow .bar div{height:100%;border-radius:0 4px 4px 0;transition:width .25s}
-.prow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
-.pred{font-family:var(--fd);font-size:22px;margin-top:2px}
-.pred.ok{color:var(--ok)}.pred.bad{color:var(--bad)}
-.axis{display:flex;justify-content:space-between;color:var(--ink2);font-size:12px;margin-top:4px}
-</style>
-<section id="lab" style="background:#15202a"><div class="wrap">
-  <h2>A real neural network, running in your browser</h2>
-  <p class="lead">This is the radar simulator from the repo, ported to JavaScript, and the two trained classifiers, quantised to int8. Both were trained <b>without ever seeing rain</b>. The left one is a standard model; the right one was trained with physics-based weather randomisation. Switch rain on and watch them disagree.</p>
-  <div class="card" style="margin-top:20px;display:grid;gap:12px">
-    <div class="ctrlrow" style="grid-template-columns:120px minmax(0,1fr)"><label>Object</label><div class="chips" id="labObj"></div></div>
-    <div class="ctrlrow" style="grid-template-columns:120px minmax(0,1fr)"><label>Effects</label><div class="chips" id="labFx"></div></div>
-    <div class="ctrlrow" style="grid-template-columns:120px minmax(0,1fr)"><label>Sensor</label><div class="chips" id="labSensor"></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="labNew" type="button">New random object</button><button class="btn" id="labPause" type="button">Pause</button><span class="muted" id="labInfo" style="align-self:center"></span></div>
+<!-- 7.5 how a radar sees -->
+<section class="section" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="section-head"><h2 class="t-h1" id="how-h">How a radar sees</h2></div>
+    <div class="how-pin">
+      <div class="how-stage"><div class="step-vis sq sq-xl"><canvas id="howCanvas" aria-hidden="true"></canvas></div></div>
+      <ol class="steps" id="steps">
+        <li class="step active" data-step="0">
+          <div class="step-vis"><canvas aria-hidden="true"></canvas></div>
+          <div class="step-text"><h3>A chirp goes out.</h3><p>The radar sends a tone that rises in frequency. The echo comes back a little later and a little shifted. The delay gives the distance. The shift gives the speed.</p></div>
+        </li>
+        <li class="step" data-step="1">
+          <div class="step-vis"><canvas aria-hidden="true"></canvas></div>
+          <div class="step-text"><h3>The scene becomes a map.</h3><p>Many chirps and two Fourier transforms turn the echoes into a map of distance against speed. A walking person leaves a typical pattern, because arms and legs move at different speeds. Rain adds a haze of small, slow returns.</p></div>
+        </li>
+        <li class="step" data-step="2">
+          <div class="step-vis"><canvas aria-hidden="true"></canvas></div>
+          <div class="step-text"><h3>A small network decides.</h3><p>A 32 by 32 patch around the target goes into a compact convolutional network that says car, pedestrian, cyclist or static. The real question is what happens in weather it never saw.</p></div>
+        </li>
+      </ol>
+    </div>
+    <p class="src how-note">Production radars use the same chirp-sequence principle: Bosch, for example, names its own chirp-sequence modulation for its current front radar (<a href="https://www.bosch-mobility.com/en/solutions/sensors/radar-sensor/">Bosch Mobility, radar sensors</a>). The simulator here is this project’s own and is not based on any product.</p>
   </div>
-  <div class="lab">
-    <div class="card"><h3>Range-Doppler spectrum</h3><canvas id="rdc" width="32" height="32" aria-label="Live range-Doppler map"></canvas><div class="axis"><span>← approaching</span><span>Doppler</span><span>receding →</span></div><p class="muted" style="margin-top:6px">Vertical: range. Each column is a velocity. Limbs and wheel spokes smear energy sideways (micro-Doppler).</p></div>
-    <div class="card"><h3>Micro-Doppler over time</h3><canvas id="spg" width="96" height="32" style="aspect-ratio:3/1;image-rendering:auto" aria-label="Scrolling Doppler spectrogram"></canvas><div class="axis"><span>past</span><span>time →</span><span>now</span></div>
-      <p class="muted" style="margin-top:6px">Doppler energy (vertical) per frame. Walking gives a periodic ripple, a bicycle a broad band, a car a thin line.</p></div>
-    <div class="card"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px">
-      <div><div class="muted">Standard model</div><div class="pred" id="pStd">–</div><div class="probs" id="probStd"></div></div>
-      <div><div class="muted">Weather-randomised</div><div class="pred" id="pRob">–</div><div class="probs" id="probRob"></div></div></div>
-      <p class="muted" style="margin-top:12px" id="labAcc"></p></div>
-  </div>
-</div></section>
+</section>
 
-<style>
-.cf{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:24px}
-@media(max-width:900px){.cf{grid-template-columns:minmax(0,1fr)}}
-#cfarc{width:100%;aspect-ratio:16/8;display:block}
-.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kp div{background:var(--p2);border-radius:10px;padding:8px 10px}.kp b{font-family:var(--fd);font-size:24px;display:block}
-</style>
-<section id="cfar"><div class="wrap">
-  <h2>CFAR: the detector before the AI</h2>
-  <p class="lead">A radar first decides <i>where</i> something is: each cell is compared with the noise around it (constant false-alarm rate). Two close targets, a clutter edge and interference make that hard. Tune it and count hits, misses and false alarms.</p>
-  <div class="cf">
-    <div class="card"><canvas id="cfarc" aria-label="Range profile with CFAR threshold"></canvas>
-      <div class="legendrow muted" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"><span><span class="dot" style="background:#5b6b7d"></span>signal</span><span><span class="dot" style="background:var(--cam)"></span>threshold</span><span><span class="dot" style="background:var(--ok)"></span>hit</span><span><span class="dot" style="background:var(--bad)"></span>false alarm</span><span>▼ true target</span></div></div>
-    <div class="card ctrl">
-      <div class="chips" id="cfMethod"></div>
-      <div class="ctrlrow"><label for="cfG">Guard cells</label><input id="cfG" type="range" min="0" max="6" value="2"><output id="oG"></output></div>
-      <div class="ctrlrow"><label for="cfT">Training cells</label><input id="cfT" type="range" min="2" max="32" value="12"><output id="oT"></output></div>
-      <div class="ctrlrow"><label for="cfP">False-alarm rate</label><input id="cfP" type="range" min="1" max="8" step="0.5" value="4"><output id="oP"></output></div>
-      <div class="ctrlrow"><label for="cfI">Interference</label><input id="cfI" type="range" min="0" max="20" value="0"><output id="oI"></output></div>
-      <div class="kp"><div><b id="kH">0</b><span class="muted">hits / 4</span></div><div><b id="kM">0</b><span class="muted">misses</span></div><div><b id="kF">0</b><span class="muted">false alarms</span></div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cfNew" type="button">New noise</button><button class="btn" id="cfAnim" type="button">Animate: on</button></div>
-      <p class="muted">Try OS-CFAR with the two close targets, or more training cells near the clutter edge.</p>
+<!-- 7.6 the lab -->
+<section class="section" id="lab" aria-labelledby="lab-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="t-h1" id="lab-h">Run the network</h2>
+      <p class="t-lead">This is the trained model, quantised to 8-bit integers and running in your browser. Pick a target and a weather domain, then run both models on the same sample.</p>
+    </div>
+    <div class="lab">
+      <div class="glass lab-map sq sq-xl">
+        <div class="map-wrap" id="mapWrap"><canvas id="labMap" aria-label="Live range-Doppler map of the selected target" role="img"></canvas><div class="sweep-band" id="labBand" aria-hidden="true"></div></div>
+        <div class="map-axes"><span>← approaching</span><span>speed</span><span>receding →</span></div>
+        <p class="map-caption">Range-Doppler map: distance upward, radial speed across. Updated 12 times a second.</p>
+      </div>
+      <div class="lab-side">
+        <div class="glass lab-controls sq sq-xl">
+          <div class="ctrl"><span class="label" id="lTargetL">Target</span><div class="seg-scroll"><div class="seg sq sq-md" role="group" aria-labelledby="lTargetL" id="lTarget"></div></div></div>
+          <div class="ctrl"><span class="label" id="lDomainL">Domain</span><div class="seg-scroll"><div class="seg sq sq-md" role="group" aria-labelledby="lDomainL" id="lDomain"></div></div></div>
+          <div class="field"><div class="field-head"><label for="lRain">Rain rate</label><output id="lRainO" for="lRain">25 mm/h</output></div><input id="lRain" type="range" min="5" max="60" step="1" value="25"></div>
+          <div class="lab-run">
+            <button class="btn sq sq-md" type="button" id="lNew">New sample</button>
+            <button class="btn primary sq sq-md" type="button" id="lRun" disabled>Run</button>
+          </div>
+          <p class="lab-status" id="lStatus" aria-live="polite">Loading the model (<span data-stat="model.kb">339</span> KB)…</p>
+        </div>
+        <div class="verdicts">
+          <div class="verdict empty sq sq-md" id="vStd"><h3>Standard model</h3><div class="cls"><span>–</span></div><div class="conf"><i></i></div><div class="meta"><span class="st"></span><span class="pc"></span></div></div>
+          <div class="verdict empty sq sq-md" id="vRob"><h3>Physics-trained model</h3><div class="cls"><span>–</span></div><div class="conf"><i></i></div><div class="meta"><span class="st"></span><span class="pc"></span></div></div>
+        </div>
+        <p class="tally" id="lTally">This session: no runs yet.</p>
+        <details class="more">
+          <summary>Why does the standard model fail here?</summary>
+          <div class="more-body"><p>The standard model learned from four other domains and never saw rain clutter. The physics-trained model saw randomised rain scatterers during training, so a rainy map is not new to it.</p></div>
+        </details>
+        <p class="sr-only" aria-live="polite" id="lLive"></p>
+      </div>
     </div>
   </div>
-</div></section>
+</section>
 
-<style>
-.res{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:24px}
-@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr)}}
-.rbars{display:grid;gap:14px}
-.rg h3{font-size:15px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
-.rg h3 span{color:var(--ink2);font-family:Inter;font-weight:400;font-size:12.5px}
-.rb{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px;margin:3px 0;cursor:pointer}
-.rb .bar{height:12px;background:var(--p2);border-radius:4px;overflow:hidden}.rb .bar div{height:100%;border-radius:0 4px 4px 0;transition:width .5s}
-.rb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
-.cm{display:grid;grid-template-columns:86px repeat(4,minmax(0,1fr));gap:3px;font-size:12.5px;margin-top:10px}
-.cm div{padding:8px 2px;text-align:center;border-radius:4px}
-.cm .h{color:var(--ink2);padding:4px 2px}
-@media(max-width:600px){.rb{grid-template-columns:104px minmax(0,1fr) 78px}}
-</style>
-<section id="results" style="background:#15202a"><div class="wrap">
-  <h2>Physics fills the gap the data leaves</h2>
-  <p class="lead">Leave-one-domain-out: train on four sensor/weather domains, test on the fifth. Mean of 3 seeds, 4 classes (chance 25 %). Tap a bar to see its confusion matrix.</p>
-  <div class="res">
-    <div class="card rbars" id="rbars"></div>
-    <div class="card"><h3 id="cmTitle">Confusion matrix</h3><p class="muted" id="cmSub"></p><div class="cm" id="cm"></div>
-      <p class="lesson" style="margin-top:14px">Unseen rain: the standard model calls most pedestrians and static objects "cyclist", because spray spreads energy along Doppler like spinning wheel spokes. Gated Domain Units can only recombine what the sources contain; weather randomisation adds the missing physics.</p></div>
-  </div>
-</div></section>
-
-<style>
-.ph{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:24px}
-@media(max-width:900px){.ph{grid-template-columns:minmax(0,1fr)}}
-#phc{width:100%;aspect-ratio:16/9;display:block}
-</style>
-<section id="physics"><div class="wrap">
-  <h2>Why wavelength decides who survives the weather</h2>
-  <p class="lead">Radar uses ~4 mm radio waves, about the size of a raindrop or larger. LiDAR and cameras use light under a micrometre, which drops, fog and snowflakes scatter strongly. Sonar uses sound and only reaches a few metres.</p>
-  <div class="ph">
-    <div class="card"><canvas id="phc" aria-label="Detection range versus weather for four sensors"></canvas>
-      <div class="muted" id="phLegend" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"></div></div>
-    <div class="card ctrl">
-      <div class="ctrlrow" style="grid-template-columns:90px minmax(0,1fr)"><label>Weather</label><div class="chips" id="phW"></div></div>
-      <div class="ctrlrow" style="grid-template-columns:90px minmax(0,1fr)"><label>Target</label><div class="chips" id="phT"></div></div>
-      <p class="lesson" id="phNote"></p>
-      <p class="muted">Measured studies are more nuanced than this propagation model: rain clutter and wet radomes hurt radar too, small-aperture LiDARs can be barely affected by light rain, and fog hurts LiDAR far more than rain.</p>
+<!-- 7.7 CFAR -->
+<section class="section" id="cfar" aria-labelledby="cfar-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="t-h1" id="cfar-h">Finding targets in noise</h2>
+      <p class="t-lead">Before any network runs, the radar must decide which cells hold a target. CFAR sets a threshold that follows the local noise, so the false-alarm rate stays constant.</p>
+    </div>
+    <div class="cfar">
+      <div class="glass sq sq-xl"><div class="cfar-chart"><canvas id="cfarC" role="img" aria-label="Received power across range bins with the adaptive CFAR threshold and detections"></canvas></div></div>
+      <div class="glass cfar-side sq sq-xl">
+        <div class="seg-scroll"><div class="seg sq sq-md" role="group" aria-label="CFAR type" id="cfType"></div></div>
+        <p class="cfar-explain" id="cfExplain"></p>
+        <div class="field"><div class="field-head"><label for="cfG">Guard cells</label><output id="cfGO" for="cfG"></output></div><input id="cfG" type="range" min="0" max="6" value="2"></div>
+        <div class="field"><div class="field-head"><label for="cfN">Training cells</label><output id="cfNO" for="cfN"></output></div><input id="cfN" type="range" min="4" max="32" value="12"></div>
+        <div class="field"><div class="field-head"><label for="cfP">False-alarm rate</label><output id="cfPO" for="cfP"></output></div><input id="cfP" type="range" min="2" max="6" step="0.5" value="4"></div>
+        <div class="kpis"><div class="kpi sq sq-sm"><b id="kH">0</b><span>targets found of 4</span></div><div class="kpi sq sq-sm"><b id="kM">0</b><span>missed</span></div><div class="kpi sq sq-sm"><b id="kF">0</b><span>false alarms</span></div></div>
+        <button class="btn sq sq-md" type="button" id="cfNew">New noise</button>
+      </div>
     </div>
   </div>
-</div></section>
+</section>
 
-<style>
-.bey{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
-@media(max-width:900px){.bey{grid-template-columns:minmax(0,1fr)}}
-.uses{display:grid;gap:22px}
-.uses h3{margin-bottom:6px}.uses p{color:#c9d3dd;max-width:62ch}
-.uses .k{color:var(--accent);font-weight:700;font-stretch:112%}
-#vit{width:100%;aspect-ratio:16/10;display:block;border-radius:6px;background:#121b24}
-</style>
-<section id="beyond"><div class="wrap">
-  <h2>The same radar, far from any road</h2>
-  <p class="lead">Radar does not care about light, smoke or steam, and it measures motion directly. That makes it useful wherever cameras are blind or not welcome.</p>
-  <div class="bey">
-    <div class="uses">
-      <div><h3>Weather radar, where rain is the signal</h3><p>For a car, rain is clutter. For a meteorological radar it is the measurement: reflectivity grows with drop size, roughly Z = 200·R<sup>1.6</sup> (Marshall–Palmer), so the echo strength gives the rain rate. The same physics that blinds a LiDAR feeds every rain map on your phone.</p></div>
-      <div><h3>Health care without cameras</h3><p>A 60 GHz radar on a bedroom wall sees a chest move by less than a millimetre. Breathing and even heartbeat show up in the phase of the echo, and a sudden fall shows up as a burst of Doppler. Nothing that looks like a photo is ever recorded, which matters in a bathroom or a care home. Try it on the right.</p></div>
-      <div><h3>Drones, ships and aircraft</h3><p>Drones use small radars to dodge cables and land in dust. Ships rely on X-band radar in fog, and airports track every aircraft and vehicle on the ground with surface-movement radar, whatever the visibility.</p></div>
-      <div><h3>Industry</h3><p>Radar level gauges measure how full a silo or a tank is through dust, foam and steam, and radar speed sensors work on dirty conveyor belts where optical sensors get covered in seconds.</p></div>
+<!-- 7.8 results -->
+<section class="section" id="results" aria-labelledby="res-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="t-h1" id="res-h">Generalising to weather it never saw</h2>
+      <p class="t-lead">Each model is trained on four domains and tested on the fifth, which it never saw. This is repeated for all five domains.</p>
     </div>
-    <div class="card ctrl">
-      <h3>Vital signs from radar phase</h3>
-      <canvas id="vit" aria-label="Chest motion and radar phase over time"></canvas>
-      <div class="ctrlrow"><label for="vB">Breathing</label><input id="vB" type="range" min="6" max="30" value="14"><output id="oB"></output></div>
-      <div class="ctrlrow"><label for="vH">Heart rate</label><input id="vH" type="range" min="45" max="140" value="72"><output id="oH"></output></div>
-      <div class="ctrlrow"><label for="vF">Frequency</label><div class="chips" id="vF"></div><span></span></div>
-      <p class="muted">The echo phase changes by 4π·d/λ when the chest moves by d. At 60 GHz (λ = 5 mm), 1 mm of breathing turns the phase by about 2.5 rad. The heartbeat adds a ripple of roughly 0.1 mm on top.</p>
+    <div class="res-top">
+      <div>
+        <div class="odo" id="odo" aria-hidden="true"></div>
+        <p class="res-label"><span class="sr-only"><span data-stat="rain.ours.r">93</span>% </span>accuracy on unseen rain, physics-trained model (standard: <span data-stat="rain.std.r">66</span>%)</p>
+      </div>
+      <div class="res-facts">
+        <div class="fact sq sq-md"><b><span data-stat="mean.std">88.9</span>% → <span data-stat="mean.ours">94.0</span>%</b><span>Mean over domains</span></div>
+        <div class="fact sq sq-md"><b><span data-stat="worst.std">66.3</span>% → <span data-stat="worst.ours">87.0</span>%</b><span>Worst domain</span></div>
+      </div>
+    </div>
+    <div class="res-chart">
+      <div class="chart-legend" id="resLegend"></div>
+      <div class="desk-only"><svg class="bars-svg" id="resBars" role="img" aria-label="Accuracy on each held-out domain for four models"></svg></div>
+      <div class="phone-only"><div class="multiples" id="resMult"></div></div>
+    </div>
+    <p class="caveat">Simulated data, five domains, mean of <span data-stat="seeds.word">three</span> seeds per model. The physics-trained model costs about two points in clear weather (<span data-stat="clear.std">99.1</span>% → <span data-stat="clear.ours">97.0</span>%). The next step is real 4D radar data such as K-Radar.</p>
+    <div class="res-more">
+      <details class="more" id="showData"><summary>Show data</summary><div class="more-body"><div class="table-scroll"><table class="data-table" id="resTable"></table></div></div></details>
+      <details class="more"><summary>Where the standard model goes wrong in rain</summary><div class="more-body">
+        <p style="margin-bottom:16px">Rows are the true class, columns the prediction, as a share of each row (<span data-stat="seeds">3</span> seeds pooled). Rain spray spreads energy along the speed axis, which looks like the spinning wheels of a cyclist.</p>
+        <div class="cm-pair" id="cmPair"></div></div></details>
+      <details class="more"><summary>Which units the Gated Domain Units use</summary><div class="more-body">
+        <p style="margin-bottom:16px">Mean gate weight of each of the 5 units on the held-out domain. Every domain uses all units in similar proportions: domains look like mixtures of shared parts. This is why GDU helps on the unseen urban sensor (<span data-stat="urban.std">85.4</span>% → <span data-stat="urban.gdu">87.9</span>%) but not on rain, where a whole component is missing.</p>
+        <div class="table-scroll"><table class="data-table" id="gateTable"></table></div></div></details>
     </div>
   </div>
-</div></section>
+</section>
 
-<style>
-.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:24px}
-@media(max-width:900px){.ab{grid-template-columns:minmax(0,1fr)}}
-.ab ol{margin:8px 0 0;padding-left:20px;color:#c7d1dc;font-size:14.5px}.ab li{margin:6px 0}
-footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--ink2);font-size:13px}
-</style>
-<section id="about" style="background:#15202a"><div class="wrap">
-  <h2>The project behind the site</h2>
-  <div class="ab">
-    <div class="card"><p>A small, fully reproducible study of <b>domain generalisation for radar perception</b>: an FMCW radar simulator with micro-Doppler and five sensor/weather domains, a leave-one-domain-out benchmark of standard training, <b>Gated Domain Units</b> and physics-informed weather randomisation, plus a first-order radar-vs-LiDAR link budget. All sensor data is simulated.</p>
-      <p style="margin-top:12px">Made by <b>Serafim Raza</b>, 3rd-year student in Automation (English-taught programme), Faculty of Automation and Computer Science, Technical University of Cluj-Napoca (UTCN).</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><a class="btn pri" id="repoLink" href="https://github.com/">Code on GitHub</a><a class="btn" href="#top">Back to top</a></div></div>
-    <div class="card"><h3>Key references</h3><ol>
-      <li>Föll, Dubatovka et al. <i>Gated Domain Units for Multi-Source Domain Generalization.</i> TMLR 2023. <a href="https://arxiv.org/abs/2206.12444">arXiv</a></li>
-      <li>Zhang et al. (Bosch Research). <i>Rethinking Radar 3D Perception: Representation Learning from Raw Spectra.</i> 2026. <a href="https://arxiv.org/abs/2611.12334">arXiv</a></li>
-      <li>Paek, Kong, Wijaya. <i>K-Radar: 4D Radar Object Detection in Various Weather Conditions.</i> NeurIPS 2022. <a href="https://arxiv.org/abs/2206.08171">arXiv</a></li>
-      <li>ITU-R P.838-3. <i>Specific attenuation model for rain.</i> 2005.</li>
-      <li>Zhang et al. <i>Perception and Sensing for Autonomous Vehicles Under Adverse Weather Conditions: A Survey.</i> <a href="https://arxiv.org/abs/2112.08936">arXiv</a></li>
-      <li>Goodin et al. <i>Predicting the Influence of Rain on LIDAR in ADAS.</i> Electronics 2019.</li></ol></div>
+<!-- 7.9 physics -->
+<section class="section" id="physics" aria-labelledby="ph-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="t-h1" id="ph-h">Range and braking in the rain</h2>
+      <p class="t-lead">How far each sensor sees, and whether that is far enough to stop.</p>
+    </div>
+    <div class="glass inst sq sq-xl">
+      <div class="road"><svg id="road" role="img" aria-label="Detection range of camera, LiDAR and radar compared with the stopping distance"></svg></div>
+      <p class="inst-sentence" id="phSentence" aria-live="polite">At 25 mm/h, radar detects at about <b data-stat="range.radar">127</b> m and LiDAR at about <b data-stat="range.lidar">65</b> m. At 90 km/h that is <b data-stat="warn.radar">5.1</b> s versus <b data-stat="warn.lidar">2.6</b> s of warning.</p>
+      <div class="inst-controls">
+        <div class="field"><div class="field-head"><label for="phRain">Rain rate</label><output id="phRainO" for="phRain"></output></div><input id="phRain" type="range" min="0" max="100" step="1" value="25"></div>
+        <div class="field"><div class="field-head"><label for="phFog">Fog visibility</label><output id="phFogO" for="phFog"></output></div><input id="phFog" type="range" min="0" max="100" step="1" value="100"></div>
+        <div class="field"><div class="field-head"><label for="phSpeed">Speed</label><output id="phSpeedO" for="phSpeed"></output></div><input id="phSpeed" type="range" min="30" max="130" step="5" value="90"></div>
+        <div class="field"><span class="label" id="phVehL">Vehicle</span><div class="seg sq sq-md" role="group" aria-labelledby="phVehL" id="phVeh"></div></div>
+      </div>
+      <details class="more"><summary>About this model</summary><div class="more-body prose">
+        <p>First-order model, the same as <code>scripts/sensor_weather.py</code> in the repository. Both sensors are set to the same 150 m clear-weather range for a pedestrian, so only the weather differs. Rain attenuation at 77 GHz from <a href="https://www.itu.int/rec/R-REC-P.838-3-200503-I/en">ITU-R P.838-3</a> (k = 1.132, α = 0.7177). LiDAR attenuation anchored at 35 dB/km at 25 mm/h (<a href="https://arxiv.org/abs/2112.08936">Zhang et al., survey</a>) with the rain-rate exponent 0.6 (<a href="https://www.mdpi.com/2079-9292/8/1/89">Goodin et al., 2019</a>), plus up to 3 dB for water on the window. Fog from the Kim model at 905 nm. The camera is limited by visibility and by contrast loss in rain (illustrative). Braking: reaction time and deceleration per vehicle are assumed values for illustration (car 0.5 s and 6 m/s² on a wet road, truck 0.8 s and 4.5 m/s², train 1 s and 0.9 m/s²).</p>
+        <p>Real sensors also lose range to spray, dirt and multipath. A measured study found radar’s relative loss in rain slightly larger than LiDAR’s for pedestrians, while fog hurts LiDAR far more (<a href="https://arxiv.org/abs/2405.12736">arXiv 2405.12736</a>).</p>
+      </div></details>
+    </div>
   </div>
-</div></section>
-<footer><div class="wrap">Seeing through the rain. Simulated data, first-order physics and illustrative sensor ranges. MIT licence.</div></footer>
+</section>
 
-<script src="assets/radar.js"></script>
-<script src="assets/models.js"></script>
-<script src="assets/results.js"></script>
-<script src="assets/media.js"></script>
-<script src="assets/site.js"></script>
+<!-- 7.10 beyond driving -->
+<section class="section" id="beyond" aria-labelledby="by-h">
+  <div class="wrap beyond">
+    <div class="section-head" style="margin:0">
+      <h2 class="t-h1" id="by-h">Same radar, different world</h2>
+      <p class="t-lead">A radar can measure millimetre movements, enough to see a chest rise with each breath. The same principle detects a child left in a car or monitors sleep without a camera.</p>
+      <p class="ink-2">Signals from the body are my second interest: I also work on EMG control for a 3D-printed prosthetic hand.</p>
+    </div>
+    <div class="glass sq sq-xl" style="display:grid;gap:18px">
+      <div class="vit-wrap"><canvas id="vit" role="img" aria-label="Chest motion and the radar phase it produces over the last 10 seconds"></canvas></div>
+      <div class="inst-controls">
+        <div class="field"><div class="field-head"><label for="vB">Breathing</label><output id="vBO" for="vB"></output></div><input id="vB" type="range" min="6" max="30" value="14"></div>
+        <div class="field"><div class="field-head"><label for="vH">Heart rate</label><output id="vHO" for="vH"></output></div><input id="vH" type="range" min="45" max="140" value="72"></div>
+      </div>
+      <div class="field"><span class="label" id="vFL">Radar frequency</span><div class="seg sq sq-md" role="group" aria-labelledby="vFL" id="vF"></div></div>
+      <p class="src">The echo phase turns by 4π·d/λ when the chest moves by d. At 60 GHz (λ = 5 mm), 1 mm of breathing turns the phase by about 2.5 rad; the heartbeat adds a ripple of about 0.1 mm.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7.11 the ideas behind it -->
+<section class="section" id="ideas" aria-labelledby="id-h">
+  <div class="wrap">
+    <div class="section-head"><h2 class="t-h1" id="id-h">The ideas behind it</h2>
+      <p class="t-lead">This project tests an idea from Föll et al. (TMLR 2023) on simulated radar data.</p></div>
+    <ul class="refs">
+      <li class="ref sq sq-lg"><span class="venue">TMLR 2023</span><h3>Gated Domain Units for Multi-Source Domain Generalization</h3><p class="ink-3" style="font-size:14px">Föll, Dubatovka, Ernst, Chau, Maritsch, Okanovic, Thäter, Buhmann, Wortmann, Muandet</p><p>The GDU layer in this repo follows this paper.</p><a class="link" href="https://arxiv.org/abs/2206.12444">arXiv 2206.12444 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li class="ref sq sq-lg"><span class="venue">2026</span><h3>Depth-wise probing and pruning of the planning token in a driving VLA model</h3><p class="ink-3" style="font-size:14px">Babu, Coors, Lang, Berkemeyer, Asfour, Föll</p><p>Why efficient models matter on a car: 8 of 32 decoder layers removed within about 5% error. This project runs its network in int8 in a browser.</p><a class="link" href="https://arxiv.org/abs/2608.07361">arXiv 2608.07361 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li class="ref sq sq-lg"><span class="venue">2026 · Bosch Research, Univ. Stuttgart, Univ. Freiburg</span><h3>Rethinking radar 3D perception: representation learning from raw spectra</h3><p class="ink-3" style="font-size:14px">Zhang, Abdelsamad, Yang, Abdulatif, Loesch, Altmann, Valada, Yang</p><p>Why this project works on range-Doppler maps, not point clouds.</p><a class="link" href="https://arxiv.org/abs/2611.12334">arXiv 2611.12334 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    </ul>
+    <p class="disclaimer">This is an independent student project. It is not affiliated with or endorsed by Bosch.</p>
+  </div>
+</section>
+
+<!-- 7.12 about -->
+<section class="section" id="about" aria-labelledby="ab-h">
+  <div class="wrap about">
+    <div class="section-head" style="margin:0">
+      <h2 class="t-h1" id="ab-h">About</h2>
+      <p class="t-lead" style="color:var(--ink-1)">I am Serafim Raza, a third-year student in Automation (English-taught programme) at the Faculty of Automation and Computer Science, Technical University of Cluj-Napoca, graduating in 2028. I like problems where physics, signals and learning meet. This project started as a question after reading about domain generalisation for radar.</p>
+    </div>
+    <div style="display:grid;gap:20px">
+      <div class="about-links">
+        <a class="btn primary sq sq-md" href="https://github.com/zraza6/radar-dg-gdu">Repository</a>
+        <a class="btn sq sq-md" href="https://github.com/zraza6/radar-dg-gdu#readme">README</a>
+        <a class="btn sq sq-md" href="assets/promo.mp4">Promo video</a>
+        <a class="btn sq sq-md" href="https://github.com/zraza6/radar-dg-gdu#9-reproduce">Run it locally</a>
+      </div>
+      <p class="tech">Python, PyTorch, a JavaScript port of the simulator, int8 inference in the browser, tested in CI: the browser network matches PyTorch on <span data-stat="parity.n">32</span> of <span data-stat="parity.n">32</span> test samples.</p>
+    </div>
+  </div>
+  <div class="closing"><p>Thanks for looking. Questions welcome after the talk.</p></div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>Built by Serafim Raza, Automation, UTCN Cluj-Napoca · <a href="https://github.com/zraza6">GitHub zraza6</a></span>
+    <span>Simulated data and first-order physics · MIT licence</span>
+  </div>
+</footer>
+
+<!-- 7.13 voice-guided tour -->
+<div class="player sq sq-xl" id="player" hidden role="region" aria-label="60-second tour">
+  <div class="player-row">
+    <button class="icon-btn solid" type="button" id="pPlay" aria-label="Pause tour"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+    <span class="prog" aria-hidden="true"><i id="pProg"></i></span>
+    <button class="icon-btn" type="button" id="pMute" aria-label="Mute"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+    <button class="icon-btn" type="button" id="pCC" aria-label="Hide captions" aria-pressed="true"><svg aria-hidden="true"><use href="#i-cc"/></svg></button>
+    <button class="icon-btn" type="button" id="pClose" aria-label="End tour"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <p class="captions" id="pCap" aria-live="off"></p>
+</div>
+<button class="btn primary sq sq-md resume" type="button" id="pResume" hidden>Resume tour</button>
+
+<script src="assets/radar.js" defer></script>
+<script src="assets/results.js" defer></script>
+<script src="assets/media.js" defer></script>
+<script type="module" src="assets/js/main.js"></script>
 </body>
 </html>
