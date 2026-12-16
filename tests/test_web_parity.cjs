@@ -1,5 +1,6 @@
 // node tests/test_web_parity.cjs : the browser port must match PyTorch and keep its accuracy
-const R = require("../docs/assets/radar.js");
+// radar.js is UMD: it fills module.exports under CommonJS and globalThis.RadarLab otherwise
+const _R = require("../docs/assets/radar.js"), R = _R && _R.loadModel ? _R : globalThis.RadarLab;
 require("../docs/assets/models.js");
 const D = globalThis.RADAR_MODELS;
 const models = { standard: R.loadModel(D.models.standard), robust: R.loadModel(D.models.robust) };
