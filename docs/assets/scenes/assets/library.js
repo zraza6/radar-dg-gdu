@@ -918,3 +918,70 @@ export function kayak({ hull = "#7a2730" } = {}) {
   setPose(0);
   return { group: g, setPose, half: [2.5, 1.0, 0.35] };
 }
+
+/**
+ * A high-bay warehouse aisle along +x (typical dimensions, assumed): pallet racking on both sides
+ * (bays 2.7 m, beam levels every 1.8 m up to 9 m, 1.1 m deep) with loads on most positions, an
+ * aisle `aisle` m wide, a cross-aisle gap at x = gapAt, painted floor lines, LED high-bay lights at
+ * 12 m. Returns the group, LiDAR boxes, the rack inner face (z) and the light positions.
+ */
+export function warehouse({ x0 = -30, x1 = 90, aisle = 3.6, gapAt = 25, gapW = 3, seed = 17 } = {}) {
+  const g = new THREE.Group(), boxes = [], lights = [], L = x1 - x0, cx = (x0 + x1) / 2, face = aisle / 2, D = 1.1;
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  add(new THREE.PlaneGeometry(L, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#7b7d7c", roughness: 0.7, metalness: 0.05 }), cx, 0, 0);
+  const yellow = new THREE.MeshStandardMaterial({ color: "#e0b62c", roughness: 0.6 });
+  for (const s of [-1, 1]) add(new THREE.PlaneGeometry(L, 0.1).rotateX(-Math.PI / 2), yellow, cx, 0.004, s * (face - 0.15)); // aisle lines
+  add(new THREE.PlaneGeometry(gapW - 0.2, 2 * face).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#3f8f5a", roughness: 0.7 }), gapAt + gapW / 2, 0.005, 0); // walkway crossing
+  const upM = new THREE.MeshStandardMaterial({ color: "#2f5fa8", roughness: 0.5, metalness: 0.4 }), beamM = new THREE.MeshStandardMaterial({ color: "#e0662a", roughness: 0.5, metalness: 0.3 });
+  const loads = [new THREE.MeshStandardMaterial({ color: "#b3895a", roughness: 0.9 }), new THREE.MeshStandardMaterial({ color: "#c8b79a", roughness: 0.9 }), new THREE.MeshStandardMaterial({ color: "#8c8f94", roughness: 0.8 }), new THREE.MeshStandardMaterial({ color: "#d9dcdf", roughness: 0.6 })];
+  const pallet = new THREE.MeshStandardMaterial({ color: "#a0784e", roughness: 1 });
+  let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (const sgn of [-1, 1]) {
+    const zc = sgn * (face + D / 2);
+    for (let x = x0; x < x1; x += 2.7) {
+      if (x + 2.7 > gapAt && x < gapAt + gapW) continue; // cross-aisle
+      for (const ux of [x, x + 2.7]) for (const dz of [-D / 2, D / 2]) add(box(0.09, 9.2, 0.07), upM, ux, 4.6, zc + dz);
+      for (let lv = 0; lv < 5; lv++) {
+        const y = lv * 1.8;
+        if (lv > 0) for (const dz of [-D / 2, D / 2]) add(box(2.7, 0.12, 0.05), beamM, x + 1.35, y, zc + dz);
+        for (const px of [x + 0.7, x + 2.0]) if (rnd() < 0.82) { // two pallet positions per bay
+          const h = 0.6 + rnd() * 0.8;
+          add(box(1.0, 0.14, 1.0), pallet, px, y + 0.13, zc);
+          add(box(0.95, h, 0.95), loads[Math.floor(rnd() * loads.length)], px, y + 0.2 + h / 2, zc);
+        }
+      }
+      boxes.push({ id: "rack", rho: 0.5, min: [x, 0, zc - D / 2], max: [x + 2.7, 9.2, zc + D / 2] });
+    }
+  }
+  // high-bay LED lights over the aisle every 6 m
+  const lum = new THREE.MeshStandardMaterial({ color: "#f4f7fa", emissive: "#eef4ff", emissiveIntensity: 2.5 });
+  for (let x = x0 + 3; x < x1; x += 6) { add(new THREE.CylinderGeometry(0.35, 0.45, 0.25, 16), lum, x, 12, 0); lights.push(x); }
+  return { group: g, boxes, face, lights };
+}
+
+/**
+ * An autonomous pallet truck (2.2 × 1.0 m, mast 2.2 m; typical, assumed) carrying a loaded pallet on
+ * its forks; sensors on the mast top. Origin at the front of the load,
+ * on the floor, facing +x. A blue warning spot is projected on the floor ahead (illustrative).
+ */
+export function palletRobot() {
+  const g = new THREE.Group();
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  const body = new THREE.MeshStandardMaterial({ color: "#f2f2f0", roughness: 0.45 }), dark = new THREE.MeshStandardMaterial({ color: "#2a2d31", roughness: 0.6 });
+  const accent = new THREE.MeshStandardMaterial({ color: "#e0662a", roughness: 0.5 });
+  add(box(1.2, 0.14, 1.0), new THREE.MeshStandardMaterial({ color: "#a0784e", roughness: 1 }), -0.6, 0.17, 0); // pallet on the forks
+  add(box(1.15, 0.9, 0.95), new THREE.MeshStandardMaterial({ color: "#b3895a", roughness: 0.9 }), -0.6, 0.69, 0); // load
+  for (const z of [-0.3, 0.3]) add(box(1.25, 0.06, 0.16), dark, -0.62, 0.07, z); // forks
+  add(box(1.0, 1.1, 1.0), body, -1.75, 0.6, 0); // drive unit
+  add(box(1.02, 0.12, 1.02), accent, -1.75, 0.9, 0);
+  for (const z of [-0.43, 0.43]) add(box(0.08, 2.2, 0.08), dark, -1.22, 1.1, z); // mast
+  add(box(0.12, 0.12, 0.95), dark, -1.22, 2.2, 0);
+  add(new THREE.CylinderGeometry(0.06, 0.065, 0.09, 16), dark, -1.15, 2.31, 0); // LiDAR
+  add(box(0.05, 0.08, 0.14), dark, -1.15, 2.14, 0.25); // camera
+  add(box(0.03, 0.1, 0.12), dark, -1.14, 2.14, -0.25); // radar
+  const beacon = add(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 12), new THREE.MeshStandardMaterial({ color: "#ffb020", emissive: "#ffa000", emissiveIntensity: 3 }), -2.05, 1.25, 0);
+  const spot = new THREE.Mesh(new THREE.CircleGeometry(0.25, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#3a7bff", transparent: true, opacity: 0.85 }));
+  spot.position.set(3.0, 0.006, 0); g.add(spot); // blue warning spot on the floor ahead
+  const setTime = (t) => { beacon.material.emissiveIntensity = Math.floor(t * 2.5) % 2 ? 3 : 0.4; };
+  return { group: g, setTime, sensors: { lidar: [-1.15, 2.36], radar: [-1.14, 2.14] }, length: 2.25 };
+}

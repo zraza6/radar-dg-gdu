@@ -133,7 +133,7 @@ export const SCENARIOS = [
   { id: "harbour", world: "sea", vehicle: "ship", title: "Harbour at night", hard: "A kayak in a ferry’s path, in light rain.", target: "kayak", speed: 22, rain: 12, fog: 80, snow: 0, interf: 0, light: "night", band: "x",
     lesson: "Even at {speed} km/h the ferry needs about {stop} m to stop. Ship radars work in the 3 and 9 GHz bands; at 9 GHz (X-band) rain barely attenuates." },
   { id: "warehouse", world: "indoor", vehicle: "robot", title: "Dusty warehouse", hard: "A worker steps into a robot’s aisle through airborne dust.", target: "worker", speed: 8, rain: 0, fog: 30, snow: 0, interf: 0, light: "tunnel", dust: true,
-    lesson: "Dust is fog for light. LiDAR scanners and cameras lose range, while radar barely notices." },
+    lesson: "Dust is fog for light: here the LiDAR loses most of its range. Radar at millimetre wavelengths is not attenuated by it in this model." },
   { id: "rail", world: "rail", vehicle: "train", title: "Level crossing in snow", hard: "A car stalled on the tracks, with a train that needs about {stop} m to stop.", target: "stalled", speed: 100, rain: 0, fog: 55, snow: 4, interf: 0, light: "dusk",
     lesson: "The train needs about {stop} m to stop from {speed} km/h in snow, more than any onboard sensor sees. Some crossings have trackside obstacle detection that can warn the train; it is not modelled here." },
 ];

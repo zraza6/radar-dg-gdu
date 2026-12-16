@@ -136,6 +136,18 @@ function replan() {
   $("#foot").textContent = S.footnote();
   requestRender();
 }
+// sources: the scene's manifest, with titles and links resolved from the source register
+(async () => {
+  let reg = {};
+  try { reg = Object.fromEntries((await (await fetch("../../research/sources.json")).json()).sources.map((x) => [x.id, x])); } catch { /* register unavailable: ids are shown instead */ }
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const GROUP = { geometry: "Geometry", physics: "Physics", behaviour: "Behaviour", visual: "Drawing" };
+  $("#sources").innerHTML = Object.entries(S.sources || {}).map(([g, items]) => `<div class="src-group"><h3>${GROUP[g] || esc(g)}</h3><ul>${items.map((it) => {
+    const r = it.src ? reg[it.src] : null;
+    const ref = it.src ? `<span class="ref">${r ? `<a href="${esc(r.url)}" rel="noopener">${esc(r.title)}</a>${r.year ? ` (${r.year})` : ""}` : esc(it.src)}</span>` : "";
+    return `<li><span class="kind" data-k="${esc(it.kind)}">${esc(it.kind)}</span><span>${esc(it.what)}${ref}</span></li>`;
+  }).join("")}</ul></div>`).join("");
+})();
 // controls
 $("#play").addEventListener("click", () => setPlaying(!state.playing));
 $("#speed").addEventListener("change", (e) => (state.speed = +e.target.value));

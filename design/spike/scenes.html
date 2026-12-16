@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thirteen scenes — Seeing through the rain</title>
+<link rel="preload" href="../../brand/fonts/STRSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../directions/instrument.css">
+<style>
+  .board-head h1 { max-width: 14ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 28px; max-width: 1280px; margin: 0 auto; padding: 0; list-style: none; }
+  .card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--s1); transition: border-color 0.2s var(--out); }
+  .card:hover, .card:focus-within { border-color: var(--ink3); }
+  .card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--s2); }
+  .card .body { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; flex: 1; }
+  .card h2 { font-size: 22px; font-stretch: 88%; }
+  .card h2 a { color: inherit; text-decoration: none; }
+  .card h2 a::after { content: ""; position: absolute; inset: 0; } /* the whole card is the link target */
+  .card { position: relative; }
+  .card p { font-size: 15px; }
+  .facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 4px 18px; margin-top: auto; padding-top: 6px; font-size: 13px; color: var(--ink3); }
+  .facts b { display: block; font-size: 20px; font-weight: 480; color: var(--ink1); font-stretch: 75%; font-variant-numeric: tabular-nums; }
+  .facts .k::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--c); }
+  .meta { font-size: 12.5px; color: var(--ink3); }
+  .note { max-width: 1280px; margin: 56px auto 0; border-top: 1px solid var(--line); padding-top: 20px; }
+</style>
+</head>
+<body>
+<header class="board-head">
+  <p class="small">Seeing through the rain · scenes built in code</p>
+  <h1>Thirteen scenes</h1>
+  <p class="lead">Each scenario of the site as a 3D scene: to scale, animated on a timeline that comes from the model, with camera, LiDAR and radar ranges drawn where they end. Every value in a scene is listed as published, simulated or assumed.</p>
+</header>
+<ul class="grid" id="grid" aria-label="Scenes"></ul>
+<section class="note">
+  <p class="small">Ranges and stopping distances on the cards are computed in this page by the site's model (<code>docs/assets/js/physics.js</code>) for each scenario's default weather and speed; the scenes let you change them. Sensor ranges are a first-order link budget, not measurements. Braking values are assumed. Independent student project; not affiliated with any company.</p>
+</section>
+<script type="module" src="scenes.js"></script>
+</body>
+</html>

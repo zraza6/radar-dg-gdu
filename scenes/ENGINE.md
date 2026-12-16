@@ -26,6 +26,12 @@ enough: one scene module, one physics module, a small page script.
   real lamp lights moved to the lamps nearest the car, a low-beam spot light, an articulated
   pedestrian with a sinusoidal walk cycle; speed and braking-sensor choices (90 km/h with camera
   braking hits at 37 km/h, checked by hand and by test).
+- `scenes/warehouse.js` — dusty high-bay warehouse (library `warehouse()`, `palletRobot()`). Dust
+  is fog for light (visibility slider); radar has no dust term. The worker walks out of the
+  cross-aisle from t = 0 and stops in the path, so the picture matches the model's obstacle.
+- Index: `design/spike/scenes.html` (cards with thumbnails in `design/spike/thumbs/`, numbers from
+  physics.js). The stage page lists each scene's `sources` manifest, resolved from
+  `research/sources.json`.
 - `scenes/harbour.js` — ferry at night in 12 mm/h rain (library `harbour()`, `ferry()`, `kayak()`,
   `glow()`). The ship's own hull is a `self` box for the bow LiDAR; the water uses a low ground
   reflectivity (`groundRho`, assumed). At 22 km/h the ferry needs 66 m; braking on the camera

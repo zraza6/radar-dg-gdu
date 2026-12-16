@@ -103,8 +103,9 @@ export const fogDensity = (V) => Math.sqrt(3.912) / V;
 /**
  * Snowflakes: soft points falling at about 1 m/s with a slow sideways drift (illustrative; no
  * verified snow size or speed distribution yet). Closed form in time, fixed in the world.
+ * Options make it airborne dust too: a slower fall, another colour, less opacity, smaller points.
  */
-export function snowMesh(n, { box = [80, 16, 40], seed = 99 } = {}) {
+export function snowMesh(n, { box = [80, 16, 40], seed = 99, fall = 1, color = [0.95, 0.97, 1.0], alpha = 0.85, sizeK = 30, sway = 0.6 } = {}) {
   let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   const pos = new Float32Array(n * 3), spd = new Float32Array(n), ph = new Float32Array(n), size = new Float32Array(n);
   for (let i = 0; i < n; i++) { pos.set([rnd(), rnd(), rnd()], i * 3); spd[i] = 0.7 + 0.6 * rnd(); ph[i] = rnd() * 6.283; size[i] = 2 + 3 * rnd(); }
@@ -113,23 +114,23 @@ export function snowMesh(n, { box = [80, 16, 40], seed = 99 } = {}) {
   geo.setAttribute("aPhase", new THREE.BufferAttribute(ph, 1)); geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uTime: { value: 0 }, uCenter: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector3(...box) }, uCam: { value: new THREE.Vector3() } },
+    uniforms: { uTime: { value: 0 }, uCenter: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector3(...box) }, uCam: { value: new THREE.Vector3() }, uFall: { value: fall }, uColor: { value: new THREE.Vector3(...color) }, uAlpha: { value: alpha }, uSizeK: { value: sizeK }, uSway: { value: sway } },
     vertexShader: /* glsl */ `
       attribute float aSpeed; attribute float aPhase; attribute float aSize;
-      uniform float uTime; uniform vec3 uCenter, uSize, uCam; varying float vFade;
+      uniform float uTime, uFall, uSizeK, uSway; uniform vec3 uCenter, uSize, uCam; varying float vFade;
       void main() {
         vec3 p;
-        float drift = 0.6 * sin(0.8 * uTime + aPhase);
+        float drift = uSway * sin(0.8 * uTime + aPhase);
         p.x = uCenter.x + (fract(position.x - uCenter.x / uSize.x) - 0.5) * uSize.x + drift;
-        p.z = uCenter.z + (fract(position.z - uCenter.z / uSize.z) - 0.5) * uSize.z + 0.6 * cos(0.6 * uTime + aPhase);
-        p.y = mod(position.y * uSize.y - aSpeed * uTime, uSize.y);
+        p.z = uCenter.z + (fract(position.z - uCenter.z / uSize.z) - 0.5) * uSize.z + uSway * cos(0.6 * uTime + aPhase);
+        p.y = mod(position.y * uSize.y - uFall * aSpeed * uTime, uSize.y);
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         float d = length(p - uCam); vFade = exp(-d / 55.0);
-        gl_PointSize = min(aSize * 30.0 / max(d, 1.0) + 1.0, 9.0); // capped so flakes near the lens do not become blobs
+        gl_PointSize = min(aSize * uSizeK / max(d, 1.0) + 1.0, 9.0); // capped so flakes near the lens do not become blobs
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: /* glsl */ `varying float vFade;
-      void main() { vec2 c = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.15, length(c)); gl_FragColor = vec4(0.95, 0.97, 1.0, a * 0.85 * vFade); }`,
+    fragmentShader: /* glsl */ `varying float vFade; uniform vec3 uColor; uniform float uAlpha;
+      void main() { vec2 c = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.15, length(c)); gl_FragColor = vec4(uColor, a * uAlpha * vFade); }`,
   });
   const pts = new THREE.Points(geo, mat); pts.frustumCulled = false;
   pts.update = (t, camera) => {
