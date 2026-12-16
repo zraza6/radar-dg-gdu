@@ -18,7 +18,7 @@
   warehouse is excluded (dust is not liquid water).
 
 ### Added
-- Scenes: shared engine parts, fog scene, LiDAR returns, rounded car, generic stage page.
+- Scenes: night pedestrian scene (speed slider, camera-only braking case), shared engine parts, fog scene, LiDAR returns, rounded car, generic stage page.
 - Surface textures generated with Higgsfield (2.25 credits, approved by the owner), made seamless in post.
 - `CLAUDE.md`, `research/` (verified source register, validation notes), `design/DECISION.md`.
 - Tests: `test_sources.mjs`, `test_itu_p838.py`, `test_itu_p840.py`, `test_scene_texts.mjs`.

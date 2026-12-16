@@ -20,6 +20,11 @@ enough: one scene module, one physics module, a small page script.
   complex meshes.
 - `assets/library.js` — road, barrier, guard rail, gantry and a generic car, built in code at
   typical dimensions (`typical-dimensions` in the source register).
+- `scenes/night-pedestrian.js` — city street at night: buildings with windows drawn in code, six
+  real lamp lights moved to the lamps nearest the car, a low-beam spot light, an articulated
+  pedestrian with a sinusoidal walk cycle; speed and braking-sensor choices (90 km/h with camera
+  braking hits at 37 km/h, checked by hand and by test).
+- `scenes/fog.js` — country road in fog (see the screenshots in design/spike/shots).
 - `scenes/highway-rain.js` — the first scenario scene: `setParams`, `setTime(t)`, `labels(t)`,
   `views(t)`, `footnote()`, and a source manifest.
 

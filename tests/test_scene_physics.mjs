@@ -27,6 +27,10 @@ for (const s of SCENARIOS) {
     ok(JSON.stringify(planScenario(s, { hazard, brakeSensor }).events) === JSON.stringify(p.events), `${s.id}: not deterministic`);
   }
 }
+// a speed override changes the plan exactly like the closed form (night pedestrian at 90 km/h, camera braking)
+{ const s = SCENARIOS.find((x) => x.id === "night-pedestrian"), p = planScenario(s, { hazard: 60, brakeSensor: "camera", speed: 90 });
+  const st = stopping("car", 90, weatherOf(s)); ok(Math.abs(st.stop - 51.5625) < 1e-6, "car 90 km/h dry: 51.56 m");
+  ok(p.events.at(-1).id === "impact", "90 km/h with camera braking at night must hit the pedestrian"); }
 // worked example from the plan: car at 90 km/h on a wet road needs 0.5·25 + 25²/12 = 64.58 m
 const car = { ...SCENARIOS[0], speed: 90 };
 ok(Math.abs(stopping("car", 90, weatherOf(car)).stop - 64.583) < 0.01, "car 90 km/h wet: 64.58 m");

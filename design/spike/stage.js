@@ -80,10 +80,16 @@ function replan() {
   state.t = Math.min(state.t, S.plan.duration);
   for (const q of S.meta.params) if (!q.options) $(`#o-${q.key}`).textContent = q.display ? q.display(S.params[q.key]) : `${S.params[q.key]}${NB}${q.unit}`;
   $("#track").querySelectorAll(".marker").forEach((m) => m.remove());
+  let lastLabel = null;
   for (const e of S.plan.events) {
     const m = document.createElement("div"); m.className = "marker"; m.title = e.label; m.style.left = `${(e.t / S.plan.duration) * 100}%`;
     m.style.background = e.sensor && e.id.endsWith("detect") ? COL[e.sensor] : e.id === "stopped" ? "var(--ok)" : e.id === "impact" ? "var(--bad)" : "var(--ink2)";
-    if (e.id.endsWith("detect") || e.id === "stopped" || e.id === "impact") { const s = document.createElement("span"); s.textContent = e.id === "stopped" ? "Stopped" : e.id === "impact" ? "Impact" : NAME[e.sensor]; m.append(s); }
+    if (e.id.endsWith("detect") || e.id === "stopped" || e.id === "impact") {
+      const text = e.id === "stopped" ? "Stopped" : e.id === "impact" ? "Impact" : NAME[e.sensor], pos = e.t / S.plan.duration;
+      // events at (almost) the same moment share one label instead of overlapping
+      if (lastLabel && pos - lastLabel.pos < 0.06) lastLabel.el.textContent += `, ${text}`;
+      else { const sp = document.createElement("span"); sp.textContent = text; m.append(sp); lastLabel = { pos, el: sp }; }
+    }
     $("#track").append(m);
   }
   $("#ranges").innerHTML = ["camera", "lidar", "radar"].map((k) => `<div class="range-item"><span class="who"><span class="swatch" style="background:${COL[k]}"></span>${NAME[k]}</span><span class="readout">${S.plan.ranges[k].toFixed(1)}<span class="unit">m</span></span></div>`).join("");

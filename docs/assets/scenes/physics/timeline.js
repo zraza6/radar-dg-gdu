@@ -10,12 +10,13 @@ export const SENSORS = ["camera", "lidar", "radar"];
 /**
  * @param {object} s scenario from SCENARIOS
  * @param {object} opt { hazard: m (distance to the hazard at t = 0), brakeSensor: "radar"|"lidar"|"camera",
- *                       over: weather overrides, tail: s of scene time after the outcome }
+ *                       over: weather overrides, speed: km/h (default: the scenario's), tail: s after the outcome }
  */
 export function planScenario(s, opt = {}) {
   const hazard = opt.hazard ?? 180, brakeSensor = opt.brakeSensor ?? "radar", tail = opt.tail ?? 1;
-  const w = weatherOf(s, opt.over), r = ranges(w, s.target), st = stopping(s.vehicle, s.speed, w);
-  const v = s.speed / 3.6, a = st.a, lat = st.latency;
+  const speed = opt.speed ?? s.speed;
+  const w = weatherOf(s, opt.over), r = ranges(w, s.target), st = stopping(s.vehicle, speed, w);
+  const v = speed / 3.6, a = st.a, lat = st.latency;
 
   // cruise until braking; braking sensor detection always happens while cruising
   const tCruise = (R) => (R <= 0 ? null : Math.max(0, (hazard - R) / v));

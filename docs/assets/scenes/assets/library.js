@@ -168,3 +168,105 @@ export function countryRoad({ x0 = -60, x1 = 320, lane = 3.5, rain = 0, postEver
   g.add(cm, tm);
   return { group: g, posts };
 }
+
+/** facade texture drawn in code: a grid of windows, some lit (seeded); appearance only */
+function facadeTexture(seed, lit = 0.35) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d");
+  let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  g.fillStyle = "#1a1d22"; g.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const on = rnd() < lit; g.fillStyle = on ? (rnd() < 0.5 ? "#f3d9a0" : "#e8e1c8") : "#0c0e11";
+    g.fillRect(x * 32 + 7, y * 32 + 6, 18, 20);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+
+/**
+ * A city street at night along +x: two lanes (z ∈ [−lane, lane]), a parking lane and a kerbed
+ * pavement on each side, terraced buildings with lit windows, and street lamps every `lampEvery` m
+ * (typical spacing, assumed) whose light pools are drawn as soft discs on the ground.
+ * Returns the group and LiDAR boxes for the buildings and lamp posts.
+ */
+export function cityStreet({ x0 = -60, x1 = 260, lane = 3.5, parking = 2.2, pavement = 3, lampEvery = 30, seed = 11 } = {}) {
+  const g = new THREE.Group(), L = x1 - x0, cx = (x0 + x1) / 2, boxes = [];
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  const kerbZ = lane + parking;
+  add(new THREE.PlaneGeometry(L, 2 * kerbZ).rotateX(-Math.PI / 2), asphalt(0, L, 2 * kerbZ), cx, 0, 0);
+  const paveMat = new THREE.MeshStandardMaterial({ color: "#4a4e53", roughness: 0.9 });
+  const paint = new THREE.MeshStandardMaterial({ color: "#c9cdd2", roughness: 0.6 });
+  for (const sgn of [-1, 1]) {
+    add(box(L, 0.15, pavement), paveMat, cx, 0.075, sgn * (kerbZ + pavement / 2));
+    add(new THREE.PlaneGeometry(L, 0.12).rotateX(-Math.PI / 2), paint, cx, 0.005, sgn * lane); // parking line
+  }
+  const dash = new THREE.PlaneGeometry(3, 0.12).rotateX(-Math.PI / 2), n = Math.floor(L / 9), m4 = new THREE.Matrix4();
+  const dashes = new THREE.InstancedMesh(dash, paint, n);
+  for (let i = 0; i < n; i++) dashes.setMatrixAt(i, m4.makeTranslation(x0 + 1.5 + i * 9, 0.005, 0));
+  g.add(dashes);
+  // terraced buildings: 8–16 m wide, 7–15 m high, lit windows
+  let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (const sgn of [-1, 1]) {
+    let x = x0;
+    while (x < x1) {
+      const w = 8 + rnd() * 8, h = 7 + rnd() * 8, d = 10, zc = sgn * (kerbZ + pavement + d / 2);
+      const tex = facadeTexture(Math.floor(rnd() * 1e6)); tex.repeat.set(w / 8, h / 8);
+      const side = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: "#ffffff", emissiveIntensity: 0.28, roughness: 0.8 });
+      const plain = new THREE.MeshStandardMaterial({ color: "#16191d", roughness: 0.9 });
+      const mats = [plain, plain, plain, plain, plain, plain]; mats[sgn > 0 ? 5 : 4] = side; // street-facing face
+      const b = new THREE.Mesh(box(w - 0.3, h, d), mats); b.position.set(x + w / 2, h / 2, zc); g.add(b);
+      boxes.push({ id: "building", rho: 0.5, min: [x + 0.15, 0, zc - d / 2], max: [x + w - 0.15, h, zc + d / 2] });
+      x += w;
+    }
+  }
+  // street lamps: pole, head, and a soft light pool on the ground (additive disc, illustrative)
+  const poleMat = new THREE.MeshStandardMaterial({ color: "#3b4045", roughness: 0.6, metalness: 0.5 });
+  const headMat = new THREE.MeshStandardMaterial({ color: "#fff1d0", emissive: "#ffd9a0", emissiveIntensity: 3 });
+  const pc = document.createElement("canvas"); pc.width = pc.height = 128; const pg = pc.getContext("2d");
+  const grad = pg.createRadialGradient(64, 64, 0, 64, 64, 64); grad.addColorStop(0, "rgba(255,214,160,0.55)"); grad.addColorStop(1, "rgba(255,214,160,0)");
+  pg.fillStyle = grad; pg.fillRect(0, 0, 128, 128);
+  const poolMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const lamps = [];
+  for (let x = 0; x <= x1; x += lampEvery) for (const sgn of [-1, 1]) {
+    const z = sgn * (kerbZ + 0.5), xx = x + (sgn > 0 ? lampEvery / 2 : 0);
+    add(new THREE.CylinderGeometry(0.08, 0.1, 8, 8), poleMat, xx, 4, z);
+    add(box(0.5, 0.12, 0.25), headMat, xx, 8, z - sgn * 0.6);
+    add(new THREE.PlaneGeometry(16, 16).rotateX(-Math.PI / 2), poolMat, xx, 0.02, z - sgn * 2.5);
+    boxes.push({ id: "lamp", rho: 0.6, min: [xx - 0.1, 0, z - 0.1], max: [xx + 0.1, 8, z + 0.1] });
+    lamps.push([xx, z]);
+  }
+  return { group: g, boxes, kerbZ, lamps };
+}
+
+/**
+ * A pedestrian, 1.75 m tall (typical), built from capsules. setPose(phase) sets a simple walk
+ * cycle: hips ±25°, knees bend in the swing phase, arms swing in counter-phase (a sinusoidal
+ * approximation of measured gait curves; illustrative). Origin at the feet, facing +x.
+ */
+export function pedestrian({ cloth = "#23272c", skin = "#8a6b5a" } = {}) {
+  const g = new THREE.Group(), clothM = new THREE.MeshStandardMaterial({ color: cloth, roughness: 0.95 });
+  const skinM = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.8 });
+  const cap = (r, len, mat) => new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 10), mat);
+  const torso = cap(0.17, 0.42, clothM); torso.position.y = 1.22; g.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), skinM); head.position.y = 1.64; g.add(head);
+  const limb = (x, y, z, r, upper, lower, mat) => {
+    const hip = new THREE.Group(); hip.position.set(x, y, z); g.add(hip);
+    const a = cap(r, upper, mat); a.position.y = -upper / 2 - r; hip.add(a);
+    const knee = new THREE.Group(); knee.position.y = -upper - 2 * r; hip.add(knee);
+    const b = cap(r * 0.9, lower, mat); b.position.y = -lower / 2 - r; knee.add(b);
+    return { hip, knee };
+  };
+  const legs = [limb(0, 0.92, -0.1, 0.07, 0.3, 0.3, clothM), limb(0, 0.92, 0.1, 0.07, 0.3, 0.3, clothM)];
+  const arms = [limb(0, 1.45, -0.23, 0.05, 0.22, 0.2, clothM), limb(0, 1.45, 0.23, 0.05, 0.22, 0.2, clothM)];
+  const D = Math.PI / 180;
+  function setPose(phase) {
+    for (let i = 0; i < 2; i++) {
+      const p = phase * 2 * Math.PI + i * Math.PI;
+      legs[i].hip.rotation.z = 25 * D * Math.sin(p);
+      legs[i].knee.rotation.z = -35 * D * Math.max(0, Math.sin(p + Math.PI / 2));
+      arms[i].hip.rotation.z = -20 * D * Math.sin(p);
+      arms[i].knee.rotation.z = 15 * D;
+    }
+    torso.position.y = 1.22 + 0.02 * Math.cos(2 * phase * 2 * Math.PI); // vertical bob twice per cycle
+  }
+  setPose(0);
+  return { group: g, setPose };
+}
