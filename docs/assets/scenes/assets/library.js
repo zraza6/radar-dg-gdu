@@ -62,16 +62,41 @@ export function gantry(x, { span = 22, height = 6.5, zc = 0 } = {}) {
  * Returns the group plus handles for lights and wheels.
  */
 export function car({ color = "#9aa3ab", facing = 1 } = {}) {
-  const g = new THREE.Group(), body = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.5 });
-  const glass = new THREE.MeshStandardMaterial({ color: "#0e1318", roughness: 0.08, metalness: 0.2 });
-  const profile = (pts) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
-  const ext = (shape, depth, mat, z) => {
-    const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2, curveSegments: 6 });
-    geo.translate(0, 0, -depth / 2 + z); const m = new THREE.Mesh(geo, mat); g.add(m); return m;
+  const g = new THREE.Group(), paint = new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.55 });
+  const glass = new THREE.MeshStandardMaterial({ color: "#0b1015", roughness: 0.06, metalness: 0.3 });
+  const ext = (shape, depth, mat, bevel = 0.05) => {
+    const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 10 });
+    geo.translate(0, 0, -depth / 2); const m = new THREE.Mesh(geo, mat); g.add(m); return m;
   };
-  ext(profile([[-4.46, 0.3], [-4.48, 0.92], [-3.9, 1.0], [-1.25, 1.0], [-0.12, 0.8], [-0.03, 0.45], [-0.08, 0.3]]), 1.72, body, 0);
-  ext(profile([[-3.95, 0.98], [-3.55, 1.41], [-1.95, 1.43], [-1.28, 0.99]]), 1.5, glass, 0);
-  ext(profile([[-3.78, 1.3], [-3.5, 1.44], [-1.98, 1.46], [-1.75, 1.3]]), 1.56, body, 0); // roof
+  // side profile: rounded bumper and bonnet, raked windscreen, roof, hatch, and two wheel arches
+  const body = new THREE.Shape();
+  body.moveTo(-0.06, 0.3);
+  body.quadraticCurveTo(0.03, 0.5, -0.04, 0.68);
+  body.quadraticCurveTo(-0.1, 0.78, -0.35, 0.8);
+  body.quadraticCurveTo(-0.9, 0.86, -1.3, 0.97);
+  body.lineTo(-1.95, 1.4);
+  body.quadraticCurveTo(-2.75, 1.47, -3.55, 1.39);
+  body.lineTo(-4.18, 1.02);
+  body.quadraticCurveTo(-4.5, 0.97, -4.49, 0.72);
+  body.lineTo(-4.46, 0.34);
+  body.lineTo(-3.97, 0.3);
+  body.absarc(-3.55, 0.3, 0.4, Math.PI, 0, true); // rear wheel arch
+  body.lineTo(-1.34, 0.3);
+  body.absarc(-0.92, 0.3, 0.4, Math.PI, 0, true); // front wheel arch
+  body.lineTo(-0.06, 0.3);
+  ext(body, 1.66, paint);
+  // glass band: windscreen, side windows and hatch window, a hair outside the body so it reads
+  const glassShape = new THREE.Shape();
+  // the windscreen and hatch edges sit 1–2 cm outside the body line, so the glass shows from the front and back
+  glassShape.moveTo(-1.2917, 0.9825); glassShape.lineTo(-1.9417, 1.4125);
+  glassShape.quadraticCurveTo(-2.75, 1.41, -3.5576, 1.4029);
+  glassShape.lineTo(-4.1876, 1.0329); glassShape.lineTo(-1.2917, 0.9825);
+  ext(glassShape, 1.72, glass, 0.05); // same bevel as the body, so the 1.5 cm offset survives
+  // B-pillar and a darker lower trim line
+  const trim = new THREE.MeshStandardMaterial({ color: "#1a1e22", roughness: 0.7 });
+  const pillar = new THREE.Mesh(box(0.09, 0.36, 1.77), paint); pillar.position.set(-2.55, 1.2, 0); g.add(pillar);
+  const sill = new THREE.Mesh(box(2.0, 0.08, 1.78), trim); sill.position.set(-2.25, 0.36, 0); g.add(sill);
+  for (const z of [-0.93, 0.93]) { const mirror = new THREE.Mesh(box(0.18, 0.11, 0.1), paint); mirror.position.set(-1.45, 1.02, z); g.add(mirror); }
   const tyre = new THREE.MeshStandardMaterial({ color: "#121416", roughness: 0.9 }), rim = new THREE.MeshStandardMaterial({ color: "#a7afb6", roughness: 0.3, metalness: 0.8 });
   const wheels = [];
   for (const x of [-0.92, -3.55]) for (const z of [-0.8, 0.8]) {

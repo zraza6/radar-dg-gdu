@@ -31,7 +31,7 @@ enough: one scene module, one physics module, a small page script.
   and phone).
 
 **Open items for the next iteration:**
-- the car is recognisable but blocky; add bevelled panels, wheel arches and a window line;
+- the car now has a rounded profile, wheel arches, a continuous glass band and mirrors; next: wheel detail and lights that light the road at night;
 - the radar beam now fades along its length with brighter edges; still to try a lobe shape;
 - labels: leader lines when a label is pushed away from its anchor; phone short forms;
 - spray behind vehicles, wet-road reflections of lights, camera inset;
