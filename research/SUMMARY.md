@@ -14,6 +14,6 @@ _Last updated 2026-12-16._
 - **GitHub survey:** 80 queries, 1631 results, 64 evaluated, 157 triaged (`github_survey.md`);
   ranked plan in `improvement_plan.md`. Best real-data path: CARRADA (clear weather), then K-Radar.
 - **Weak points found:** the LiDAR 35 dB/km anchor (secondary source, fog/smoke references);
-  Goodin's coefficient units; Marshall–Palmer and Atlas verified bibliographically via Crossref; their coefficients are still to be read in the articles (publisher sites not reachable).
+  Goodin's coefficient units; Marshall–Palmer and Atlas verified bibliographically via Crossref; their coefficients confirmed in arXiv papers that quote them (2204.03151, 1901.02163; 2304.01477 for the fall speed). The originals have no open-access copy and the publishers block automated reads.
 - **Next:** remaining validations (official stopping table, WHO cross-check, FMCW conventions),
   website benchmarks, then P-02 (test-time adaptation) and P-03 (OOD).

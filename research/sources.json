@@ -411,7 +411,7 @@
       ],
       "kind": "published",
       "open_questions": [
-        "the original article was not read: journals.ametsoc.org refuses automated requests (CloudFront 'Request blocked'); the owner could download it through the UTCN library"
+        "the original article was not read: journals.ametsoc.org refuses automated requests and OpenAlex lists no open-access copy (oa_status closed)"
       ]
     },
     {
@@ -427,13 +427,13 @@
       "identifier": "Reviews of Geophysics 11(1):1-35, doi:10.1029/RG011i001p00001",
       "url": "https://doi.org/10.1029/RG011i001p00001",
       "accessed": "2026-12-16",
-      "verified_by": "Crossref API record (HTTP 200): title, authors, journal, volume, issue, pages and year match; the abstract is a review of Doppler measurement of rain and snow. The article text was not read: doi.org redirects to agupubs.onlinelibrary.wiley.com, not reachable from the cloud session.",
+      "verified_by": "Crossref API record (HTTP 200): title, authors, journal, volume, issue, pages and year match; the abstract is a review of Doppler measurement of rain and snow. The article text was not read: doi.org redirects to agupubs.onlinelibrary.wiley.com, not reachable from the cloud session. Fall-speed fit confirmed in a secondary source that attributes it to this paper: arXiv:2304.01477v1 (Ji, Wang, Hao, Floryan 2023), Eq. (9) 'VT = 9.65 -10.3exp(-600 D)' with D in metres (600 m^-1 = 0.6 mm^-1), citing refs 66 and 70, ref 70 being Atlas, Srivastava and Sekhon. OpenAlex lists no open-access copy of the original (oa_status closed).",
       "used_for": [
         "rain drop fall speed in the scenes: v(D) = 9.65 - 10.3 exp(-0.6 D) m/s, D in mm"
       ],
       "kind": "published",
       "open_questions": [
-        "the fit v(D) = 9.65 - 10.3 exp(-0.6 D) was not found in a readable source: agupubs.onlinelibrary.wiley.com requires a browser check; arXiv:2608.02364 (Dash et al. 2026) uses the same exponential fit and cites Atlas et al. 1973 but does not print the constants. Until confirmed, the site labels the fall-speed constants 'as commonly quoted'."
+        "the original article was not read (publisher site requires a browser check; no open-access copy). Only one secondary source with explicit attribution so far."
       ]
     },
     {
@@ -453,7 +453,7 @@
       ],
       "kind": "published",
       "open_questions": [
-        "record the author list from the arXiv record"
+        "author list to be copied from the arXiv record"
       ]
     },
     {
@@ -475,6 +475,26 @@
       "open_questions": [
         "record the author list from the arXiv record"
       ]
+    },
+    {
+      "id": "arxiv-2304.01477",
+      "type": "paper",
+      "title": "On droplet falling velocity",
+      "authors": [
+        "Wenjie Ji",
+        "Siyuan Wang",
+        "Jiguang Hao",
+        "J. M. Floryan"
+      ],
+      "year": 2023,
+      "identifier": "arXiv:2304.01477v1",
+      "url": "https://arxiv.org/abs/2304.01477",
+      "accessed": "2026-12-16",
+      "verified_by": "arXiv API metadata; read the v1 PDF: Eq. (9) VT = 9.65 - 10.3 exp(-600 D), attributed to refs 66 and 70 (ref 70: Atlas, Srivastava, Sekhon, Reviews of Geophysics 1973).",
+      "used_for": [
+        "secondary confirmation of the Atlas et al. fall-speed fit"
+      ],
+      "kind": "published"
     }
   ]
 }
