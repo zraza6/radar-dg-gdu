@@ -136,12 +136,18 @@ export function car({ color = "#9aa3ab", facing = 1 } = {}) {
  * the post positions (for LiDAR boxes). Post spacing of 10 m is closer than on real roads: it is
  * chosen so that visibility can be read off the scene (declared in the scene's sources).
  */
-export function countryRoad({ x0 = -60, x1 = 320, lane = 3.5, rain = 0, postEvery = 10, seed = 7 } = {}) {
+export function countryRoad({ x0 = -60, x1 = 320, lane = 3.5, rain = 0, postEvery = 10, seed = 7, snow = false } = {}) {
   const g = new THREE.Group(), L = x1 - x0, cx = (x0 + x1) / 2;
   const paint = new THREE.MeshStandardMaterial({ color: "#d9dde2", roughness: 0.6, emissive: "#2a2d31" });
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
-  add(new THREE.PlaneGeometry(L, 2 * lane + 1).rotateX(-Math.PI / 2), asphalt(rain, L, 2 * lane + 1), cx, 0, 0);
-  add(new THREE.PlaneGeometry(L, 120).rotateX(-Math.PI / 2), grassMat(L, 120), cx, -0.02, 0);
+  const roadMat = asphalt(rain, L, 2 * lane + 1); if (snow) roadMat.color.set("#c9ced3"); // slush-covered surface
+  add(new THREE.PlaneGeometry(L, 2 * lane + 1).rotateX(-Math.PI / 2), roadMat, cx, 0, 0);
+  const vergeMat = grassMat(L, 120); if (snow) { vergeMat.color.set("#ffffff"); vergeMat.emissive = new THREE.Color("#5d636b"); } // snow cover, texture faintly visible
+  add(new THREE.PlaneGeometry(L, 120).rotateX(-Math.PI / 2), vergeMat, cx, -0.02, 0);
+  if (snow) { // darker tyre tracks along the wheel paths of both lanes
+    const track = new THREE.MeshStandardMaterial({ color: "#2f3438", roughness: 0.5 });
+    for (const z of [lane / 2 - 0.8, lane / 2 + 0.8, -lane / 2 - 0.8, -lane / 2 + 0.8]) add(new THREE.PlaneGeometry(L, 0.35).rotateX(-Math.PI / 2), track, cx, 0.006, z);
+  }
   for (const z of [lane + 0.3, -lane - 0.3]) add(new THREE.PlaneGeometry(L, 0.12).rotateX(-Math.PI / 2), paint, cx, 0.005, z);
   const dash = new THREE.PlaneGeometry(3, 0.12).rotateX(-Math.PI / 2), n = Math.floor(L / 12), mat4 = new THREE.Matrix4();
   const dashes = new THREE.InstancedMesh(dash, paint, n);
@@ -158,7 +164,7 @@ export function countryRoad({ x0 = -60, x1 = 320, lane = 3.5, rain = 0, postEver
   // trees: seeded positions beyond the verges, conical crowns on trunks
   let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   const crown = new THREE.ConeGeometry(1.6, 6, 7), trunk = new THREE.CylinderGeometry(0.18, 0.25, 2, 6);
-  const nT = Math.floor(L / 6), cm = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ color: "#1f3324", roughness: 1 }), nT);
+  const nT = Math.floor(L / (snow ? 3 : 6)), cm = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ color: snow ? "#5b6b62" : "#1f3324", roughness: 1 }), nT);
   const tm = new THREE.InstancedMesh(trunk, new THREE.MeshStandardMaterial({ map: texture("bark", 1, 2), color: "#c9c2bb", roughness: 1 }), nT);
   for (let i = 0; i < nT; i++) {
     const side = rnd() < 0.5 ? -1 : 1, x = x0 + rnd() * L, z = side * (lane + 7 + rnd() * 30), k = 0.7 + rnd() * 0.7;
@@ -287,4 +293,45 @@ export function van({ color = "#d7dadd" } = {}) {
   const tyre = new THREE.MeshStandardMaterial({ color: "#121416", roughness: 0.9 });
   for (const x of [-0.9, -4.1]) for (const z of [-0.85, 0.85]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.24, 24).rotateX(Math.PI / 2), tyre); w.position.set(x, 0.35, z); g.add(w); }
   return { group: g, length: 5.2, width: 2.0, height: 2.2 };
+}
+
+/**
+ * A cyclist on a bicycle (1.8 m long, wheels 0.7 m; typical). setPose(phase) turns the wheels and
+ * cranks; the legs follow the pedals. Origin at the rear wheel's contact point, facing +x.
+ * The rear light is emissive (illustrative).
+ */
+export function cyclist({ jacket = "#2e5b8a" } = {}) {
+  const g = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: "#2b2f33", roughness: 0.4, metalness: 0.7 });
+  const tyre = new THREE.MeshStandardMaterial({ color: "#111315", roughness: 0.9 });
+  const cloth = new THREE.MeshStandardMaterial({ color: jacket, roughness: 0.9 }), dark = new THREE.MeshStandardMaterial({ color: "#1d2024", roughness: 0.95 });
+  const wheel = (x) => { const w = new THREE.Group(); w.add(new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.025, 8, 32), tyre));
+    for (let i = 0; i < 8; i++) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.64, 4), steel); sp.rotation.z = (i * Math.PI) / 8; w.add(sp); }
+    w.position.set(x, 0.35, 0); g.add(w); return w; };
+  const rear = wheel(0.35), front = wheel(1.45);
+  const tube = (a, b, r = 0.018) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 6), steel);
+    m.userData.len = A.distanceTo(B); m.position.copy(A).lerp(B, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); g.add(m); return m; };
+  tube([0.35, 0.35, 0], [0.8, 0.38, 0]); tube([0.8, 0.38, 0], [0.62, 0.9, 0]); tube([0.62, 0.9, 0], [1.25, 0.88, 0]); tube([1.25, 0.88, 0], [0.8, 0.38, 0]);
+  tube([0.35, 0.35, 0], [0.62, 0.9, 0]); tube([1.25, 0.88, 0], [1.45, 0.35, 0]); tube([1.25, 0.88, 0], [1.2, 1.05, 0]); tube([1.2, 1.05, -0.25], [1.2, 1.05, 0.25]);
+  const crank = new THREE.Group(); crank.position.set(0.8, 0.38, 0); g.add(crank);
+  // rider: torso leaning forward, head, arms to the bars
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.45, 4, 10), cloth); torso.position.set(0.85, 1.28, 0); torso.rotation.z = -0.75; g.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), dark); head.position.set(1.1, 1.62, 0); g.add(head);
+  for (const z of [-0.2, 0.2]) tube([0.95, 1.45, z], [1.2, 1.05, z * 1.1], 0.04).material = cloth;
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 0.08), new THREE.MeshStandardMaterial({ color: "#ff2a2a", emissive: "#ff2a2a", emissiveIntensity: 3 })); lamp.position.set(0.12, 0.85, 0); g.add(lamp);
+  const legs = [-0.12, 0.12].map((z) => ({ thigh: tube([0.62, 0.95, z], [0.75, 0.6, z], 0.06), shin: tube([0.75, 0.6, z], [0.8, 0.25, z], 0.05), z }));
+  legs.forEach((l) => { l.thigh.material = dark; l.shin.material = dark; });
+  const hip = new THREE.Vector3(0.62, 0.95, 0), Lt = 0.45, Ls = 0.45;
+  function setPose(phase) {
+    const a = phase * 2 * Math.PI; rear.rotation.z = front.rotation.z = -a * 2.8; // wheel turns 2.8 times per crank turn (gear ratio, assumed)
+    crank.rotation.z = -a;
+    legs.forEach((l, i) => {
+      const ang = -a + i * Math.PI, foot = new THREE.Vector3(0.8 + 0.17 * Math.cos(ang), 0.38 + 0.17 * Math.sin(ang), l.z);
+      const h = hip.clone().setZ(l.z), d = Math.min(h.distanceTo(foot), Lt + Ls - 1e-3);
+      const mid = h.clone().lerp(foot, 0.5), dir = foot.clone().sub(h).normalize(), off = Math.sqrt(Math.max(0, Lt * Lt - (d / 2) ** 2));
+      const knee = mid.add(new THREE.Vector3(dir.y, -dir.x, 0).multiplyScalar(-off)); // knee bends forward (two-bone solve)
+      for (const [m, A, B] of [[l.thigh, h, knee], [l.shin, knee, foot]]) { m.position.copy(A).lerp(B, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); m.scale.y = A.distanceTo(B) / m.userData.len; }
+    });
+  }
+  setPose(0);
+  return { group: g, setPose, length: 1.8 };
 }

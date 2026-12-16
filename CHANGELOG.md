@@ -21,7 +21,7 @@
   LiDAR). That multipath effect has no verified source; it is now an opt-in hypothesis in the scene.
 
 ### Added
-- Scenes: occluded child scene (hidden area computed from the windscreen, multipath as hypothesis), night pedestrian scene (speed slider, camera-only braking case), shared engine parts, fog scene, LiDAR returns, rounded car, generic stage page.
+- Scenes: snowstorm scene with a cyclist (moving-hazard timeline, snowflakes, pedalling cyclist), occluded child scene (hidden area computed from the windscreen, multipath as hypothesis), night pedestrian scene (speed slider, camera-only braking case), shared engine parts, fog scene, LiDAR returns, rounded car, generic stage page.
 - Surface textures generated with Higgsfield (2.25 credits, approved by the owner), made seamless in post.
 - `CLAUDE.md`, `research/` (verified source register, validation notes), `design/DECISION.md`.
 - Tests: `test_sources.mjs`, `test_itu_p838.py`, `test_itu_p840.py`, `test_scene_texts.mjs`.

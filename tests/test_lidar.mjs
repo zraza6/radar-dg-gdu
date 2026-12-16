@@ -12,6 +12,11 @@ for (const rain of [0, 10, 25, 40, 80]) {
   ok(near.hits.car === 1, `rain ${rain}: no return at ${(R - 0.5).toFixed(1)} m (range ${R.toFixed(1)} m)`);
   ok(!far.hits.car, `rain ${rain}: return beyond the range at ${(R + 0.5).toFixed(1)} m`);
 }
+// snow: the scan uses the same stand-in as ranges() (cyclist in the snow scenario)
+{ const s = SCENARIOS.find((x) => x.id === "snow"), w = weatherOf(s), R = ranges(w, "cyclist").lidar, weather = lidarWeather(0, w.fog, w.snow);
+  const box = (d) => [{ id: "c", rho: 1, min: [d, -0.5, -0.3], max: [d + 1.8, 0.5, 0.3] }];
+  ok(scan(one, [0, 0, 0], box(R - 0.5), { target: "cyclist", weather, rain: 0, frame: 0 }).hits.c === 1, "snow: no return inside the range");
+  ok(!scan(one, [0, 0, 0], box(R + 0.5), { target: "cyclist", weather, rain: 0, frame: 0 }).hits.c, "snow: return beyond the range"); }
 const pat = pattern(), weather = lidarWeather(40), boxes = [{ id: "car", rho: 1, min: [30, 0, -1], max: [34.5, 1.45, 1] }];
 const a = scan(pat, [0, 1.75, 0], boxes, { target: "car", weather, rain: 40, frame: 3 }), b = scan(pat, [0, 1.75, 0], boxes, { target: "car", weather, rain: 40, frame: 3 });
 ok(a.n === b.n && a.points.every((v, i) => v === b.points[i]), "scan not deterministic");

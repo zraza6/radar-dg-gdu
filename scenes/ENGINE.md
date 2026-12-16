@@ -5,6 +5,8 @@ the GitHub survey (it needs React and a build step). The spike shows that the pl
 enough: one scene module, one physics module, a small page script.
 
 **Structure (in `docs/assets/scenes/`):**
+- `physics/timeline.js` also plans a hazard moving ahead (cyclist): closest approach when the car
+  has slowed to its speed, impact as closing speed; tested against the relative-motion formula.
 - `physics/timeline.js` — when each sensor detects, when braking starts, stop or impact.
   Closed-form motion, so any time t is exact. Tested against the braking formula
   (`tests/test_scene_physics.mjs`: 13 scenarios × 5 distances × 3 braking sensors).

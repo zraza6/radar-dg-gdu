@@ -21,10 +21,10 @@ export function pattern({ channels = 32, vMin = -16, vMax = 15, hFov = 120, hSte
   return { dirs: new Float32Array(rays), count: rays.length / 3, channels, cols, hStep };
 }
 
-/** two-way extinction terms for the weather (same model as physics.js ranges()) */
-export function lidarWeather(rain, fogSlider = 100) {
+/** two-way extinction terms for the weather (same model as physics.js ranges(); snow is its illustrative stand-in) */
+export function lidarWeather(rain, fogSlider = 100, snow = 0) {
   const V = fogVis(fogSlider);
-  return { gamma: gLidarRain(rain) + (V < 10000 ? kimDbPerKm(V) : 0), window: 3 * (1 - Math.exp(-rain / 10)) };
+  return { gamma: gLidarRain(rain) + 3 * gLidarRain(snow) + (V < 10000 ? kimDbPerKm(V) : 0), window: 3 * (1 - Math.exp(-(rain + 3 * snow) / 10)) };
 }
 
 // slab test: distance along the ray to an axis-aligned box and the axis of the face entered

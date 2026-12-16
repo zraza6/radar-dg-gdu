@@ -31,6 +31,22 @@ for (const s of SCENARIOS) {
 { const s = SCENARIOS.find((x) => x.id === "night-pedestrian"), p = planScenario(s, { hazard: 60, brakeSensor: "camera", speed: 90 });
   const st = stopping("car", 90, weatherOf(s)); ok(Math.abs(st.stop - 51.5625) < 1e-6, "car 90 km/h dry: 51.56 m");
   ok(p.events.at(-1).id === "impact", "90 km/h with camera braking at night must hit the pedestrian"); }
+// moving hazard: closest approach and impact agree with the relative-motion closed form
+{ const s = SCENARIOS.find((x) => x.id === "snow"), vh = 5, v = 70 / 3.6;
+  const st = stopping("car", 70, weatherOf(s));
+  for (const H of [40, 80, 110, 160]) for (const brakeSensor of ["radar", "lidar", "camera"]) {
+    const p = planScenario(s, { hazard: H, hazardSpeed: vh, brakeSensor });
+    const d = p.events.find((e) => e.id === "decision"); if (!d) continue;
+    const g0 = p.gap(d.t), dr = (v - vh) * st.latency, closeIn = dr + (v - vh) ** 2 / (2 * st.a); // distance closed until speeds match
+    const end = p.events.at(-1);
+    if (g0 > closeIn) ok(end.id === "stopped" && Math.abs(end.gap - (g0 - closeIn)) < 0.01, `snow H=${H} ${brakeSensor}: closest gap ${end.gap} vs ${g0 - closeIn}`);
+    else { const vrel = Math.sqrt(Math.max(0, (v - vh) ** 2 - 2 * st.a * Math.max(g0 - dr, 0))) * 3.6;
+      ok(end.id === "impact" && Math.abs(end.speedKmh - vrel) < 0.1, `snow H=${H} ${brakeSensor}: impact ${end.speedKmh} vs ${vrel}`); }
+  }
+  // vh → 0 gives the static result
+  const a = planScenario(s, { hazard: 120, hazardSpeed: 1e-9 }), b = planScenario(s, { hazard: 120 });
+  ok(Math.abs(a.x(a.events.at(-1).t) - b.x(b.events.at(-1).t)) < 0.01, "moving planner must reduce to the static one");
+}
 // worked example from the plan: car at 90 km/h on a wet road needs 0.5·25 + 25²/12 = 64.58 m
 const car = { ...SCENARIOS[0], speed: 90 };
 ok(Math.abs(stopping("car", 90, weatherOf(car)).stop - 64.583) < 0.01, "car 90 km/h wet: 64.58 m");

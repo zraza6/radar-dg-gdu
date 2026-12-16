@@ -80,8 +80,8 @@ export function lidarCloud(scene) {
   const COL = [new THREE.Color("#7a4a3d"), new THREE.Color(SENSOR_COLOR.lidar), new THREE.Color("#ffe1d6")]; // ground, objects, rain returns
   let info = { hits: {}, n: 0 };
   return {
-    update(origin, boxes, { target, rain = 0, fog = 100, frame = 0, maxRange = 250 }) {
-      const sc = scan(pat, origin, boxes, { target, weather: lidarWeather(rain, fog), rain, frame, maxRange });
+    update(origin, boxes, { target, rain = 0, fog = 100, snow = 0, frame = 0, maxRange = 250 }) {
+      const sc = scan(pat, origin, boxes, { target, weather: lidarWeather(rain, fog, snow), rain: rain + 3 * snow, frame, maxRange }); // near-range returns from flakes use the same illustrative rate
       geo.attributes.position.array.set(sc.points.subarray(0, sc.n * 3));
       const col = geo.attributes.color.array;
       for (let i = 0; i < sc.n; i++) { const c = COL[sc.kind[i]]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
@@ -99,3 +99,42 @@ export const carBox = (xf, z, dir, id, rho = 1) => dir > 0
 
 /** FogExp2 density matched to 2 % contrast at the visibility V (m): exp(−(d·V)²) = 0.02 */
 export const fogDensity = (V) => Math.sqrt(3.912) / V;
+
+/**
+ * Snowflakes: soft points falling at about 1 m/s with a slow sideways drift (illustrative; no
+ * verified snow size or speed distribution yet). Closed form in time, fixed in the world.
+ */
+export function snowMesh(n, { box = [80, 16, 40], seed = 99 } = {}) {
+  let s = seed; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const pos = new Float32Array(n * 3), spd = new Float32Array(n), ph = new Float32Array(n), size = new Float32Array(n);
+  for (let i = 0; i < n; i++) { pos.set([rnd(), rnd(), rnd()], i * 3); spd[i] = 0.7 + 0.6 * rnd(); ph[i] = rnd() * 6.283; size[i] = 2 + 3 * rnd(); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("aSpeed", new THREE.BufferAttribute(spd, 1));
+  geo.setAttribute("aPhase", new THREE.BufferAttribute(ph, 1)); geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uTime: { value: 0 }, uCenter: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector3(...box) }, uCam: { value: new THREE.Vector3() } },
+    vertexShader: /* glsl */ `
+      attribute float aSpeed; attribute float aPhase; attribute float aSize;
+      uniform float uTime; uniform vec3 uCenter, uSize, uCam; varying float vFade;
+      void main() {
+        vec3 p;
+        float drift = 0.6 * sin(0.8 * uTime + aPhase);
+        p.x = uCenter.x + (fract(position.x - uCenter.x / uSize.x) - 0.5) * uSize.x + drift;
+        p.z = uCenter.z + (fract(position.z - uCenter.z / uSize.z) - 0.5) * uSize.z + 0.6 * cos(0.6 * uTime + aPhase);
+        p.y = mod(position.y * uSize.y - aSpeed * uTime, uSize.y);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float d = length(p - uCam); vFade = exp(-d / 55.0);
+        gl_PointSize = min(aSize * 30.0 / max(d, 1.0) + 1.0, 9.0); // capped so flakes near the lens do not become blobs
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `varying float vFade;
+      void main() { vec2 c = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.15, length(c)); gl_FragColor = vec4(0.95, 0.97, 1.0, a * 0.85 * vFade); }`,
+  });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false;
+  pts.update = (t, camera) => {
+    mat.uniforms.uTime.value = t;
+    if (camera) { mat.uniforms.uCam.value.copy(camera.position); const f = new THREE.Vector3(); camera.getWorldDirection(f); mat.uniforms.uCenter.value.copy(camera.position).addScaledVector(f, 30); }
+  };
+  return pts;
+}
