@@ -30,13 +30,15 @@ A single-page site, designed phone first, that tells the project as a story: pro
 | Section | What you can do |
 |---|---|
 | **Hero** | A night street through a rainy windshield. One radar sweep clears the glass and marks the pedestrian. On desktop the rain builds as you scroll and a readout shows camera, LiDAR and radar range shrinking. |
-| **Scenarios** | 13 cases on roads, in the air, at sea, indoors and on rails. Open one to change the weather and see each sensor's range against the stopping distance of that machine. |
-| **How a radar sees** | Chirp → range-Doppler map (real simulator output) → network, as a pinned three-step explainer. |
+| **Scenarios** | 13 cases on roads, in the air, at sea, indoors and on rails, each shown as a 3D diorama. Open one and **turn the scene with a finger**: rain, snow, fog, night, low sun and dust are drawn live on the 3D model as you change the weather, and the bars show each sensor's range against the stopping distance of that machine. "Good conditions" shows the favourable case. (12 scenes have a 3D model; the drone scene keeps its photo.) |
+| **How a radar sees** | The radar module as a 3D model you can turn ("Turn it in 3D"), then chirp → range-Doppler map (real simulator output) → network, as a pinned three-step explainer. |
 | **Lab** | The repo's simulator ported to JavaScript and the **two trained CNNs, int8, running in the browser**. Pick a target and a domain, press Run, compare the standard and the physics-trained model. |
 | **CFAR** | Cell-averaging, greatest-of and ordered-statistic CFAR on a range profile with close targets and a clutter edge. |
 | **Results** | The leave-one-domain-out numbers, read from `results/` at build time, with data table, confusion matrices and GDU gate usage. |
 | **Physics** | Range and braking in rain and fog: the link budget of `scripts/sensor_weather.py` as an instrument. |
 | **Beyond** | Vital signs from radar phase at 24, 60 and 77 GHz. |
+
+**3D scenes.** The dioramas and 3D models are generated (Higgsfield: image, then image-to-3D) and are illustrations, not measurements; the weather on them follows the same first-order model as the bars. `scripts/models.json` lists every model, its first view and any generation that was not used.
 
 **Design system.** `brand/tokens.json` is the single source for colours, the two self-hosted variable fonts
 (Anybody, Instrument Sans), type scale, spacing, continuous (squircle) corner radii, shadows and motion curves.
@@ -180,6 +182,9 @@ brand/tokens.json        design tokens shared by the site and the video (+ brand
 docs/index.html          the website (GitHub Pages: Settings → Pages → main /docs)
 docs/assets/js/          site modules: hero, scenarios, lab, CFAR, results, physics, tour
 docs/assets/radar.js     JS port of the simulator + int8 CNN inference
+docs/assets/js/viewer3d.js  3D viewer (three.js, vendored, loaded on demand) with weather drawn in code
+docs/assets/models/      3D scenes and the sensor as GLB (generated, then shrunk by scripts/build_models.mjs)
+docs/assets/promo*.mp4   60-second promo film, 16:9 and 9:16 (Remotion project in video/)
 docs/assets/models.js    the two trained networks (BatchNorm folded, int8)
 results/                 raw JSON per run: accuracies, confusion matrices, gate usage
 tests/                   physics and simulator sanity checks
