@@ -13,6 +13,11 @@
   dry-road distance, not three times), harbour (66 m at 22 km/h, not "hundreds of metres"),
   tunnel (mitigation recovers about half the lost range, not "most"), fog (61 m of visibility).
 
+- Radar now loses range in fog (ITU-R P.840-9 with a visibility-to-water-content law through the
+  recommendation's two typical points; assumed). Fog scenario: radar 250.0 m → 241.7 m. The dusty
+  warehouse is excluded (dust is not liquid water).
+
 ### Added
 - `CLAUDE.md`, `research/` (verified source register, validation notes), `design/DECISION.md`.
-- Tests: `test_sources.mjs`, `test_itu_p838.py`, `test_scene_texts.mjs`.
+- Tests: `test_sources.mjs`, `test_itu_p838.py`, `test_itu_p840.py`, `test_scene_texts.mjs`.
+- Research: GitHub survey (`research/github_survey.md`) and ranked improvement plan.

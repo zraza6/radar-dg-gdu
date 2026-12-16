@@ -71,4 +71,5 @@ New values with the fixes:
 
 Still open (not number errors, but claims to check in research): "Radar can partly see under parked
 cars through multipath" (occluded child) needs a verified source or a "hypothesis" label; the radar
-range in fog equals the clear-air range because the model has no ITU-R P.840 fog term yet.
+range in fog equalled the clear-air range; fixed on 2026-12-16 with an ITU-R P.840-9 term (see
+`research/validation/itu_p840.md`).

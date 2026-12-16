@@ -6,7 +6,7 @@ L a week or more. Status: proposed unless marked. Every repository named here wa
 
 | # | Proposal | Builds on | Effort | Value | Status |
 |---|---|---|---|---|---|
-| P-01 | Independent propagation check and the missing fog and gas terms at 77 GHz | ITU-Rpy (MIT) | S | high | in progress |
+| P-01 | Independent propagation check and the missing fog and gas terms at 77 GHz | ITU-Rpy (MIT) | S | high | done 2026-12-16 |
 | P-02 | Test-time BatchNorm adaptation and TENT on the unseen domains | test-time-adaptation (MIT) | S | high | proposed |
 | P-03 | OOD score: "is this patch from weather the model never saw?" (AUROC, FPR95) | pytorch-ood (Apache-2.0), OpenOOD protocol | S–M | high | proposed |
 | P-04 | DomainBed-style baselines: CORAL, MMD, GroupDRO, IRM, VREx, MixStyle | DomainBed, Dassl (MIT) | M | high | proposed |

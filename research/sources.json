@@ -277,6 +277,81 @@
         "all accuracy numbers"
       ],
       "kind": "simulated"
+    },
+    {
+      "id": "itu-p840-9",
+      "type": "standard",
+      "title": "Attenuation due to clouds and fog",
+      "authors": [
+        "ITU-R"
+      ],
+      "publisher": "International Telecommunication Union, Radiocommunication Sector",
+      "year": 2023,
+      "identifier": "Recommendation ITU-R P.840-9 (08/2023)",
+      "url": "https://www.itu.int/rec/R-REC-P.840/en",
+      "accessed": "2026-12-16",
+      "verified_by": "Fetched the recommendation page (versions -1 to -9 listed) and the P.840-9 PDF. Annex 1 eq. (1)-(10) implemented in tests/test_itu_p840.py; §1 typical liquid water densities read.",
+      "used_for": [
+        "radar fog attenuation at 77 GHz and 9 GHz"
+      ],
+      "quote_or_value": "0.05 g/m3 for medium fog (visibility ~300 m), 0.5 g/m3 for thick fog (~50 m); K_l(77 GHz, 10 C) = 3.147 (dB/km)/(g/m3)",
+      "licence_note": "cite; do not copy tables",
+      "kind": "measured"
+    },
+    {
+      "id": "itu-p676",
+      "type": "standard",
+      "title": "Attenuation by atmospheric gases and related effects",
+      "authors": [
+        "ITU-R"
+      ],
+      "publisher": "International Telecommunication Union, Radiocommunication Sector",
+      "year": null,
+      "identifier": "Recommendation ITU-R P.676 (version as implemented by ITU-Rpy 0.4.0: P.676-12)",
+      "url": "https://www.itu.int/rec/R-REC-P.676/en",
+      "accessed": "2026-12-16",
+      "verified_by": "Value computed with ITU-Rpy 0.4.0 (P.676-12): 0.35 dB/km at 77 GHz, 1013.25 hPa, 15 C, 7.5 g/m3. The recommendation page itself was not opened in this session.",
+      "used_for": [
+        "statement that gas absorption is negligible at automotive ranges"
+      ],
+      "kind": "measured",
+      "open_questions": [
+        "open the P.676 recommendation page and confirm the current version"
+      ]
+    },
+    {
+      "id": "itu-rpy",
+      "type": "code",
+      "title": "ITU-Rpy: Python implementation of ITU-R P. recommendations",
+      "authors": [
+        "Inigo del Portillo"
+      ],
+      "year": 2026,
+      "identifier": "ITU-Rpy 0.4.0 (PyPI itur), MIT licence",
+      "url": "https://github.com/inigodelportillo/ITU-Rpy",
+      "accessed": "2026-12-16",
+      "verified_by": "Installed from PyPI; README shows the MIT licence; outputs compared with our own implementations (tests/test_itu_p838.py, test_itu_p840.py).",
+      "used_for": [
+        "independent cross-check of rain, fog and gas attenuation"
+      ],
+      "kind": "measured"
+    },
+    {
+      "id": "assumption-fog-lwc",
+      "type": "assumption",
+      "title": "Liquid water density of fog from visibility",
+      "authors": [
+        "this project"
+      ],
+      "year": 2026,
+      "identifier": "physics.js fogLwc()",
+      "url": "https://github.com/zraza6/radar-dg-gdu/blob/v2/docs/assets/js/physics.js",
+      "accessed": "2026-12-16",
+      "verified_by": "Power law rho = 0.05 (V/300 m)^(-1.285) g/m3 through the two typical points of ITU-R P.840-9, capped at 1 g/m3. Reason: the recommendation gives only these two points; a power law is the simplest monotonic link.",
+      "used_for": [
+        "radar fog attenuation in the scenes"
+      ],
+      "kind": "assumed"
     }
   ]
 }

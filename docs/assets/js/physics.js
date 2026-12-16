@@ -19,11 +19,20 @@ function solveRange(z0, f) {
 }
 const fogOn = (V) => V < 10000;
 
+// ---- radar in fog: ITU-R P.840-9, gamma = K_l(f, T) * rho_l (Rayleigh, valid below 200 GHz).
+// K_l at 10 °C from eq. (2)-(10): 77 GHz 3.147, 9 GHz 0.0556 (dB/km)/(g/m³); tests/test_itu_p840.py.
+// Liquid water density from visibility: power law through the recommendation's two typical points
+// (0.05 g/m³ at ~300 m, 0.5 g/m³ at ~50 m), capped at 1 g/m³. The power law itself is assumed.
+export const K_FOG = { "77": 3.147, x: 0.0556 };
+export const fogLwc = (Vm) => (Vm >= 10000 ? 0 : Math.min(1, 0.05 * Math.pow(Vm / 300, -Math.log(10) / Math.log(6))));
+export const gRadarFog = (Vm, band = "77") => K_FOG[band] * fogLwc(Vm);
+
 // ---- link budget of scripts/sensor_weather.py (both sensors 150 m in clear weather)
 export const Z0 = 150;
 export function linkBudget(rain, fogSlider = 100) {
   const V = fogVis(fogSlider);
-  const radar = rain > 0 ? solveRange(Z0, (z) => 40 * Math.log10(Z0 / z) - 2 * gRadar(rain) * z / 1000) : Z0;
+  const gR = gRadar(rain) + gRadarFog(V);
+  const radar = gR > 0 ? solveRange(Z0, (z) => 40 * Math.log10(Z0 / z) - 2 * gR * z / 1000) : Z0;
   const gl = gLidarRain(rain) + (fogOn(V) ? kimDbPerKm(V) : 0), win = 3 * (1 - Math.exp(-rain / 10));
   const lidar = gl > 0 ? solveRange(Z0, (z) => 20 * Math.log10(Z0 / z) - 2 * gl * z / 1000 - win) : Z0;
   // camera: limited by meteorological visibility (rain and fog combined), illustrative
@@ -48,7 +57,9 @@ export const TARGETS = {
 
 export function ranges(w, tk) {
   const t = TARGETS[tk], V = fogVis(w.fog);
-  const gR = w.band === "x" ? gRadarX(w.rain) + gRadarX(w.snow) : gRadar(w.rain) + gRadar(w.snow);
+  const band = w.band === "x" ? "x" : "77";
+  const gFog = w.dust ? 0 : gRadarFog(V, band); // dust is not liquid water: no P.840 term
+  const gR = (band === "x" ? gRadarX(w.rain) + gRadarX(w.snow) : gRadar(w.rain) + gRadar(w.snow)) + gFog;
   // w.interf is the interference-to-noise ratio in dB (0 = no interfering radars). The loss is
   // the rise of the noise floor, 10·log10(1 + 10^(I/10)); mitigation removes 12 dB (assumed).
   // Without interference there is no loss (not 10·log10(2) = 3 dB).
@@ -112,14 +123,14 @@ export const SCENARIOS = [
     lesson: "The camera loses thin cables in fog and LiDAR gets few points off a 2 cm wire. A radar sees a long cable as a strong line reflector." },
   { id: "harbour", world: "sea", vehicle: "ship", title: "Harbour at night", hard: "A kayak in a ferry’s path, in light rain.", target: "kayak", speed: 22, rain: 12, fog: 80, snow: 0, interf: 0, light: "night", band: "x",
     lesson: "Even at {speed} km/h the ferry needs about {stop} m to stop. Marine radars use the X-band around 9 GHz, where rain barely attenuates." },
-  { id: "warehouse", world: "indoor", vehicle: "robot", title: "Dusty warehouse", hard: "A worker steps into a robot’s aisle through airborne dust.", target: "worker", speed: 8, rain: 0, fog: 30, snow: 0, interf: 0, light: "tunnel",
+  { id: "warehouse", world: "indoor", vehicle: "robot", title: "Dusty warehouse", hard: "A worker steps into a robot’s aisle through airborne dust.", target: "worker", speed: 8, rain: 0, fog: 30, snow: 0, interf: 0, light: "tunnel", dust: true,
     lesson: "Dust is fog for light. LiDAR scanners and cameras lose range, while radar barely notices." },
   { id: "rail", world: "rail", vehicle: "train", title: "Level crossing in snow", hard: "A car stalled on the tracks, with a train that needs about {stop} m to stop.", target: "stalled", speed: 100, rain: 0, fog: 55, snow: 4, interf: 0, light: "dusk",
     lesson: "The train needs about {stop} m to stop from {speed} km/h in snow, more than any onboard sensor sees. Crossings get their own radar that warns the train." },
 ];
 export const WORLD_NAME = { road: "Road", air: "Air", sea: "Sea", indoor: "Indoor", rail: "Rail" };
 export function weatherOf(s, over = {}) {
-  return { rain: s.rain, fog: s.fog, snow: s.snow, interf: s.interf, light: s.light, glare: !!s.glare, occluded: !!s.occluded, band: s.band || "77", lidarBlind: !!s.lidarBlind, mitig: false, emerge: 14, ...over };
+  return { rain: s.rain, fog: s.fog, snow: s.snow, interf: s.interf, light: s.light, glare: !!s.glare, occluded: !!s.occluded, band: s.band || "77", lidarBlind: !!s.lidarBlind, dust: !!s.dust, mitig: false, emerge: 14, ...over };
 }
 
 // ---- texts with numbers are filled from the model, never typed by hand
