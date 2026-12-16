@@ -46,6 +46,8 @@ Do not add `"type": "module"` to package.json (it breaks the CommonJS parity tes
 - Verification loop: tests, plus screenshots at 390 and 1440 px for every visual change.
 - Recompute numbers with a script, never by hand; write units at every step.
 - Keep context small: write results to files, delegate bulk reading, clear between tasks.
+- Motion (GSAP, ScrollTrigger, Lenis are vendored; React Bits only as reference): follow the
+  `web-motion` skill in `.claude/skills/web-motion/`. Physics time is never eased.
 - Write a handover note in `handover/` at the end of every session.
 
 ## Owner

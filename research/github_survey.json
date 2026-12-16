@@ -5,7 +5,7 @@
   "queries": 80,
   "unique_search_results": 1631,
   "named_checked": 62,
-  "evaluated": 64,
+  "evaluated": 66,
   "triaged": 157
  },
  "evaluated": [
@@ -1422,8 +1422,8 @@
      "None formal"
     ]
    },
-   "verdict": "reference",
-   "proposal": "",
+   "verdict": "adopt",
+   "proposal": "Vendored 2026-12-16 (owner's request): camera blends and scroll-linked reveals; see .claude/skills/web-motion.",
    "verified": "Read on 2026-12-16: gh search repos metadata; raw README + LICENSE from raw.githubusercontent.com; npm gsap-3.15.1 tarball (headers, package.json, gzip size); gsap.com/standard-license fetch blocked by proxy.",
    "status": "evaluated",
    "score_total": 13
@@ -2760,6 +2760,92 @@
    "verified": "gh search metadata, README (29 lines); 2026-12-16",
    "status": "evaluated",
    "score_total": 0
+  },
+  {
+   "repo": "darkroomengineering/lenis",
+   "exists": true,
+   "stars": 17861,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "mit",
+   "licence_terms": "",
+   "what_it_offers": "Smooth scrolling library, MIT, 6 kB gzip as an ES module.",
+   "data_forms": "",
+   "weather": "",
+   "scores": {
+    "relevance": [
+     2,
+     ""
+    ],
+    "quality": [
+     3,
+     ""
+    ],
+    "health": [
+     3,
+     ""
+    ],
+    "licence_fit": [
+     3,
+     ""
+    ],
+    "integration_cost": [
+     3,
+     ""
+    ],
+    "evidence": [
+     2,
+     ""
+    ]
+   },
+   "verdict": "adopt",
+   "proposal": "Vendored 2026-12-16: smooth scrolling on desktop pages, synced with ScrollTrigger; off with reduced motion.",
+   "verified": "search metadata, LICENSE read, npm package inspected; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 16
+  },
+  {
+   "repo": "DavidHDev/react-bits",
+   "exists": true,
+   "stars": 54382,
+   "last_push": "2026-12-16",
+   "archived": false,
+   "licence_key": "other",
+   "licence_terms": "",
+   "what_it_offers": "Animated React components (text, backgrounds, buttons); MIT + Commons Clause.",
+   "data_forms": "",
+   "weather": "",
+   "scores": {
+    "relevance": [
+     1,
+     ""
+    ],
+    "quality": [
+     2,
+     ""
+    ],
+    "health": [
+     3,
+     ""
+    ],
+    "licence_fit": [
+     1,
+     ""
+    ],
+    "integration_cost": [
+     1,
+     ""
+    ],
+    "evidence": [
+     1,
+     ""
+    ]
+   },
+   "verdict": "reference",
+   "proposal": "Reference only: the site has no React; single effects may be ported to vanilla JS with the notice kept.",
+   "verified": "search metadata, LICENSE read, npm package inspected; 2026-12-16",
+   "status": "evaluated",
+   "score_total": 9
   }
  ],
  "triaged": [

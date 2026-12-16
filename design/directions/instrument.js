@@ -2,6 +2,9 @@
 // research/sources.json. Canvas drawings are top views to scale; rain dots are illustrative.
 import { SCENARIOS, linkBudget, gRadar } from "../../docs/assets/js/physics.js";
 import { planScenario } from "../../docs/assets/scenes/physics/timeline.js";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
 
 const $ = (s) => document.querySelector(s);
 const css = getComputedStyle(document.documentElement);
@@ -241,9 +244,23 @@ function drawMotion() {
 }
 function motionLoop() { drawMotion(); if (!reduced) requestAnimationFrame(motionLoop); }
 
+// ---------- scroll: Lenis smooth scrolling on desktop, synced with GSAP's ticker and ScrollTrigger.
+// Off with reduced motion (native scroll) and on touch (Lenis keeps native touch scrolling by default).
+function motion() {
+  gsap.registerPlugin(ScrollTrigger);
+  if (reduced) return;
+  const lenis = new Lenis({ autoRaf: false, lerp: 0.12 });
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis.raf(time * 1000)); gsap.ticker.lagSmoothing(0);
+  // the one orchestrated moment: the result bars grow once when the chart is 60 % in view
+  const bars = [...document.querySelectorAll("#chart rect")];
+  gsap.from(bars, { attr: { y: (i, el) => +el.getAttribute("y") + +el.getAttribute("height"), height: 0 }, duration: 0.68, ease: "power3.out", stagger: 0.05,
+    scrollTrigger: { trigger: "#chart", start: "top 60%", once: true } });
+}
+
 // ---------- start
 document.fonts.ready.then(() => {
-  drawHero(); drawChart(); drawReadouts(); drawPalette(); wireStage(); replan(); drawSources(); motionLoop();
+  drawHero(); drawChart(); drawReadouts(); drawPalette(); wireStage(); replan(); drawSources(); motionLoop(); motion();
   addEventListener("resize", () => { drawHero(); render(); });
   document.documentElement.dataset.ready = "1";
 });

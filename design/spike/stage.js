@@ -1,6 +1,7 @@
 // Engine spike page: one renderer, render on demand, a deterministic timeline, HTML labels.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { gsap } from "gsap";
 
 const $ = (s) => document.querySelector(s);
 const NB = " ", NAME = { camera: "Camera", lidar: "LiDAR", radar: "Radar" }, COL = { camera: "#E9D27C", lidar: "#FF8A66", radar: "#56C2FF" };
@@ -18,20 +19,39 @@ document.title = `Engine spike — ${S.meta.title}`; $("#t").textContent = S.met
 const controls = new OrbitControls(camera, canvas); controls.enabled = false; controls.maxPolarAngle = Math.PI * 0.48; controls.addEventListener("change", () => requestRender());
 
 const state = { t: +(params.get("t") || 0), playing: false, speed: 1, view: params.get("view") || "chase", last: 0 };
-let dirty = true;
+let dirty = false; // false: the first requestRender() schedules a frame (it was true, so a normal page never drew)
 const requestRender = () => { if (!dirty) { dirty = true; requestAnimationFrame(frame); } };
 
 function resize() {
   const w = view.clientWidth, h = view.clientHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); requestRender();
 }
+// view changes are blended over 0.7 s with GSAP (interface motion only; the scene clock stays linear).
+// Both poses are evaluated at the current scene time, so the blend also works while playing.
+const blend = { k: 1, from: null };
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function pose(name) {
+  const v = S.views(state.t)[name];
+  return { pos: new THREE.Vector3(...v.pos), look: new THREE.Vector3(...v.look), up: new THREE.Vector3(...(v.up || [0, 1, 0])), fov: v.fov || (name === "driver" ? 52 : 48) };
+}
+function switchView(name) {
+  if (name === state.view) return;
+  const prev = state.view; state.view = name;
+  if (name === "orbit" || prev === "orbit" || reducedMotion || params.has("render")) { blend.k = 1; requestRender(); return; }
+  blend.from = prev; blend.k = 0;
+  gsap.to(blend, { k: 1, duration: 0.7, ease: "power2.inOut", overwrite: true, onUpdate: requestRender, onComplete: requestRender });
+}
 function placeCamera() {
   if (state.view === "orbit") { controls.enabled = true; return; }
   controls.enabled = false;
-  const v = S.views(state.t)[state.view];
-  camera.up.set(...(v.up || [0, 1, 0])); camera.fov = v.fov || (state.view === "driver" ? 52 : 48);
-  camera.position.set(...v.pos); camera.lookAt(...v.look); camera.updateProjectionMatrix();
-  controls.target.set(...v.look);
+  const b = pose(state.view);
+  if (blend.k < 1 && blend.from && blend.from !== "orbit") {
+    const a = pose(blend.from);
+    b.pos.lerpVectors(a.pos, b.pos, blend.k); b.look.lerpVectors(a.look, b.look, blend.k); b.up.lerpVectors(a.up, b.up, blend.k).normalize(); b.fov = a.fov + (b.fov - a.fov) * blend.k;
+  }
+  camera.up.copy(b.up); camera.fov = b.fov;
+  camera.position.copy(b.pos); camera.lookAt(b.look); camera.updateProjectionMatrix();
+  controls.target.copy(b.look);
 }
 // HTML labels: projected each frame, hidden behind the camera or off screen
 const labelEls = new Map();
@@ -100,7 +120,7 @@ function replan() {
 $("#play").addEventListener("click", () => setPlaying(!state.playing));
 $("#speed").addEventListener("change", (e) => (state.speed = +e.target.value));
 $("#next").addEventListener("click", () => { const n = S.plan.events.find((e) => e.t > state.t + 1e-6); state.t = n ? n.t : S.plan.duration; requestRender(); });
-$("#views").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.view = b.dataset.v; for (const x of $("#views").children) x.setAttribute("aria-pressed", String(x === b)); requestRender(); });
+$("#views").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; switchView(b.dataset.v); for (const x of $("#views").children) x.setAttribute("aria-pressed", String(x === b)); });
 const tr = $("#track"), seek = (ev) => { const r = tr.getBoundingClientRect(); state.t = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)) * S.plan.duration; requestRender(); };
 tr.addEventListener("pointerdown", (e) => { tr.setPointerCapture(e.pointerId); seek(e); });
 tr.addEventListener("pointermove", (e) => { if (tr.hasPointerCapture(e.pointerId)) seek(e); });
@@ -120,5 +140,5 @@ const { texturesReady } = await import("../../docs/assets/scenes/assets/library.
 replan(); resize();
 await texturesReady(); // deterministic: the first rendered frame already has its textures
 // deterministic hook for tests and film frames: render exactly the frame at time t
-window.__spike = { renderAt(t, v) { state.t = t; if (v) { state.view = v; for (const x of $("#views").children) x.setAttribute("aria-pressed", String(x.dataset.v === v)); } placeCamera(); S.setTime(t, camera); S.setEgoVisible(state.view !== "driver"); renderer.render(S.scene, camera); drawLabels(); ui(); return canvas.toDataURL("image/png").length; }, plan: () => S.plan };
+window.__spike = { renderAt(t, v) { state.t = t; if (v) { state.view = v; blend.k = 1; for (const x of $("#views").children) x.setAttribute("aria-pressed", String(x.dataset.v === v)); } placeCamera(); S.setTime(t, camera); S.setEgoVisible(state.view !== "driver"); renderer.render(S.scene, camera); drawLabels(); ui(); return canvas.toDataURL("image/png").length; }, plan: () => S.plan, cameraPosition: () => camera.position.toArray().map((v) => +v.toFixed(2)) };
 document.documentElement.dataset.ready = "1";

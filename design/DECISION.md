@@ -58,3 +58,14 @@ Each entry: date, decision, options considered, reason, how it will be checked.
 
 - A bar's length encodes its value, so bar charts always start at 0 %. If a view needs to zoom into
   small differences, it uses dots with intervals instead of bars.
+
+## 2026-12-16 — Motion libraries: GSAP and Lenis vendored; React Bits as reference
+
+- **Asked by the owner** (links to GSAP, Lenis and React Bits), and the plan wants measured,
+  choreographed motion.
+- **GSAP 3.15.1** (core, ScrollTrigger): interface motion, camera blends between scene views,
+  one scroll-linked reveal per section. Never for physics time.
+- **Lenis 1.3.31**: smooth scrolling on desktop; off with reduced motion; native touch scrolling.
+- **React Bits**: React-only, and the site has no React or build step; MIT + Commons Clause. Kept as
+  a visual reference; single effects may be ported with their notice.
+- **Kept for future sessions** as the project skill `.claude/skills/web-motion/` and a CLAUDE.md line.
