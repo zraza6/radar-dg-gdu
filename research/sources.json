@@ -405,13 +405,13 @@
       "identifier": "Journal of Meteorology 5(4):165-166, doi:10.1175/1520-0469(1948)005<0165:TDORWS>2.0.CO;2",
       "url": "https://doi.org/10.1175/1520-0469(1948)005%3C0165:TDORWS%3E2.0.CO;2",
       "accessed": "2026-12-16",
-      "verified_by": "Crossref API record (api.crossref.org/works/<DOI>, HTTP 200): title, authors, journal, volume, issue, pages and year match. The article text itself was not read: doi.org redirects to journals.ametsoc.org, which is not reachable from the cloud session.",
+      "verified_by": "Crossref API record (api.crossref.org/works/<DOI>, HTTP 200): title, authors, journal, volume, issue, pages and year match. The article text itself was not read: doi.org redirects to journals.ametsoc.org, which is not reachable from the cloud session. Coefficients confirmed in two independent secondary sources read in full: arXiv:2204.03151v2 (Sec. on Eq. 15: 'N0 = 0.08 cm^-4 ... and Lambda = 41 I^-0.21 with I in mm/h and Lambda in cm-1') and arXiv:1901.02163v1 (introduction: 'lambda_MP (in mm^-1) can be related to the rain rate (in mm hr^-1) through lambda_MP = 4.1 R^-0.21'). 0.08 cm^-4 = 8000 m^-3 mm^-1.",
       "used_for": [
         "rain drop-size distribution in the scenes: N(D) = N0 exp(-Lambda D), N0 = 8000 m^-3 mm^-1, Lambda = 4.1 R^-0.21 mm^-1"
       ],
       "kind": "published",
       "open_questions": [
-        "read N0 = 0.08 cm^-4 and Lambda = 41 R^-0.21 cm^-1 in the article (journals.ametsoc.org)"
+        "the original article was not read: journals.ametsoc.org refuses automated requests (CloudFront 'Request blocked'); the owner could download it through the UTCN library"
       ]
     },
     {
@@ -433,7 +433,47 @@
       ],
       "kind": "published",
       "open_questions": [
-        "read the fall-speed fit in the article (agupubs.onlinelibrary.wiley.com)"
+        "the fit v(D) = 9.65 - 10.3 exp(-0.6 D) was not found in a readable source: agupubs.onlinelibrary.wiley.com requires a browser check; arXiv:2608.02364 (Dash et al. 2026) uses the same exponential fit and cites Atlas et al. 1973 but does not print the constants. Until confirmed, the site labels the fall-speed constants 'as commonly quoted'."
+      ]
+    },
+    {
+      "id": "arxiv-2204.03151",
+      "type": "paper",
+      "title": "Stochastic Theory of the Size Distribution of Raindrops",
+      "authors": [
+        "see arXiv record"
+      ],
+      "year": 2022,
+      "identifier": "arXiv:2204.03151v2",
+      "url": "https://arxiv.org/abs/2204.03151",
+      "accessed": "2026-12-16",
+      "verified_by": "Downloaded the v2 PDF from arxiv.org and read the passage around Eq. (15) quoting Marshall and Palmer's N0 and Lambda.",
+      "used_for": [
+        "secondary confirmation of the Marshall–Palmer coefficients"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "record the author list from the arXiv record"
+      ]
+    },
+    {
+      "id": "arxiv-1901.02163",
+      "type": "paper",
+      "title": "Analytical solutions for precipitation size distributions at steady-state",
+      "authors": [
+        "see arXiv record"
+      ],
+      "year": 2019,
+      "identifier": "arXiv:1901.02163v1",
+      "url": "https://arxiv.org/abs/1901.02163",
+      "accessed": "2026-12-16",
+      "verified_by": "Downloaded the v1 PDF from arxiv.org and read the introduction quoting lambda_MP = 4.1 R^-0.21 (mm^-1).",
+      "used_for": [
+        "secondary confirmation of the Marshall–Palmer slope"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "record the author list from the arXiv record"
       ]
     }
   ]

@@ -19,7 +19,7 @@ export const sources = {
     { what: "Radar fog attenuation", src: "itu-p840-9", kind: "published" },
     { what: "Detection ranges", src: "sim-link-budget", kind: "simulated" },
     { what: "Drop sizes, N(D) = N0·e^(−ΛD)", src: "marshall-palmer-1948", kind: "published" },
-    { what: "Drop fall speed, v(D) = 9.65 − 10.3·e^(−0.6D)", src: "atlas-1973", kind: "published" },
+    { what: "Drop fall speed, v(D) = 9.65 − 10.3·e^(−0.6D) (constants as commonly quoted; not yet read in the original)", src: "atlas-1973", kind: "published" },
   ],
   behaviour: [{ what: "Reaction 0.5 s, 6 m/s² on a wet road", src: "assumption-braking", kind: "assumed" }],
   visual: [
