@@ -1,298 +1,250 @@
+// Seeing through the rain: the promo film. Every colour, font, radius, curve and duration comes
+// from brand/tokens.json (via src/tokens.ts). Every cut and caption sits on a word boundary of
+// the voice-over (docs/assets/tour.json, the same timings the website tour uses).
+//
+// Anti-jitter rules (master prompt 6.2): only transform/opacity move, translations are rounded
+// to whole pixels every frame, stills never change resolution inside a shot, no randomness.
 import React from "react";
-import "@fontsource-variable/archivo/wdth.css";
 import {
-  AbsoluteFill, Sequence, OffthreadVideo, Img, Audio, staticFile, useCurrentFrame,
-  interpolate, Easing,
+  AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, getStaticFiles, interpolate,
+  staticFile, useCurrentFrame, useVideoConfig, getInputProps, Img,
 } from "remotion";
+import { T } from "./tokens";
+import "./fonts";
+import tour from "../../docs/assets/tour.json";
 
-/* Tokens taken from the website itself (video-shotcraft rule: the film grows out of the product). */
-const C = { bg: "#1a2430", deep: "#121a23", panel: "#212d3a", ink: "#eef2f5", ink2: "#a9b6c3",
-  amber: "#f0a23b", radar: "#4cc3ff", lidar: "#ff7d5c", ok: "#43d39a", bad: "#ff5d6c", cam: "#e8d27a" };
-const FONT = "'Archivo Variable', system-ui, sans-serif";
-const BEAT = 13.93;                          // cat-walk.mp3, 129 BPM, measured
-export const B = (n: number) => Math.round(n * BEAT);
-const CUT = [0, B(11), B(22), B(34), B(47), B(54), B(67), B(75), B(82), B(93)];
-export const TOTAL = CUT[CUT.length - 1];
+export const FPS = T.motion.fps;
+export const VO_START = 3; // seconds: the voice starts after the sensor opening
+const sec = (s: number) => Math.round(s * FPS);
+const W = (word: string, nth = 0) => { // time (s, film clock) of a word in the voice-over
+  const hits = (tour.words as [string, number][]).filter(([w]) => w === word);
+  return VO_START + hits[nth][1];
+};
+const VO_END = VO_START + (tour as any).duration;
+export const TOTAL = sec(60);
 
-const clamp = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
-const outExpo = Easing.bezier(0.16, 1, 0.3, 1);
-const flyEase = Easing.bezier(0.3, 0, 0.2, 1);
-const settleEase = Easing.bezier(0.3, 0, 0.25, 1.15);
-const ramp = (f: number, a: number, b: number, e = outExpo) => interpolate(f, [a, b], [0, 1], { ...clamp, easing: e });
+const C = T.color;
+const bez = (a: readonly number[]) => Easing.bezier(a[0], a[1], a[2], a[3]);
+const E_IO = bez(T.motion.easeInOut), E_OUT = bez(T.motion.easeOut), E_SWEEP = bez(T.motion.easeSweep);
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const FONT_D = `"${T.font.display}", system-ui, sans-serif`, FONT_T = `"${T.font.text}", system-ui, sans-serif`;
 
-const Title: React.FC<{ children: React.ReactNode; size?: number; w?: number; style?: React.CSSProperties }> = ({ children, size = 120, w = 125, style }) => (
-  <div style={{ fontFamily: FONT, fontWeight: 850, fontSize: size, lineHeight: 0.98, letterSpacing: "-0.02em", fontStretch: `${w}%`, color: C.ink, ...style }}>{children}</div>
-);
+// ---------------------------------------------------------------- shots
+type Move = "push" | "pull" | "left" | "right" | "rise" | "fall" | "arcL" | "arcR";
+type Shot = { from: number; to: number; src: string; start?: number; move: Move; focus?: [number, number]; zoom?: number; sweepIn?: boolean; still?: boolean };
 
-/* ---------- S1: text-as-mask opening, the road seen through the letters ---------- */
-const Opening: React.FC = () => {
-  const f = useCurrentFrame();
-  const inT = ramp(f, 0, 22);
-  const zoom = interpolate(f, [72, 112], [1, 9], { ...clamp, easing: Easing.bezier(0.55, 0, 0.9, 0.4) });
-  const veil = interpolate(f, [96, 116], [1, 0], clamp);
-  const sub = ramp(f, 118, 140);
+export const shots = (): Shot[] => [
+  // 0–3 s: the sensor, three cuts, the camera never rests
+  { from: 0, to: 1, src: "orbit.mp4", start: 0.0, move: "arcL" },
+  { from: 1, to: 2, src: "orbit.mp4", start: 1.6, move: "push" },
+  { from: 2, to: VO_START, src: "orbit.mp4", start: 3.6, move: "arcR" },
+  // "Rain changes what a car can see." the windshield clears
+  { from: VO_START, to: W("Cameras"), src: "cap/hero.mp4", start: 0, move: "push", sweepIn: true },
+  // "Cameras blur. LiDAR scatters."
+  { from: W("Cameras"), to: W("LiDAR"), src: "cap/heroRain.mp4", start: 0.4, move: "right" },
+  { from: W("LiDAR"), to: W("Radar"), src: "cap/physics.mp4", start: 0.6, move: "left", focus: [0.5, 0.42], zoom: 1.12 },
+  // "Radar keeps its range, but the network behind it can still be fooled."
+  { from: W("Radar"), to: W("but"), src: "cap/physics.mp4", start: 1.4, move: "rise", focus: [0.5, 0.42] },
+  { from: W("but"), to: W("This"), src: "cap/labVerdict.mp4", start: 0.6, move: "push", focus: [0.75, 0.8], zoom: 1.55 },
+  // "This project builds a radar from physics: chirps, echoes, and a map of distance against speed."
+  { from: W("This"), to: W("chirps,"), src: "cap/chirp.mp4", start: 0, move: "push", sweepIn: true },
+  { from: W("chirps,"), to: W("map"), src: "cap/chirp.mp4", start: 1.2, move: "left", focus: [0.3, 0.55], zoom: 1.2 },
+  { from: W("map"), to: W("A"), src: "cap/map.mp4", start: 0.2, move: "pull", focus: [0.3, 0.55] },
+  // "A small network reads that map and decides: car, pedestrian, cyclist."
+  { from: W("A"), to: W("decides:"), src: "cap/net.mp4", start: 0, move: "right", focus: [0.3, 0.55], zoom: 1.14 },
+  { from: W("decides:"), to: W("Then"), src: "cap/lab.mp4", start: 0.3, move: "push", focus: [0.75, 0.5], zoom: 1.08 },
+  // "Then the hard test. Train on four kinds of weather. Test on one it has never seen."
+  { from: W("Then"), to: W("Train"), src: "cap/bars.mp4", start: 0, move: "fall", sweepIn: true },
+  { from: W("Train"), to: W("Test"), src: "cap/bars.mp4", start: 0.9, move: "right", focus: [0.4, 0.6], zoom: 1.1 },
+  { from: W("Test"), to: W("On"), src: "cap/lab.mp4", start: 1.6, move: "arcL", focus: [0.3, 0.55], zoom: 1.16 },
+  // "On unseen rain, the standard network gets two out of three right."
+  { from: W("On"), to: W("Add"), src: "cap/labVerdict.mp4", start: 0.4, move: "push", focus: [0.74, 0.82], zoom: 1.5 },
+  // "Add the physics of rain to training, and it rises to ninety-three percent."
+  { from: W("Add"), to: W("rises"), src: "cap/labVerdict.mp4", start: 1.6, move: "left", focus: [0.86, 0.82], zoom: 1.6 },
+  { from: W("rises"), to: W("The"), src: "cap/results.mp4", start: 0, move: "pull", focus: [0.28, 0.5] },
+  // "The same idea reaches drones near power lines, ships in fog, robots in dust and trains at night."
+  { from: W("The"), to: W("drones"), src: "cap/bars.mp4", start: 2.2, move: "rise", sweepIn: true },
+  { from: W("drones"), to: W("ships"), src: "cap/sc-drone-wire.mp4", start: 0, move: "right" },
+  { from: W("ships"), to: W("robots"), src: "cap/sc-harbour.mp4", start: 0, move: "left" },
+  { from: W("robots"), to: W("trains"), src: "cap/sc-warehouse.mp4", start: 0, move: "push" },
+  { from: W("trains"), to: W("Everything"), src: "cap/sc-rail.mp4", start: 0, move: "fall" },
+  // "Everything runs live in your browser. Try it, break it, and read the code."
+  { from: W("Everything"), to: W("Try"), src: "cap/lab.mp4", start: 1.9, move: "push", focus: [0.55, 0.55] },
+  { from: W("Try"), to: W("Seeing"), src: "cap/physics.mp4", start: 0.2, move: "arcR", focus: [0.5, 0.5], zoom: 1.08 },
+];
+
+function camera(move: Move, u: number, zoom: number) {
+  // small moves only: scale 1.00 -> 1.12, translate up to 4% of the frame
+  const e = E_IO(u);
+  const z = zoom;
+  switch (move) {
+    case "push": return { s: z * (1 + 0.08 * e), x: 0, y: 0, r: 0 };
+    case "pull": return { s: z * (1.1 - 0.08 * e), x: 0, y: 0, r: 0 };
+    case "left": return { s: z * 1.06, x: 0.03 - 0.06 * e, y: 0, r: 0 };
+    case "right": return { s: z * 1.06, x: -0.03 + 0.06 * e, y: 0, r: 0 };
+    case "rise": return { s: z * 1.06, x: 0, y: 0.025 - 0.05 * e, r: 0 };
+    case "fall": return { s: z * 1.06, x: 0, y: -0.025 + 0.05 * e, r: 0 };
+    case "arcL": return { s: z * (1.04 + 0.04 * e), x: 0.025 - 0.05 * e, y: 0, r: 0.6 - 1.2 * e };
+    case "arcR": return { s: z * (1.04 + 0.04 * e), x: -0.025 + 0.05 * e, y: 0, r: -0.6 + 1.2 * e };
+  }
+}
+
+const ShotView: React.FC<{ shot: Shot; dur: number; prefix: string }> = ({ shot, dur, prefix }) => {
+  const f = useCurrentFrame(), { width, height } = useVideoConfig();
+  const u = Math.min(1, f / Math.max(1, dur));
+  const cam = camera(shot.move, u, shot.zoom || 1);
+  const [fx, fy] = shot.focus || [0.5, 0.5];
+  const tx = Math.round(cam.x * width), ty = Math.round(cam.y * height);
+  const src = shot.src.startsWith("cap/") ? shot.src.replace("cap/", `cap/${prefix}`) : shot.src;
+  // incoming chapter: revealed by the radar sweep (clip), same curve and duration as the website
+  const sw = shot.sweepIn ? interpolate(f, [0, sec(T.motion.sweep / 1000)], [0, 100], { ...clamp, easing: E_SWEEP }) : 100;
   return (
-    <AbsoluteFill style={{ background: C.deep }}>
-      <OffthreadVideo src={staticFile("hero.mp4")} muted style={{ width: "100%", height: "100%", objectFit: "cover", transform: "scale(1.3)", transformOrigin: "50% 0%",
-        filter: `brightness(${interpolate(f, [0, 96, 116], [2.1, 2.1, 1.15], clamp)}) contrast(1.1)` }} />
-      {/* knockout layer: white letters on black, multiplied over the video */}
-      <AbsoluteFill style={{ background: "#000", mixBlendMode: "multiply", opacity: veil, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ transform: `scale(${zoom})`, transformOrigin: "52% 58%", textAlign: "center" }}>
-          <Title size={230} style={{ color: "#fff", opacity: inT, filter: `blur(${(1 - inT) * 18}px)`, transform: `translateY(${(1 - inT) * 40}px)` }}>Seeing through<br />the rain</Title>
-        </div>
+    <AbsoluteFill style={{ clipPath: sw < 100 ? `inset(0 ${(100 - sw).toFixed(3)}% 0 0)` : undefined, background: C.surface0 }}>
+      <AbsoluteFill style={{ transform: `translate(${tx}px, ${ty}px) rotate(${cam.r.toFixed(3)}deg) scale(${cam.s.toFixed(4)})`, transformOrigin: `${fx * 100}% ${fy * 100}%` }}>
+        <OffthreadVideo src={staticFile(src)} startFrom={sec(shot.start || 0)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ justifyContent: "flex-end", padding: "0 120px 110px" }}>
-        <div style={{ opacity: sub, transform: `translateY(${(1 - sub) * 24}px)`, fontFamily: FONT, color: C.ink, fontSize: 46, fontWeight: 600, maxWidth: 1200 }}>
-          The wiper clears the glass for a second.<br /><span style={{ color: C.radar }}>The radar never needed it.</span>
-        </div>
-      </AbsoluteFill>
+      {sw > 0 && sw < 100 && <SweepBand p={sw / 100} />}
     </AbsoluteFill>
   );
 };
 
-/* ---------- S2: weather words on the beat ---------- */
-const WORDS: [string, string][] = [["Rain", C.radar], ["Fog", "#c9d3dd"], ["Snow", "#ffffff"], ["Night", C.cam], ["Glare", C.amber], ["Dust", C.lidar]];
-const Weather: React.FC = () => {
-  const f = useCurrentFrame();
-  const l1 = ramp(f, 0, 18);
-  const w0 = B(2);                         // first word on a beat
-  const idx = Math.floor((f - w0) / BEAT);
-  const q = ramp(f, B(8), B(8) + 16);
+const SweepBand: React.FC<{ p: number }> = ({ p }) => {
+  const { width } = useVideoConfig(), bw = width * T.motion.sweepBand;
+  const x = Math.round(-bw + p * (width + bw));
+  return <div style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: bw, transform: `translateX(${x}px)`,
+    background: `linear-gradient(90deg, rgb(92 200 255 / 0), rgb(92 200 255 / .22) 70%, rgb(92 200 255 / .5) 97%, rgb(92 200 255 / 0))` }} />;
+};
+
+// ---------------------------------------------------------------- captions (burnt in, title safe)
+const Captions: React.FC<{ vertical: boolean }> = ({ vertical }) => {
+  const f = useCurrentFrame(), { width, height } = useVideoConfig();
+  const t = f / FPS - VO_START;
+  const words = tour.words as [string, number][];
+  if (t < -0.1 || t > (tour as any).duration + 0.4) return null;
+  let i = 0; while (i + 1 < words.length && words[i + 1][1] <= t) i++;
+  let s = i; while (s > 0 && !/[.:]$/.test(words[s - 1][0])) s--;
+  let e = i; while (e < words.length - 1 && !/[.:]$/.test(words[e][0])) e++;
+  const S = T.safe.video, side = vertical ? S.verticalSide : S.title;
+  const bottom = vertical ? height * S.verticalBottom : height * S.title;
+  const size = vertical ? 46 : 38;
   return (
-    <AbsoluteFill style={{ background: C.bg, padding: "120px 140px", justifyContent: "center" }}>
-      <div style={{ opacity: l1 * (1 - q), fontFamily: FONT, color: C.ink2, fontSize: 52, fontWeight: 500, marginBottom: 30 }}>Every sensor has a weakness.</div>
-      <div style={{ height: 300, position: "relative", opacity: 1 - q }}>
-        {WORDS.map(([wd, col], i) => {
-          if (idx !== i && idx !== i - 1) return null;
-          const s = w0 + i * BEAT, t = ramp(f, s, s + 9, Easing.bezier(0.2, 0.9, 0.3, 1.25)), out = ramp(f, s + BEAT, s + BEAT + 6);
-          return (
-            <div key={wd} style={{ position: "absolute", left: 0, top: 0, transform: `translateY(${(1 - t) * -90 + out * 70}px)`, opacity: t * (1 - out), filter: `blur(${out * 10}px)` }}>
-              <Title size={260} style={{ color: col }}>{wd}.</Title>
-              <div style={{ height: 14, width: 420 * t, background: col, marginTop: 10, borderRadius: 7 }} />
-            </div>
-          );
-        })}
+    <div style={{ position: "absolute", left: width * side, right: width * side, bottom, display: "flex", justifyContent: "center" }}>
+      <div style={{ maxWidth: vertical ? "100%" : "62%", padding: vertical ? "22px 30px" : "18px 28px", background: "rgb(15 23 32 / .78)",
+        borderRadius: T.radius.lg,
+        fontFamily: FONT_T, fontSize: size, lineHeight: 1.32, fontWeight: 560, textAlign: "center", color: C.ink3, textWrap: "balance" as any }}>
+        {words.slice(s, e + 1).map(([w], k) => <span key={k} style={{ color: s + k <= i ? C.ink1 : C.ink3 }}>{w}{k < e - s ? " " : ""}</span>)}
       </div>
-      <AbsoluteFill style={{ padding: "0 140px", justifyContent: "center", opacity: q }}>
-        <Title size={124} style={{ transform: `translateY(${(1 - q) * 30}px)` }}>Which sensor still sees<br />the danger in time?</Title>
-      </AbsoluteFill>
-    </AbsoluteFill>
+    </div>
   );
 };
 
-/* ---------- S3: deck-deal-flyin, 13 scenarios ---------- */
-const CARDS = [["highway-rain", "Highway, heavy rain"], ["night-pedestrian", "City at night"], ["fog", "Dense fog"], ["snow", "Snowstorm"], ["glare", "Low sun glare"], ["occluded-child", "Child behind a car"], ["tunnel", "Tunnel, many radars"], ["parking", "Reversing"], ["deer", "Deer at night"], ["drone-wire", "Drone in fog"], ["harbour", "Harbour at night"], ["warehouse", "Dusty warehouse"], ["rail", "Level crossing"]];
-const Deck: React.FC = () => {
-  const f = useCurrentFrame();
-  const CW = 196, CH = 262, cols = 7, gx = 22, gy = 58;
-  const gridW = cols * CW + (cols - 1) * gx;
-  const cue = (k: number) => 36 + 4 * k - 0.0792 * k * (k - 1);           // hard-accelerating deal (recipe)
-  const pre = interpolate(f, [24, 36], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) }) * (f < 36 ? 1 : 0);
-  const camRX = interpolate(f, [0, 70, 168], [34, 22, 16], { ...clamp, easing: Easing.inOut(Easing.cubic) });
-  const camZ = interpolate(f, [0, 70, 168], [-8, -3, -2], clamp);
-  const camS = interpolate(f, [0, 70, 168], [1.12, 0.98, 1.0], { ...clamp, easing: Easing.inOut(Easing.cubic) });
-  let landed = 0;
-  const cap = ramp(f, cue(12) + 14, cue(12) + 34);
+// ---------------------------------------------------------------- overlays on the story beats
+const BigNumber: React.FC<{ value: string; label: string; color: string; vertical: boolean }> = ({ value, label, color, vertical }) => {
+  const f = useCurrentFrame(), { width, height } = useVideoConfig();
+  const a = interpolate(f, [0, sec(T.motion.base / 1000)], [0, 1], { ...clamp, easing: E_OUT });
+  const S = T.safe.video;
   return (
-    <AbsoluteFill style={{ background: `radial-gradient(1200px 700px at 30% 55%, #26384a, ${C.deep})` }}>
-      <AbsoluteFill style={{ perspective: 1800 }}>
-        <div style={{ position: "absolute", left: "50%", top: 470, width: gridW, height: 2 * CH + gy, marginLeft: -gridW / 2, marginTop: -(2 * CH + gy) / 2,
-          transform: `scale(${camS}) rotateX(${camRX}deg) rotateZ(${camZ}deg)`, transformStyle: "preserve-3d" }}>
-          {CARDS.map(([id, name], k) => {
-            const r = Math.floor(k / cols), c = k % cols;
-            const tx = c * (CW + gx) + (r === 1 ? (CW + gx) / 2 : 0), ty = r * (CH + gy);
-            const px = -340 + ((((k * 7) % 9) - 4) * 2), py = CH / 2 + ((((k * 5) % 7) - 3) * 2), pz = (12 - k) * 3;   // pile at the left, deterministic jitter
-            const s = cue(k), fly = ramp(f, s, s + 8, flyEase), set = ramp(f, s + 8, s + 12, settleEase);
-            if (f >= s + 8) landed++;
-            const x = interpolate(fly, [0, 1], [px, tx]), y = interpolate(fly, [0, 1], [py - (k === 12 ? pre * 30 : 0) + pre * 48, ty]);
-            const z = f < s ? pz - pre * 20 : Math.sin(Math.PI * fly) * 110 * (1 - set * 0);
-            const sc = f < s ? 1 : 1 + 0.06 * Math.sin(Math.PI * fly) - 0.004 * (1 - Math.abs(set * 2 - 1)) * (set < 1 ? 1 : 0);
-            const rot = f < s ? ((((k * 3) % 7) - 3)) : interpolate(fly, [0, 1], [((((k * 3) % 7) - 3)), 0]);
-            const shadow = f >= s + 8 ? interpolate(f, [s + 8, s + 14], [32, 2], clamp) : 32;
-            return (
-              <div key={id} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, borderRadius: 10, overflow: "hidden", background: C.panel,
-                transform: `translate3d(${x}px, ${y}px, ${z}px) rotateZ(${rot}deg) scale(${sc})`, boxShadow: `0 ${shadow}px ${shadow * 1.6}px rgba(0,0,0,.45)`, zIndex: f < s ? k : 100 + k }}>
-                <Img src={staticFile(`card_${id}.jpg`)} style={{ width: "100%", height: CH - 46, objectFit: "cover", display: "block" }} />
-                <div style={{ height: 46, padding: "0 12px", display: "flex", alignItems: "center", fontFamily: FONT, fontWeight: 700, fontSize: 19, color: C.ink, fontStretch: "112%" }}>{name}</div>
-              </div>
-            );
-          })}
-        </div>
-      </AbsoluteFill>
-      <div style={{ position: "absolute", left: 120, bottom: 90, opacity: cap, transform: `translateY(${(1 - cap) * 30}px)` }}>
-        <Title size={84}>13 situations. 4 sensors.</Title>
-        <div style={{ fontFamily: FONT, fontSize: 34, color: C.ink2, marginTop: 14 }}>Roads, air, sea, a warehouse and a level crossing</div>
-      </div>
-      <div style={{ position: "absolute", right: 120, bottom: 96, fontFamily: FONT, fontSize: 40, fontWeight: 700, color: C.amber, fontVariantNumeric: "tabular-nums" }}>{landed} / 13</div>
-    </AbsoluteFill>
+    <div style={{ position: "absolute", left: width * (vertical ? S.verticalSide : S.title), top: height * (vertical ? S.verticalTop + 0.02 : S.title),
+      opacity: a, transform: `translateY(${Math.round((1 - a) * 24)}px)` }}>
+      <div style={{ fontFamily: FONT_D, fontWeight: T.type.data.wght, fontStretch: `${T.type.data.wdth}%`, fontSize: vertical ? 210 : 200, lineHeight: 0.9, color, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>{value}</div>
+      <div style={{ fontFamily: FONT_T, fontSize: vertical ? 40 : 34, color: C.ink1, marginTop: 14, maxWidth: vertical ? 760 : 620, lineHeight: 1.3,
+        background: "rgb(15 23 32 / .7)", padding: "10px 18px", borderRadius: T.radius.md, display: "inline-block" }}>{label}</div>
+    </div>
   );
 };
 
-/* digit roll for big numbers */
-const Roll: React.FC<{ value: number; from?: number; start: number; dur?: number; color: string; size: number; suffix?: string }> = ({ value, from = 0, start, dur = 26, color, size, suffix = "" }) => {
-  const f = useCurrentFrame(), t = ramp(f, start, start + dur, Easing.bezier(0.2, 0.8, 0.2, 1));
-  const v = from + (value - from) * t, digits = String(Math.round(value)).length;
-  const cols = Array.from({ length: digits }, (_, i) => {
-    const place = Math.pow(10, digits - 1 - i);
-    const d = (Math.floor(v / place) % 10) + Math.max(0, (v % place) - (place - 1));   // odometer: a digit only turns while the lower ones wrap
-    return (
-      <span key={i} style={{ display: "inline-block", height: size * 1.0, overflow: "hidden", verticalAlign: "top" }}>
-        <span style={{ display: "block", transform: `translateY(${-d * size}px)` }}>
-          {Array.from({ length: 11 }, (_, n) => <span key={n} style={{ display: "block", height: size, lineHeight: `${size}px` }}>{n % 10}</span>)}
-        </span>
-      </span>
-    );
-  });
-  return <span style={{ display: "inline-flex", alignItems: "flex-end", fontFamily: FONT, fontWeight: 850, fontSize: size, color, fontStretch: "118%", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{cols}<span style={{ fontSize: size * 0.45, marginLeft: size * 0.08, paddingBottom: size * 0.08 }}>{suffix.trim()}</span></span>;
-};
-
-/* ---------- S4: real page capture in a tilted plane + read-outs ---------- */
-const Highway: React.FC = () => {
-  const f = useCurrentFrame();
-  const enter = ramp(f, 0, 26);
-  const push = interpolate(f, [0, 180], [1, 1.07], { ...clamp, easing: Easing.in(Easing.quad) });
-  const a = ramp(f, 58, 74), b = ramp(f, 74, 90), cap = ramp(f, 8, 30);
+const Logo: React.FC<{ size: number; draw?: number }> = ({ size, draw = 1 }) => {
+  const arcs = ["M4 16 A4 4 0 0 1 8 20", "M4 13 A7 7 0 0 1 11 20", "M4 10 A10 10 0 0 1 14 20", "M4 7 A13 13 0 0 1 17 20", "M4 4 A16 16 0 0 1 20 20"];
+  const drops = ["M20.06 8.8 L17.86 12", "M16.48 4.54 L14.28 7.74", "M11.67 1.76 L9.47 4.96"];
+  const fr = draw * 1000; // ms into the logo animation
   return (
-    <AbsoluteFill style={{ background: C.bg, perspective: 2200 }}>
-      <div style={{ position: "absolute", left: 70, top: 90, width: 1216 * 0.98, height: 918 * 0.98, transformOrigin: "60% 50%",
-        transform: `translateX(${(1 - enter) * -120}px) rotateY(${12 - enter * 4}deg) rotateX(4deg) scale(${push})`, opacity: enter, borderRadius: 14, overflow: "hidden", boxShadow: "0 40px 90px rgba(0,0,0,.5)" }}>
-        <OffthreadVideo src={staticFile("highway.mp4")} muted style={{ width: "100%", height: "100%" }} />
-      </div>
-      <div style={{ position: "absolute", left: 1330, top: 150, width: 520 }}>
-        <div style={{ opacity: cap, fontFamily: FONT, color: C.ink2, fontSize: 32, lineHeight: 1.35 }}>Highway, 40 mm/h of rain, 110 km/h.<br />The stopped car is detected by:</div>
-        <div style={{ marginTop: 60, opacity: a, transform: `translateY(${(1 - a) * 40}px)` }}>
-          <div style={{ fontFamily: FONT, color: C.radar, fontSize: 34, fontWeight: 700 }}>Radar</div>
-          <Roll value={157} start={58} color={C.radar} size={150} suffix=" m" />
-        </div>
-        <div style={{ marginTop: 40, opacity: b, transform: `translateY(${(1 - b) * 40}px)` }}>
-          <div style={{ fontFamily: FONT, color: C.lidar, fontSize: 34, fontWeight: 700 }}>LiDAR</div>
-          <Roll value={69} start={74} color={C.lidar} size={150} suffix=" m" />
-        </div>
-      </div>
-    </AbsoluteFill>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeWidth={1.5} strokeLinecap="round">
+      {arcs.map((d, i) => { const u = interpolate(fr, [i * 60, i * 60 + 600], [0, 1], { ...clamp, easing: E_OUT }); return <path key={i} d={d} stroke={C.ink1} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - u} />; })}
+      {drops.map((d, i) => { const u = interpolate(fr, [600 + i * 60, 900 + i * 60], [0, 1], { ...clamp, easing: E_OUT }); return <path key={i} d={d} stroke={C.sigRadar} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - u} />; })}
+    </svg>
   );
 };
 
-/* ---------- S5: quad split, staggered events ---------- */
-const QUADS: [string, string, number][] = [["q_drone-wire", "Drone in fog", 6], ["q_harbour", "Ferry at night", 11], ["q_warehouse", "Robot in dust", 16], ["q_rail", "Train in snow", 21]];
-const Quad: React.FC = () => {
-  const f = useCurrentFrame();
+const Outro: React.FC<{ vertical: boolean }> = ({ vertical }) => {
+  const f = useCurrentFrame(), { width, height } = useVideoConfig();
+  const ms = (f / FPS) * 1000, S = T.safe.video;
+  const titleA = interpolate(ms, [300, 300 + T.motion.base], [0, 1], { ...clamp, easing: E_OUT });
+  const wdth = interpolate(ms, [300, 300 + T.motion.sweep], [T.type.hero.wdthFrom!, 88], { ...clamp, easing: E_SWEEP });
+  const subA = interpolate(ms, [1200, 1200 + T.motion.base], [0, 1], { ...clamp, easing: E_OUT });
+  // the camera keeps a slow push until the final 2 s hold
+  const holdAt = TOTAL - sec(2) - sec(W("Seeing")); // final 2 s hold on the logo
+  const push = interpolate(f, [0, holdAt], [1.04, 1], { ...clamp, easing: E_IO });
   return (
-    <AbsoluteFill style={{ background: C.deep, display: "grid", gridTemplateColumns: "1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 8, padding: 8 }}>
-      {QUADS.map(([src, lab, at], i) => {
-        const t = ramp(f, at, at + 8, Easing.bezier(0.2, 0.9, 0.3, 1.3));
-        const whip = i === 3 ? 1 + 0.5 * ramp(f, 37, 47, Easing.in(Easing.quad)) : 1 + 0.06 * (f / 97);
-        const blur = i === 3 ? 5 * Math.sin(Math.PI * ramp(f, 37, 47, Easing.linear)) : 0;
-        return (
-          <div key={src} style={{ position: "relative", overflow: "hidden", borderRadius: 18, background: C.panel }}>
-            <OffthreadVideo src={staticFile(`${src}.mp4`)} muted style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 70%", transform: `scale(${whip})`, filter: `blur(${blur}px)` }} />
-            <div style={{ position: "absolute", left: 30, bottom: 26, opacity: t, transform: `translateY(${(1 - t) * -50}px)`, background: "rgba(26,36,48,.9)", padding: "10px 20px", borderRadius: 8, borderLeft: `6px solid ${C.amber}` }}>
-              <Title size={52} w={112}>{lab}</Title>
-            </div>
+    <AbsoluteFill style={{ background: C.surface0 }}>
+      <AbsoluteFill style={{ transform: `scale(${push.toFixed(4)})` }}>
+        <div style={{ position: "absolute", left: width * (vertical ? S.verticalSide : S.title), right: width * (vertical ? S.verticalSide : S.title),
+          top: vertical ? height * 0.34 : height * 0.3, display: "flex", flexDirection: "column", gap: vertical ? 40 : 36, alignItems: vertical ? "center" : "flex-start", textAlign: vertical ? "center" : "left" }}>
+          <Logo size={vertical ? 132 : 112} draw={ms / 1000} />
+          <div style={{ opacity: titleA, fontFamily: FONT_D, fontWeight: 560, fontStretch: `${wdth.toFixed(2)}%`, fontSize: vertical ? 120 : 132, lineHeight: 0.95, letterSpacing: "-0.01em", color: C.ink1 }}>
+            Seeing through{vertical ? <br /> : " "}the rain
           </div>
-        );
+          <div style={{ opacity: subA, transform: `translateY(${Math.round((1 - subA) * 16)}px)`, fontFamily: FONT_T, fontSize: vertical ? 38 : 34, lineHeight: 1.45, color: C.ink2 }}>
+            zraza6.github.io/radar-dg-gdu<br />Built by Serafim Raza, Automation, UTCN Cluj-Napoca
+          </div>
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+// small brand mark in the corner (action safe), the only place "STR" is used
+const Corner: React.FC<{ vertical: boolean }> = ({ vertical }) => {
+  const { width, height } = useVideoConfig(), S = T.safe.video;
+  return (
+    <div style={{ position: "absolute", right: width * (vertical ? S.verticalSide : S.action), top: height * (vertical ? S.verticalTop : S.action),
+      display: "flex", alignItems: "center", gap: 12, opacity: 0.8, padding: "10px 16px", background: "rgb(15 23 32 / .6)", borderRadius: T.radius.md }}>
+      <Logo size={34} draw={2} />
+      <span style={{ fontFamily: FONT_D, fontWeight: 620, fontStretch: "88%", fontSize: 26, color: C.ink1, letterSpacing: "0.02em" }}>STR</span>
+    </div>
+  );
+};
+
+// red guides for ?debugSafe=1 (studio only; invisible in renders unless the prop is passed)
+const SafeGuides: React.FC<{ vertical: boolean }> = ({ vertical }) => {
+  const S = T.safe.video;
+  const box = (l: number, t: number, r: number, b: number, c: string) => <div style={{ position: "absolute", left: `${l * 100}%`, top: `${t * 100}%`, right: `${r * 100}%`, bottom: `${b * 100}%`, outline: `2px dashed ${c}` }} />;
+  return <AbsoluteFill style={{ pointerEvents: "none" }}>{vertical ? box(S.verticalSide, S.verticalTop, S.verticalSide, S.verticalBottom, "red") : <>{box(S.action, S.action, S.action, S.action, "orange")}{box(S.title, S.title, S.title, S.title, "red")}</>}</AbsoluteFill>;
+};
+
+// ---------------------------------------------------------------- the film
+export const Promo: React.FC<{ vertical?: boolean }> = ({ vertical = false }) => {
+  const prefix = vertical ? "v-" : "";
+  const files = getStaticFiles().map((f) => f.name);
+  const hasMusic = files.includes("music.mp3");
+  const debug = !!(getInputProps() as any).debugSafe;
+  const list = shots();
+  const chapterOverlap = sec(T.motion.sweep / 1000);
+  return (
+    <AbsoluteFill style={{ background: C.surface0 }}>
+      {list.map((s, k) => {
+        const next = list[k + 1];
+        const extra = next && next.sweepIn ? chapterOverlap : 0; // outgoing shot stays under the sweep
+        const dur = sec(s.to) - sec(s.from) + extra;
+        return <Sequence key={k} from={sec(s.from)} durationInFrames={dur}><ShotView shot={s} dur={dur} prefix={prefix} /></Sequence>;
       })}
-    </AbsoluteFill>
-  );
-};
-
-/* ---------- S6: the AI lab, spotlight on the two predictions ---------- */
-const Lab: React.FC = () => {
-  const f = useCurrentFrame();
-  const enter = ramp(f, 0, 22), cap = ramp(f, 6, 28);
-  const spot = ramp(f, 64, 84, Easing.inOut(Easing.cubic));
-  const sA = ramp(f, 92, 102, Easing.bezier(0.2, 0.9, 0.3, 1.3)), sB = ramp(f, 108, 118, Easing.bezier(0.2, 0.9, 0.3, 1.3));
-  const W = 1216 * 1.4, H = 494 * 1.4, L = (1920 - W) / 2, T = 290;
-  const focus = { x: L + W * 0.69, w: W * 0.31 };
-  return (
-    <AbsoluteFill style={{ background: C.bg }}>
-      <div style={{ position: "absolute", left: 120, top: 60, opacity: cap }}>
-        <Title size={64}>A real neural network, live in the browser.</Title>
-        <div style={{ fontFamily: FONT, fontSize: 34, color: C.ink2, marginTop: 12 }}>Both models were trained without ever seeing rain. Rain is now on.</div>
-      </div>
-      <div style={{ position: "absolute", left: L, top: T, width: W, height: H, opacity: enter, transform: `translateY(${(1 - enter) * 40}px)`, borderRadius: 12, overflow: "hidden" }}>
-        <OffthreadVideo src={staticFile("lab.mp4")} muted style={{ width: "100%", height: "100%" }} />
-      </div>
-      {/* spotlight: darken everything except the prediction card */}
-      <div style={{ position: "absolute", left: L, top: T, width: focus.x - L, height: H, background: `rgba(12,18,24,${0.72 * spot})` }} />
-      <div style={{ position: "absolute", left: focus.x, top: T, width: focus.w, height: H, boxShadow: `0 0 0 ${4 * spot}px ${C.amber}`, borderRadius: 10 }} />
-      <div style={{ position: "absolute", left: 120, top: T + H + 34, display: "flex", gap: 40 }}>
-        <div style={{ opacity: sA, transform: `translateY(${(1 - sA) * -30}px)`, fontFamily: FONT, fontSize: 46, fontWeight: 800, color: C.bad }}>Standard model: fooled by rain</div>
-        <div style={{ opacity: sB, transform: `translateY(${(1 - sB) * -30}px)`, fontFamily: FONT, fontSize: 46, fontWeight: 800, color: C.ok }}>Physics-trained: still pedestrian</div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-/* ---------- S7: the result ---------- */
-const Result: React.FC = () => {
-  const f = useCurrentFrame();
-  const lab = ramp(f, 0, 18), sub = ramp(f, 56, 76);
-  return (
-    <AbsoluteFill style={{ background: C.bg, padding: "0 140px", justifyContent: "center" }}>
-      <div style={{ opacity: lab, fontFamily: FONT, fontSize: 46, color: C.ink2, fontWeight: 600 }}>Accuracy on a rain the model has never seen</div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 50, marginTop: 10 }}>
-        <span style={{ fontFamily: FONT, fontWeight: 850, fontSize: 200, color: C.ink2, fontStretch: "118%", opacity: lab }}>66 %</span>
-        <span style={{ fontFamily: FONT, fontSize: 120, color: C.ink2, opacity: ramp(f, 14, 26) }}>→</span>
-        <Roll value={93} from={66} start={22} dur={30} color={C.ok} size={260} suffix=" %" />
-      </div>
-      <div style={{ opacity: sub, transform: `translateY(${(1 - sub) * 20}px)`, fontFamily: FONT, fontSize: 40, color: C.ink, marginTop: 30, maxWidth: 1400 }}>
-        Physics-based weather randomisation adds what the training data was missing.
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-/* ---------- S8: beyond the road ---------- */
-const Beyond: React.FC = () => {
-  const f = useCurrentFrame(), t = ramp(f, 0, 20), v = ramp(f, 8, 30);
-  return (
-    <AbsoluteFill style={{ background: C.bg, padding: "0 120px", flexDirection: "row", alignItems: "center", gap: 70 }}>
-      <div style={{ flex: "0 0 700px", opacity: t, transform: `translateX(${(1 - t) * -40}px)` }}>
-        <Title size={92}>Far from any road</Title>
-        <div style={{ fontFamily: FONT, fontSize: 38, color: C.ink2, marginTop: 20, lineHeight: 1.35 }}>A 60 GHz radar on a wall reads breathing and heartbeat from the phase of its echo. No camera needed.</div>
-      </div>
-      <div style={{ width: 508 * 1.9, height: 322 * 1.9, borderRadius: 14, overflow: "hidden", opacity: v, transform: `scale(${0.94 + 0.06 * v})` }}>
-        <OffthreadVideo src={staticFile("vital.mp4")} muted style={{ width: "100%", height: "100%" }} />
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-/* ---------- S9: outro lock-up, held ---------- */
-const Outro: React.FC = () => {
-  const f = useCurrentFrame();
-  const t = ramp(f, 0, 24), l1 = ramp(f, 20, 40), l2 = ramp(f, 30, 50), bar = ramp(f, 10, 60, Easing.inOut(Easing.cubic));
-  return (
-    <AbsoluteFill style={{ background: C.deep, padding: "0 140px", justifyContent: "center" }}>
-      <Title size={150} style={{ opacity: t, transform: `scale(${1.08 - 0.08 * t})`, transformOrigin: "left center", filter: `blur(${(1 - t) * 12}px)` }}>Seeing through<br />the rain</Title>
-      <div style={{ width: 640 * bar, height: 12, background: C.amber, borderRadius: 6, margin: "40px 0 36px" }} />
-      <div style={{ opacity: l1, fontFamily: FONT, fontSize: 46, color: C.ink, fontWeight: 600 }}>zraza6.github.io/radar-dg-gdu</div>
-      <div style={{ opacity: l2, fontFamily: FONT, fontSize: 34, color: C.ink2, marginTop: 14 }}>Code: github.com/zraza6/radar-dg-gdu<br />Serafim Raza, Technical University of Cluj-Napoca</div>
-    </AbsoluteFill>
-  );
-};
-
-const SCENES = [Opening, Weather, Deck, Highway, Quad, Lab, Result, Beyond, Outro];
-
-export const Promo: React.FC = () => {
-  const f = useCurrentFrame();
-  const music = interpolate(f, [0, 20, TOTAL - 50, TOTAL - 5], [0, 0.55, 0.55, 0], clamp);
-  return (
-    <AbsoluteFill style={{ background: C.deep }}>
-      {SCENES.map((S, i) => (
-        <Sequence key={i} from={CUT[i]} durationInFrames={CUT[i + 1] - CUT[i]}><S /></Sequence>
-      ))}
-      <Audio src={staticFile("audio/cat-walk.mp3")} startFrom={54} volume={music} />
-      {CUT.slice(1, -1).map((c, i) => (
-        <Sequence key={"cut" + i} from={c - 2} durationInFrames={20}><Audio src={staticFile("audio/transition-snap.mp3")} volume={0.35} /></Sequence>
-      ))}
-      <Sequence from={72} durationInFrames={40}><Audio src={staticFile("audio/transition-soft.mp3")} volume={0.6} /></Sequence>
-      <Sequence from={CUT[2] + 34} durationInFrames={40}><Audio src={staticFile("audio/swoosh-quick.mp3")} volume={0.5} /></Sequence>
-      <Sequence from={CUT[2] + 66} durationInFrames={40}><Audio src={staticFile("audio/swoosh-quick.mp3")} volume={0.35} /></Sequence>
-      <Sequence from={CUT[5] + 92} durationInFrames={20}><Audio src={staticFile("audio/click-camera.mp3")} volume={0.5} /></Sequence>
-      <Sequence from={CUT[5] + 108} durationInFrames={20}><Audio src={staticFile("audio/click-camera.mp3")} volume={0.45} /></Sequence>
-      <Sequence from={CUT[6] + 46} durationInFrames={60}><Audio src={staticFile("audio/impact-cine.mp3")} volume={0.6} /></Sequence>
+      {/* story beats */}
+      <Sequence from={sec(W("two"))} durationInFrames={sec(W("Add")) - sec(W("two"))}>
+        <BigNumber value={`${Math.round(66.3)}%`} label="standard network on rain it never saw" color={C.ink1} vertical={vertical} />
+      </Sequence>
+      <Sequence from={sec(W("ninety-three"))} durationInFrames={sec(W("The")) - sec(W("ninety-three"))}>
+        <BigNumber value="93%" label="trained with the physics of rain (simulated data)" color={C.sigOurs} vertical={vertical} />
+      </Sequence>
+      <Sequence from={sec(W("Seeing"))} durationInFrames={TOTAL - sec(W("Seeing"))}><Outro vertical={vertical} /></Sequence>
+      <Sequence from={sec(VO_START)} durationInFrames={sec(W("Seeing")) - sec(VO_START)}><Corner vertical={vertical} /></Sequence>
+      <Captions vertical={vertical} />
+      {debug && <SafeGuides vertical={vertical} />}
+      {/* sound: the voice-over, and music ducked by 10 dB under it */}
+      <Sequence from={sec(VO_START)}><Audio src={staticFile("narration.mp3")} /></Sequence>
+      {hasMusic && <Audio src={staticFile("music.mp3")} volume={(fr) => {
+        const t = fr / FPS, fadeIn = interpolate(t, [0, 1], [0, 1], clamp), fadeOut = interpolate(t, [57, 60], [1, 0], clamp);
+        const duck = interpolate(t, [VO_START - 0.4, VO_START, VO_END, VO_END + 0.6], [1, 0.316, 0.316, 1], clamp);
+        return 0.5 * fadeIn * fadeOut * duck;
+      }} />}
     </AbsoluteFill>
   );
 };
