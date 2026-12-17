@@ -12,6 +12,12 @@ generated footage, voice or music: every frame is rendered from `docs/assets/sce
 Render (needs Playwright with Chromium and ffmpeg):
 
     python3 -m http.server 8766 &            # from the repository root
-    node scripts/render_film.cjs /tmp/film-frames docs/assets/media/film-scenes.mp4
+    node scripts/render_film.cjs /tmp/film-frames /tmp/film-1080.mp4     # master, not committed
+    ffmpeg -framerate 24 -i /tmp/film-frames/f%05d.jpg -vf scale=1280:720:flags=lanczos \
+      -c:v libx264 -preset slow -crf 27 -tune film -pix_fmt yuv420p -movflags +faststart \
+      docs/assets/media/film-scenes.mp4                               # web version on the site
+
+The 1080p master is about 85 MB (rain and snow compress badly), so the site carries the 720p
+encode. The poster is a frame of the snow shot.
 
 `render_film.cjs <frames> <out> <first> <last>` renders a range of frames, for checking a shot.
