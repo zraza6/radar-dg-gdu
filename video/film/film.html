@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Film — Seeing through the rain (16:9)</title>
+<link rel="stylesheet" href="../../docs/assets/css/instrument.css">
+<style>
+  html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0A0E13; }
+  #gl { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+  #labels, #leaders { position: absolute; inset: 0; pointer-events: none; }
+  .lbl { position: absolute; left: 0; top: 0; font-size: 22px; font-weight: 540; padding: 5px 11px; border-radius: 8px; background: rgb(10 14 19 / 0.8); border: 1px solid var(--line); white-space: nowrap; }
+  .cap { position: absolute; left: 72px; right: 72px; font-stretch: 100%; }
+  #title { top: 56px; display: flex; align-items: baseline; gap: 22px; }
+  #title h1 { font-size: 54px; line-height: 1; font-stretch: 80%; font-weight: 560; text-shadow: 0 2px 18px rgb(0 0 0 / 0.6); }
+  #title .tag { font-size: 22px; color: var(--ink2); background: rgb(10 14 19 / 0.7); padding: 4px 12px; border-radius: 8px; border: 1px solid var(--line); }
+  #bottom { bottom: 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; }
+  #bottom .box:first-child { justify-self: start; }
+  #bottom .box { background: rgb(10 14 19 / 0.82); border: 1px solid var(--line); border-radius: 14px; padding: 18px 24px; }
+  #hard { font-size: 26px; color: var(--ink1); max-width: 46ch; line-height: 1.3; }
+  #event { font-size: 24px; color: var(--ink2); margin-top: 8px; font-variant-numeric: tabular-nums; }
+  #event b { color: var(--ink1); font-weight: 560; }
+  #ranges { display: flex; gap: 28px; }
+  #ranges div { font-size: 18px; color: var(--ink3); }
+  #ranges b { display: block; font-size: 40px; color: var(--ink1); font-weight: 450; font-stretch: 75%; font-variant-numeric: tabular-nums; }
+  #ranges i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+  #card { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 28px; background: #0A0E13; }
+  #card h1 { font-size: 120px; line-height: 0.95; font-stretch: 75%; font-weight: 560; letter-spacing: -0.01em; }
+  #card p { font-size: 32px; color: var(--ink2); max-width: 44ch; margin: 0 auto; line-height: 1.35; }
+  #card .small { font-size: 22px; color: var(--ink3); }
+  #fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "../../docs/assets/vendor/three/three.module.min.js", "three/addons/": "../../docs/assets/vendor/three/addons/" } }</script>
+</head>
+<body>
+<canvas id="gl" width="1920" height="1080"></canvas>
+<svg id="leaders" aria-hidden="true" width="1920" height="1080"></svg>
+<div id="labels" aria-hidden="true"></div>
+<div class="cap" id="title"><h1 id="sceneTitle"></h1><span class="tag" id="tag"></span></div>
+<div class="cap" id="bottom"><div class="box"><p id="hard"></p><p id="event"></p></div><div class="box" id="ranges"></div></div>
+<div id="card"></div>
+<div id="fade"></div>
+<script type="module" src="film.js"></script>
+</body>
+</html>
