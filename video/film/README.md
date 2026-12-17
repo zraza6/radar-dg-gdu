@@ -21,3 +21,9 @@ The 1080p master is about 85 MB (rain and snow compress badly), so the site carr
 encode. The poster is a frame of the snow shot.
 
 `render_film.cjs <frames> <out> <first> <last>` renders a range of frames, for checking a shot.
+
+One whole scene, from the start of its timeline to the end, with the film's view and speed:
+
+    FILM_QUERY="scene=fog" node scripts/render_film.cjs /tmp/fog-frames /tmp/fog.mp4
+
+`scene` is a scene id (`docs/assets/scenes/scenes/<id>.js`); `view=driver` or `speed=2` override.

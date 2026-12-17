@@ -8,7 +8,7 @@ import { labelLayer, LABEL_COLOR } from "../../docs/assets/scenes/engine/labels.
 
 const FPS = 24, W = 1920, H = 1080, FADE = 0.35, NB = "\u202f";
 // scene shots end at the end of the scene's plan; `speed` is the constant scene-time rate
-export const SHOTS = [
+const FILM_SHOTS = [
   { card: "title", dur: 5 },
   { scene: "highway-rain", view: "chase", dur: 7, speed: 1 },
   { scene: "fog", view: "chase", dur: 7, speed: 1 },
@@ -25,8 +25,6 @@ export const SHOTS = [
   { scene: "rail", view: "chase", dur: 7, speed: 3 },
   { card: "end", dur: 6 },
 ];
-const starts = []; let acc = 0; for (const s of SHOTS) { starts.push(acc); acc += s.dur; }
-const TOTAL = acc, FRAMES = Math.round(TOTAL * FPS);
 
 const $ = (s) => document.querySelector(s);
 const renderer = new THREE.WebGLRenderer({ canvas: $("#gl"), antialias: true, preserveDrawingBuffer: true });
@@ -72,6 +70,16 @@ async function renderFrame(i) {
   $("#event").innerHTML = past.length ? `t${NB}=${NB}${past.at(-1).t.toFixed(1)}${NB}s · <b>${past.at(-1).label}</b>` : "&nbsp;";
   $("#ranges").innerHTML = ["camera", "lidar", "radar"].map((s) => `<div><i style="background:${LABEL_COLOR[s]}"></i>${{ camera: "Camera", lidar: "LiDAR", radar: "Radar" }[s]}<b>${Math.round(plan.ranges[s])}${NB}m</b></div>`).join("");
 }
+// one-scene mode: ?scene=<id> renders that scene's whole timeline with the film's view and speed
+const q = new URLSearchParams(location.search), only = /^[a-z-]+$/.test(q.get("scene") || "") ? q.get("scene") : null;
+export let SHOTS = FILM_SHOTS;
+if (only) {
+  const base = FILM_SHOTS.find((s) => s.scene === only) || { view: "chase", speed: 1 };
+  const plan = (await sceneFor(only)).plan, speed = +(q.get("speed") || base.speed);
+  SHOTS = [{ scene: only, view: q.get("view") || base.view, speed, dur: plan.duration / speed, full: true }];
+}
+const starts = []; let acc = 0; for (const s of SHOTS) { starts.push(acc); acc += s.dur; }
+const TOTAL = acc, FRAMES = Math.round(TOTAL * FPS);
 await document.fonts.ready;
 window.__film = { fps: FPS, frames: FRAMES, total: TOTAL, renderFrame };
 document.documentElement.dataset.ready = "1";

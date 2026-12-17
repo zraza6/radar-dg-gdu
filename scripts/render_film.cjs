@@ -5,14 +5,14 @@
 const { chromium } = require("playwright");
 const { execFileSync } = require("node:child_process");
 const { mkdirSync } = require("node:fs");
-const [dir, out, a, b] = process.argv.slice(2);
+const [dir, out, a, b] = process.argv.slice(2), query = process.env.FILM_QUERY || ""; // e.g. FILM_QUERY="scene=fog" renders one whole scene
 if (!dir || !out) { console.error("usage: render_film.cjs <frames-dir> <out.mp4> [first] [last]"); process.exit(1); }
 (async () => {
   mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("http://localhost:8766/video/film/film.html", { waitUntil: "networkidle" });
+  await page.goto(`http://localhost:8766/video/film/film.html${query ? `?${query}` : ""}`, { waitUntil: "networkidle" });
   await page.waitForSelector("html[data-ready='1']", { timeout: 60000 });
   const { frames, fps } = await page.evaluate(() => ({ frames: window.__film.frames, fps: window.__film.fps }));
   const first = +(a ?? 0), last = Math.min(frames - 1, +(b ?? frames - 1)), t0 = Date.now();
