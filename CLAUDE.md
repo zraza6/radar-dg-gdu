@@ -26,14 +26,15 @@ Independent student project; not affiliated with any company.
 ## Where things are
 - `radar_dg/` simulator, models, training · `scripts/` experiments, exports, build scripts
 - `results/` raw results (source of every result number) · `tests/` all checks
-- `docs/` the site · `brand/tokens.json` single design source → `npm run tokens`
+- `docs/` the site · `docs/scenes/` the 3D scene pages (index + `scene.html?scene=<id>`), scene code in
+  `docs/assets/scenes/` · `brand/tokens.json` single design source → `npm run tokens`
 - `research/` sources, notes, GitHub survey, benchmarks, validation (start at `research/SUMMARY.md`)
 - `design/DECISION.md` design decisions · `plans/` milestone plans · `handover/` session notes
 - `matlab/` MATLAB track (runs on the owner's laptop) · `video/` Remotion film project
 
 ## Build and test
     pip install numpy scipy matplotlib pytest
-    npm run build            # tokens + page numbers
+    npm run build            # tokens + page numbers + copies for docs/scenes (font, css, sources)
     npm test                 # tokens up to date + browser/PyTorch parity 32/32
     python -m pytest -q tests
     node tests/test_sources.mjs && node tests/test_scene_texts.mjs

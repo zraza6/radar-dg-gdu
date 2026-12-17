@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scene — Seeing through the rain</title>
+<link rel="preload" href="../assets/fonts/STRSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/instrument.css">
+<style>
+  body { padding-top: 32px; }
+  .stage-view.three { aspect-ratio: 16 / 9; background: #2b333c; }
+  .lbl { position: absolute; left: 0; top: 0; pointer-events: none; font-size: 13px; font-weight: 520; padding: 3px 7px; border-radius: 5px;
+         background: rgb(10 14 19 / 0.78); border: 1px solid var(--line); white-space: nowrap; will-change: transform; }
+  .foot { padding: 12px 24px 18px; font-size: 13px; color: var(--ink3); border-top: 1px solid var(--line); }
+  .src-group { margin-top: 20px; }
+  .src-group h3 { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink3); font-weight: 560; margin-bottom: 8px; }
+  .src-group ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .src-group li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 16px; font-size: 14.5px; color: var(--ink2); border-top: 1px solid var(--line); padding-top: 8px; }
+  .src-group .kind { font-size: 12.5px; color: var(--ink1); }
+  .src-group .kind[data-k^="published"] { color: var(--ok); } .src-group .kind[data-k^="exaggerated"], .src-group .kind[data-k^="illustrative"] { color: var(--camera); }
+  .src-group .ref { display: block; font-size: 13px; color: var(--ink3); margin-top: 2px; }
+  .src-group .ref a { color: var(--ink2); }
+  @media (max-width: 600px) { .src-group li { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) { .stage-view.three { aspect-ratio: 4 / 5; height: auto; } }
+</style>
+<script type="importmap">{ "imports": { "three": "../assets/vendor/three/three.module.min.js", "three/addons/": "../assets/vendor/three/addons/", "gsap": "../assets/vendor/gsap/index.js" } }</script>
+</head>
+<body>
+<section class="frame" aria-labelledby="t">
+  <header><p class="small"><a href="./" style="color:var(--ink2)">&larr; All scenes</a></p><h2 id="t">Scene</h2><p>Built in code, to scale; every moving part is a function of the scene time. Sources and labels for every value are listed below the scene.</p></header>
+  <div class="stage">
+    <div class="stage-view three" id="view">
+      <canvas id="gl" role="img" aria-label="3D view of the highway scenario"></canvas>
+      <svg id="leaders" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
+      <div id="labels" aria-hidden="true"></div>
+      <div class="views" role="group" aria-label="Camera view" id="views">
+        <button type="button" data-v="chase" aria-pressed="true">Chase</button><button type="button" data-v="driver" aria-pressed="false">Driver</button><button type="button" data-v="top" aria-pressed="false">Top</button><button type="button" data-v="orbit" aria-pressed="false">Orbit</button>
+      </div>
+    </div>
+    <div class="timebar">
+      <button class="icon-btn" id="play" type="button" aria-label="Play the scene"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M8 5.5v13l10.5-6.5z"/></svg></button>
+      <span class="time num" id="time">0.00 s</span>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Scene time" aria-valuemin="0" aria-valuenow="0"><div class="track-line"></div><div class="track-fill" id="fill"></div><div class="handle" id="handle"></div></div>
+      <button class="icon-btn step" id="next" type="button" aria-label="Next event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 6l7 6-7 6M17 6v12"/></svg></button>
+      <select class="speed" id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <div class="stage-below">
+      <div class="readout-box"><p id="sentence" aria-live="polite"></p><p class="small" id="lidarNote" style="margin-top:6px"></p><div class="ranges" id="ranges"></div></div>
+      <div class="panel" id="panel"></div>
+    </div>
+    <p class="foot" id="foot"></p>
+  </div>
+</section>
+<section class="frame src-list" aria-labelledby="src-t">
+  <header><h2 id="src-t" style="font-size:24px">Where every value comes from</h2>
+  <p>Published: from a source we read. Simulated: from this project's model. Assumed: a typical value we chose. Exaggerated or illustrative: drawn for legibility, not data.</p></header>
+  <div id="sources"></div>
+</section>
+<script type="module" src="stage.js"></script>
+</body>
+</html>

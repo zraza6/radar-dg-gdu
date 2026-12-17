@@ -13,9 +13,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 2));
 renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.15;
 const camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.1, 2000);
 const sceneId = /^[a-z-]+$/.test(params.get("scene") || "") ? params.get("scene") : "highway-rain"; // strict: only a scene file name
-const { create } = await import(`../../docs/assets/scenes/scenes/${sceneId}.js`);
+const { create } = await import(`../assets/scenes/scenes/${sceneId}.js`);
 const S = create({ budget: phone ? 25000 : 60000 });
-document.title = `Engine spike — ${S.meta.title}`; $("#t").textContent = S.meta.title;
+document.title = `${S.meta.title} — Seeing through the rain`; $("#t").textContent = S.meta.title;
 const controls = new OrbitControls(camera, canvas); controls.enabled = false; controls.maxPolarAngle = Math.PI * 0.48; controls.addEventListener("change", () => requestRender());
 
 const state = { t: +(params.get("t") || 0), playing: false, speed: 1, view: params.get("view") || "chase", last: 0 };
@@ -139,7 +139,7 @@ function replan() {
 // sources: the scene's manifest, with titles and links resolved from the source register
 (async () => {
   let reg = {};
-  try { reg = Object.fromEntries((await (await fetch("../../research/sources.json")).json()).sources.map((x) => [x.id, x])); } catch { /* register unavailable: ids are shown instead */ }
+  try { reg = Object.fromEntries((await (await fetch("../assets/register/sources.json")).json()).sources.map((x) => [x.id, x])); } catch { /* register unavailable: ids are shown instead */ }
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const GROUP = { geometry: "Geometry", physics: "Physics", behaviour: "Behaviour", visual: "Drawing" };
   $("#sources").innerHTML = Object.entries(S.sources || {}).map(([g, items]) => `<div class="src-group"><h3>${GROUP[g] || esc(g)}</h3><ul>${items.map((it) => {
@@ -168,7 +168,7 @@ $("#panel").innerHTML = S.meta.params.map((q) => q.options
 for (const q of S.meta.params) $(`#p-${q.key}`).addEventListener(q.options ? "change" : "input", replan);
 new ResizeObserver(resize).observe(view);
 for (const x of $("#views").children) x.setAttribute("aria-pressed", String(x.dataset.v === state.view));
-const { texturesReady } = await import("../../docs/assets/scenes/assets/library.js");
+const { texturesReady } = await import("../assets/scenes/assets/library.js");
 replan(); resize();
 await texturesReady(); // deterministic: the first rendered frame already has its textures
 // deterministic hook for tests and film frames: render exactly the frame at time t

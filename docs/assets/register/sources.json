@@ -1,0 +1,652 @@
+{
+  "schema": "research/sources.json v1 - see research/README.md",
+  "sources": [
+    {
+      "id": "foll-2023-gdu",
+      "type": "paper",
+      "title": "Gated Domain Units for Multi-source Domain Generalization",
+      "authors": [
+        "Simon Föll",
+        "Alina Dubatovka",
+        "Eugen Ernst",
+        "Siu Lun Chau",
+        "Martin Maritsch",
+        "Patrik Okanovic",
+        "Gudrun Thäter",
+        "Joachim M. Buhmann",
+        "Felix Wortmann",
+        "Krikamol Muandet"
+      ],
+      "year": 2022,
+      "identifier": "arXiv:2206.12444",
+      "url": "https://arxiv.org/abs/2206.12444",
+      "accessed": "2026-12-16",
+      "verified_by": "arXiv API: title, authors, first submission 2022-06-24 (v2) match. The arXiv record carries no journal reference; the TMLR 2023 venue used on the site is not yet re-verified.",
+      "used_for": [
+        "GDU method"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "confirm TMLR 2023 publication from the journal's own page"
+      ]
+    },
+    {
+      "id": "babu-2026-vla",
+      "type": "paper",
+      "title": "Depth-Wise Probing and Pruning of the Planning Token in a Driving Vision-Language-Action Model",
+      "authors": [
+        "Harisankar Babu",
+        "Benjamin Coors",
+        "Christopher Lang",
+        "Hendrik Berkemeyer",
+        "Tamim Asfour",
+        "Simon Foell"
+      ],
+      "year": 2026,
+      "identifier": "arXiv:2608.07361",
+      "url": "https://arxiv.org/abs/2608.07361",
+      "accessed": "2026-12-16",
+      "verified_by": "arXiv API: title and authors match; comment says accepted at the 6th DriveX Workshop, ECCV 2026.",
+      "used_for": [
+        "why efficient models matter (references)"
+      ],
+      "kind": "published"
+    },
+    {
+      "id": "zhang-2026-raw-spectra",
+      "type": "paper",
+      "title": "Rethinking Radar 3D Perception: Representation Learning from Raw Spectra",
+      "authors": [
+        "Miao Zhang",
+        "Mohamed Abdelsamad",
+        "Bin Yang",
+        "Sherif Abdulatif",
+        "Benedikt Loesch",
+        "Marco Altmann",
+        "Abhinav Valada",
+        "Bin Yang"
+      ],
+      "year": 2026,
+      "identifier": "arXiv:2611.12334",
+      "url": "https://arxiv.org/abs/2611.12334",
+      "accessed": "2026-12-16",
+      "verified_by": "arXiv API: title and authors match; comment says accepted at NeurIPS 2026; v2 corrected a K-Radar evaluation metric (their Appendix G).",
+      "used_for": [
+        "why range-Doppler maps rather than point clouds (references)"
+      ],
+      "kind": "published"
+    },
+    {
+      "id": "paek-2022-kradar",
+      "type": "paper",
+      "title": "K-Radar: 4D Radar Object Detection for Autonomous Driving in Various Weather Conditions",
+      "authors": [
+        "Dong-Hee Paek",
+        "Seung-Hyun Kong",
+        "Kevin Tirta Wijaya"
+      ],
+      "year": 2022,
+      "identifier": "arXiv:2206.08171",
+      "url": "https://arxiv.org/abs/2206.08171",
+      "accessed": "2026-12-16",
+      "verified_by": "arXiv API: title and authors match; journal reference NeurIPS 2022 Datasets and Benchmarks Track.",
+      "used_for": [
+        "real 4D radar data in fog, rain and snow (next steps)"
+      ],
+      "kind": "published"
+    },
+    {
+      "id": "measured-rain-2405",
+      "type": "paper",
+      "title": "Predicting the Influence of Adverse Weather on Pedestrian Detection with Automotive Radar and Lidar Sensors",
+      "authors": [
+        "Daniel Weihmayr",
+        "Fatih Sezgin",
+        "Leon Tolksdorf",
+        "Christian Birkner",
+        "Reza N. Jazar"
+      ],
+      "year": 2024,
+      "identifier": "arXiv:2405.12736",
+      "url": "https://arxiv.org/abs/2405.12736",
+      "accessed": "2026-12-16",
+      "verified_by": "arXiv API: title and authors match; accepted at IEEE IV 2024. Read the v1 PDF: Section V.B 'Modeled Weather Impact': 'In relative terms, the radar experiences a slightly higher rain-induced degradation than the lidar. In contrast, the influence of fog on the lidar is significantly higher than radar.'",
+      "used_for": [
+        "measured nuance on radar vs LiDAR degradation in rain and fog"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "The statement comes from their modelled weather impact (Weather Filter calibrated on their measurements of one radar and one lidar), not a general law; the site must say 'for the sensors in this study'."
+      ],
+      "quote_or_value": "radar: slightly higher relative rain-induced degradation than lidar; fog influence on lidar significantly higher (Sec. V.B)"
+    },
+    {
+      "id": "zhang-survey-2112",
+      "type": "paper",
+      "title": "Perception and Sensing for Autonomous Vehicles Under Adverse Weather Conditions: A Survey",
+      "authors": [
+        "Yuxiao Zhang",
+        "Alexander Carballo",
+        "Hanting Yang",
+        "Kazuya Takeda"
+      ],
+      "year": 2023,
+      "identifier": "ISPRS Journal of Photogrammetry and Remote Sensing 196 (2023) 146-177; arXiv:2112.08936",
+      "url": "https://arxiv.org/abs/2112.08936",
+      "accessed": "2026-12-16",
+      "verified_by": "arXiv API: title, authors and journal reference match. Read the v2 PDF: Section 3.2 'Influence on radar' (PDF page 8): 'the attenuation for radar at 77 GHz is at the level of 10 dB/km in a 25 mm/hr heavy rain, while 905 nm LiDAR's attenuation is about 35 dB/km under the same visibility below 0.5 km condition [69] [70]'.",
+      "used_for": [
+        "LiDAR rain attenuation anchor, 35 dB/km at 25 mm/h"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "The survey is a secondary source. Its references [69] (Ijaz et al., fog and smoke attenuation of a free-space optical link, laboratory) and [70] (Gultepe 2008, measurements of light rain, drizzle and heavy fog) do not look like a 905 nm measurement at 25 mm/h. The project's anchor '35 dB/km at 25 mm/h' is therefore weakly supported: find a primary 905 nm rain measurement or relabel the anchor as assumed."
+      ],
+      "quote_or_value": "905 nm LiDAR about 35 dB/km 'under the same visibility below 0.5 km condition' (Sec. 3.2)"
+    },
+    {
+      "id": "goodin-2019",
+      "type": "paper",
+      "title": "Predicting the Influence of Rain on LIDAR in ADAS",
+      "authors": [
+        "Christopher Goodin",
+        "Daniel Carruth",
+        "Matthew Doude",
+        "Christopher Hudson"
+      ],
+      "year": 2019,
+      "identifier": "Electronics 8(1):89, doi:10.3390/electronics8010089",
+      "url": "https://www.mdpi.com/2079-9292/8/1/89",
+      "accessed": "2026-12-16",
+      "verified_by": "Fetched the MDPI article, HTTP 200, title matches. Eq. (7): delta = exp(-2 a R^b z) with a = 0.01, b = 0.6 fitted to reported data; Eq. (8) uses exp(-0.02 R^0.6 z). Authors read from the article's citation metadata.",
+      "used_for": [
+        "rain-rate exponent 0.6 in the LiDAR rain model"
+      ],
+      "quote_or_value": "a = 0.01 and b = 0.6 give the best fit (Eq. 7)",
+      "kind": "published",
+      "open_questions": [
+        "Eq. (5) alpha = a R^b is the extinction coefficient, fitted (Eq. 7) to VLP-16 intensity data of Filgueira et al. The text around Eq. 7 does not state the unit of z. With z in km, a = 0.01 gives 0.30 dB/km at 25 mm/h; with z in m, about 300 dB/km. Neither is near 35 dB/km, so the project uses only the exponent b = 0.6. Say so on the site."
+      ]
+    },
+    {
+      "id": "itu-p838-3",
+      "type": "standard",
+      "title": "Specific attenuation model for rain for use in prediction methods",
+      "authors": [
+        "ITU-R"
+      ],
+      "publisher": "International Telecommunication Union, Radiocommunication Sector",
+      "year": 2005,
+      "identifier": "Recommendation ITU-R P.838-3 (03/2005)",
+      "url": "https://www.itu.int/rec/R-REC-P.838-3-200503-I/en",
+      "accessed": "2026-12-16",
+      "verified_by": "Fetched the recommendation page (HTTP 200, title matches) and the PDF. Table 5 at 77 GHz: kH = 1.1320, alphaH = 0.7177; kV = 1.1276, alphaV = 0.7073. Recomputed from equations (2)-(3) with Tables 1-4: same values. At 9 GHz Table 5 gives kH = 0.007535, alphaH = 1.3155; physics.js uses these for marine X-band radar since 2026-12-16 (before: 0.0101 / 1.276, which matched no row of P.838-3).",
+      "used_for": [
+        "radar rain attenuation at 77 GHz",
+        "X-band rain attenuation (harbour scene)"
+      ],
+      "quote_or_value": "Horizontal: 77 GHz k = 1.1320, alpha = 0.7177; 9 GHz k = 0.007535, alpha = 1.3155 (Table 5)",
+      "licence_note": "cite; do not copy tables beyond the values used",
+      "kind": "published"
+    },
+    {
+      "id": "who-gsrrs-2023",
+      "type": "report",
+      "title": "Global status report on road safety 2023",
+      "authors": [
+        "World Health Organization"
+      ],
+      "year": 2023,
+      "identifier": "ISBN 9789240086517",
+      "url": "https://www.who.int/publications/i/item/9789240086517",
+      "accessed": "2026-12-16",
+      "verified_by": "Fetched the WHO publication page, HTTP 200, title matches. The 1.19 million figure is confirmed through the WHO news release that announces this report.",
+      "used_for": [
+        "1.19 million road deaths per year"
+      ],
+      "kind": "published"
+    },
+    {
+      "id": "who-news-2023-12-13",
+      "type": "press-release",
+      "title": "Despite notable progress, road safety remains urgent global issue",
+      "authors": [
+        "World Health Organization"
+      ],
+      "year": 2023,
+      "identifier": "WHO news release, 13 December 2023",
+      "url": "https://www.who.int/news/item/13-12-2023-despite-notable-progress-road-safety-remains-urgent-global-issue",
+      "accessed": "2026-12-16",
+      "verified_by": "Fetched, HTTP 200, title and date match. Text: 'fell slightly to 1.19 million per year'; vulnerable road users include 'pedestrians (23%)' and 'cyclists (6%)'.",
+      "used_for": [
+        "pedestrians 23% and cyclists 6% of road deaths",
+        "1.19 million per year"
+      ],
+      "quote_or_value": "pedestrians (23%); ... cyclists (6%)",
+      "kind": "published"
+    },
+    {
+      "id": "bosch-radar-page",
+      "type": "web",
+      "title": "Radar sensor",
+      "authors": [
+        "Bosch Mobility"
+      ],
+      "year": null,
+      "identifier": "bosch-mobility.com radar sensor page",
+      "url": "https://www.bosch-mobility.com/en/solutions/sensors/radar-sensor/",
+      "accessed": "2026-12-16",
+      "verified_by": "Fetched, HTTP 200. Text: '... outstanding angle separability, and own chirp-sequence modulation feature.'",
+      "used_for": [
+        "the phrase 'own chirp-sequence modulation' only"
+      ],
+      "quote_or_value": "own chirp-sequence modulation feature",
+      "licence_note": "manufacturer page; quote only this phrase; no logos",
+      "kind": "published"
+    },
+    {
+      "id": "sim-link-budget",
+      "type": "code",
+      "title": "First-order sensor link budget of this project",
+      "authors": [
+        "this project"
+      ],
+      "year": 2026,
+      "identifier": "scripts/sensor_weather.py; docs/assets/js/physics.js",
+      "url": "https://github.com/zraza6/radar-dg-gdu/blob/main/scripts/sensor_weather.py",
+      "accessed": "2026-12-16",
+      "verified_by": "Ran in this session: linkBudget(25) gives radar 127.0 m, LiDAR 64.8 m (both 150 m clear).",
+      "used_for": [
+        "detection ranges shown on the site and in the scenes"
+      ],
+      "kind": "simulated"
+    },
+    {
+      "id": "sim-lodo",
+      "type": "code",
+      "title": "Leave-one-domain-out results of this project",
+      "authors": [
+        "this project"
+      ],
+      "year": 2026,
+      "identifier": "results/results.json, results/results_rand.json, results/summary.md",
+      "url": "https://github.com/zraza6/radar-dg-gdu/blob/main/results/summary.md",
+      "accessed": "2026-12-16",
+      "verified_by": "Read results/summary.md in this session: B_rain ERM 66.3 +- 1.2, ERM+rand 92.6 +- 0.2 (mean of three seeds).",
+      "used_for": [
+        "all accuracy numbers"
+      ],
+      "kind": "simulated"
+    },
+    {
+      "id": "itu-p840-9",
+      "type": "standard",
+      "title": "Attenuation due to clouds and fog",
+      "authors": [
+        "ITU-R"
+      ],
+      "publisher": "International Telecommunication Union, Radiocommunication Sector",
+      "year": 2023,
+      "identifier": "Recommendation ITU-R P.840-9 (08/2023)",
+      "url": "https://www.itu.int/rec/R-REC-P.840/en",
+      "accessed": "2026-12-16",
+      "verified_by": "Fetched the recommendation page (versions -1 to -9 listed) and the P.840-9 PDF. Annex 1 eq. (1)-(10) implemented in tests/test_itu_p840.py; §1 typical liquid water densities read.",
+      "used_for": [
+        "radar fog attenuation at 77 GHz and 9 GHz"
+      ],
+      "quote_or_value": "0.05 g/m3 for medium fog (visibility ~300 m), 0.5 g/m3 for thick fog (~50 m); K_l(77 GHz, 10 C) = 3.147 (dB/km)/(g/m3)",
+      "licence_note": "cite; do not copy tables",
+      "kind": "published"
+    },
+    {
+      "id": "itu-p676",
+      "type": "standard",
+      "title": "Attenuation by atmospheric gases and related effects",
+      "authors": [
+        "ITU-R"
+      ],
+      "publisher": "International Telecommunication Union, Radiocommunication Sector",
+      "year": null,
+      "identifier": "Recommendation ITU-R P.676 (version as implemented by ITU-Rpy 0.4.0: P.676-12)",
+      "url": "https://www.itu.int/rec/R-REC-P.676/en",
+      "accessed": "2026-12-16",
+      "verified_by": "Value computed with ITU-Rpy 0.4.0 (P.676-12): 0.35 dB/km at 77 GHz, 1013.25 hPa, 15 C, 7.5 g/m3. The recommendation page itself was not opened in this session.",
+      "used_for": [
+        "statement that gas absorption is negligible at automotive ranges"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "open the P.676 recommendation page and confirm the current version"
+      ]
+    },
+    {
+      "id": "itu-rpy",
+      "type": "code",
+      "title": "ITU-Rpy: Python implementation of ITU-R P. recommendations",
+      "authors": [
+        "Inigo del Portillo"
+      ],
+      "year": 2026,
+      "identifier": "ITU-Rpy 0.4.0 (PyPI itur), MIT licence",
+      "url": "https://github.com/inigodelportillo/ITU-Rpy",
+      "accessed": "2026-12-16",
+      "verified_by": "Installed from PyPI; README shows the MIT licence; outputs compared with our own implementations (tests/test_itu_p838.py, test_itu_p840.py).",
+      "used_for": [
+        "independent cross-check of rain, fog and gas attenuation"
+      ],
+      "kind": "published"
+    },
+    {
+      "id": "assumption-fog-lwc",
+      "type": "assumption",
+      "title": "Liquid water density of fog from visibility",
+      "authors": [
+        "this project"
+      ],
+      "year": 2026,
+      "identifier": "physics.js fogLwc()",
+      "url": "https://github.com/zraza6/radar-dg-gdu/blob/v2/docs/assets/js/physics.js",
+      "accessed": "2026-12-16",
+      "verified_by": "Power law rho = 0.05 (V/300 m)^(-1.285) g/m3 through the two typical points of ITU-R P.840-9, capped at 1 g/m3. Reason: the recommendation gives only these two points; a power law is the simplest monotonic link.",
+      "used_for": [
+        "radar fog attenuation in the scenes"
+      ],
+      "kind": "assumed"
+    },
+    {
+      "id": "assumption-braking",
+      "type": "assumption",
+      "title": "Vehicle reaction latency and deceleration on dry, wet and snowy roads",
+      "authors": [
+        "this project"
+      ],
+      "year": 2026,
+      "identifier": "physics.js VEHICLES",
+      "url": "https://github.com/zraza6/radar-dg-gdu/blob/v2/docs/assets/js/physics.js",
+      "accessed": "2026-12-16",
+      "verified_by": "Values read from physics.js: car 0.5 s, 8 / 6 / 3 m/s²; truck 0.8 s, 6 / 4.5 / 2.5; train 1 s, 1.0 / 0.9 / 0.7; drone 0.3 s, 6 / 5 / 4; ferry 2 s, 0.35; robot 0.2 s, 1.5. Not yet supported by a verified source; to be checked against an official stopping-distance table (validation 14.12.3).",
+      "used_for": [
+        "stopping distances and braking timelines"
+      ],
+      "kind": "assumed",
+      "open_questions": [
+        "find a vehicle-dynamics or road-agency source for deceleration by surface"
+      ]
+    },
+    {
+      "id": "typical-dimensions",
+      "type": "assumption",
+      "title": "Typical dimensions used to build the scenes",
+      "authors": [
+        "this project"
+      ],
+      "year": 2026,
+      "identifier": "docs/assets/scenes/assets/library.js",
+      "url": "https://github.com/zraza6/radar-dg-gdu/blob/v2/docs/assets/scenes/assets/library.js",
+      "accessed": "2026-12-16",
+      "verified_by": "Values chosen as typical: motorway lane 3.5 m, hatchback 4.5 x 1.8 x 1.45 m, concrete barrier 0.8 m, guard-rail posts every 2 m, broken lane line 3 m dash / 9 m gap, gantry 6.5 m, roe deer about 0.7 m at the shoulder and 1.1 m long, car-park bays 2.5 x 5 m with 6 m aisles and 2.6 m clear height, child's bike with 20-inch wheels, standard rail gauge 1.435 m, sleepers every 0.6 m, catenary masts every 60 m, regional train cars 26 x 2.9 m. Not yet checked against a standard; to be replaced by sourced values where they matter.",
+      "used_for": [
+        "scene geometry"
+      ],
+      "kind": "assumed",
+      "open_questions": [
+        "find a road-design standard for lane width and marking dimensions"
+      ]
+    },
+    {
+      "id": "marshall-palmer-1948",
+      "type": "paper",
+      "title": "The distribution of raindrops with size",
+      "authors": [
+        "J. S. Marshall",
+        "W. Mc K. Palmer"
+      ],
+      "year": 1948,
+      "identifier": "Journal of Meteorology 5(4):165-166, doi:10.1175/1520-0469(1948)005<0165:TDORWS>2.0.CO;2",
+      "url": "https://doi.org/10.1175/1520-0469(1948)005%3C0165:TDORWS%3E2.0.CO;2",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record (api.crossref.org/works/<DOI>, HTTP 200): title, authors, journal, volume, issue, pages and year match. The article text itself was not read: doi.org redirects to journals.ametsoc.org, which is not reachable from the cloud session. Coefficients confirmed in two independent secondary sources read in full: arXiv:2204.03151v2 (Sec. on Eq. 15: 'N0 = 0.08 cm^-4 ... and Lambda = 41 I^-0.21 with I in mm/h and Lambda in cm-1') and arXiv:1901.02163v1 (introduction: 'lambda_MP (in mm^-1) can be related to the rain rate (in mm hr^-1) through lambda_MP = 4.1 R^-0.21'). 0.08 cm^-4 = 8000 m^-3 mm^-1.",
+      "used_for": [
+        "rain drop-size distribution in the scenes: N(D) = N0 exp(-Lambda D), N0 = 8000 m^-3 mm^-1, Lambda = 4.1 R^-0.21 mm^-1"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "the original article was not read: journals.ametsoc.org refuses automated requests and OpenAlex lists no open-access copy (oa_status closed)"
+      ]
+    },
+    {
+      "id": "atlas-1973",
+      "type": "paper",
+      "title": "Doppler radar characteristics of precipitation at vertical incidence",
+      "authors": [
+        "D. Atlas",
+        "R. C. Srivastava",
+        "R. S. Sekhon"
+      ],
+      "year": 1973,
+      "identifier": "Reviews of Geophysics 11(1):1-35, doi:10.1029/RG011i001p00001",
+      "url": "https://doi.org/10.1029/RG011i001p00001",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record (HTTP 200): title, authors, journal, volume, issue, pages and year match; the abstract is a review of Doppler measurement of rain and snow. The article text was not read: doi.org redirects to agupubs.onlinelibrary.wiley.com, not reachable from the cloud session. Fall-speed fit confirmed in a secondary source that attributes it to this paper: arXiv:2304.01477v1 (Ji, Wang, Hao, Floryan 2023), Eq. (9) 'VT = 9.65 -10.3exp(-600 D)' with D in metres (600 m^-1 = 0.6 mm^-1), citing refs 66 and 70, ref 70 being Atlas, Srivastava and Sekhon. OpenAlex lists no open-access copy of the original (oa_status closed).",
+      "used_for": [
+        "rain drop fall speed in the scenes: v(D) = 9.65 - 10.3 exp(-0.6 D) m/s, D in mm"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "the original article was not read (publisher site requires a browser check; no open-access copy). Only one secondary source with explicit attribution so far."
+      ]
+    },
+    {
+      "id": "arxiv-2204.03151",
+      "type": "paper",
+      "title": "Stochastic Theory of the Size Distribution of Raindrops",
+      "authors": [
+        "see arXiv record"
+      ],
+      "year": 2022,
+      "identifier": "arXiv:2204.03151v2",
+      "url": "https://arxiv.org/abs/2204.03151",
+      "accessed": "2026-12-16",
+      "verified_by": "Downloaded the v2 PDF from arxiv.org and read the passage around Eq. (15) quoting Marshall and Palmer's N0 and Lambda.",
+      "used_for": [
+        "secondary confirmation of the Marshall–Palmer coefficients"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "author list to be copied from the arXiv record"
+      ]
+    },
+    {
+      "id": "arxiv-1901.02163",
+      "type": "paper",
+      "title": "Analytical solutions for precipitation size distributions at steady-state",
+      "authors": [
+        "see arXiv record"
+      ],
+      "year": 2019,
+      "identifier": "arXiv:1901.02163v1",
+      "url": "https://arxiv.org/abs/1901.02163",
+      "accessed": "2026-12-16",
+      "verified_by": "Downloaded the v1 PDF from arxiv.org and read the introduction quoting lambda_MP = 4.1 R^-0.21 (mm^-1).",
+      "used_for": [
+        "secondary confirmation of the Marshall–Palmer slope"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "record the author list from the arXiv record"
+      ]
+    },
+    {
+      "id": "arxiv-2304.01477",
+      "type": "paper",
+      "title": "On droplet falling velocity",
+      "authors": [
+        "Wenjie Ji",
+        "Siyuan Wang",
+        "Jiguang Hao",
+        "J. M. Floryan"
+      ],
+      "year": 2023,
+      "identifier": "arXiv:2304.01477v1",
+      "url": "https://arxiv.org/abs/2304.01477",
+      "accessed": "2026-12-16",
+      "verified_by": "arXiv API metadata; read the v1 PDF: Eq. (9) VT = 9.65 - 10.3 exp(-600 D), attributed to refs 66 and 70 (ref 70: Atlas, Srivastava, Sekhon, Reviews of Geophysics 1973).",
+      "used_for": [
+        "secondary confirmation of the Atlas et al. fall-speed fit"
+      ],
+      "kind": "published"
+    },
+    {
+      "id": "sarabandi-park-1999",
+      "type": "paper",
+      "title": "Millimeter-wave radar phenomenology of power lines and a polarimetric detection algorithm",
+      "authors": [
+        "K. Sarabandi",
+        "Moonsoo Park"
+      ],
+      "year": 1999,
+      "identifier": "IEEE Transactions on Antennas and Propagation 47(12):1807-1813, doi:10.1109/8.817656",
+      "url": "https://doi.org/10.1109/8.817656",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record: title, authors, journal, volume, issue, pages and year match. Abstract read through OpenAlex: polarimetric backscatter of power-line samples measured at 94 GHz over many incidence angles; the braided (stranded) structure gives scattering features that a proposed algorithm uses to detect power lines in strong clutter with a poor signal-to-clutter ratio. Full text not read (closed access).",
+      "used_for": [
+        "drone scene: millimetre-wave radar can detect power lines through the scattering of the stranded surface"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "full text not read; no detection range for a 77 GHz automotive-class radar taken from it"
+      ]
+    },
+    {
+      "id": "ma-2011-powerline",
+      "type": "paper",
+      "title": "An Algorithm for Power Line Detection and Warning Based on a Millimeter-Wave Radar Video",
+      "authors": [
+        "Qirong Ma",
+        "D. S. Goshi",
+        "Yi-Chi Shih",
+        "Ming-Ting Sun"
+      ],
+      "year": 2011,
+      "identifier": "IEEE Transactions on Image Processing 20(12):3534-3543, doi:10.1109/TIP.2011.2155079",
+      "url": "https://doi.org/10.1109/TIP.2011.2155079",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record: title, authors, journal, volume, issue, pages and year match. Abstract read through OpenAlex: power lines detected in millimetre-wave radar video for low-flying aircraft; ground returns make the video noisy; the Bragg pattern from the periodic surface of the conductors is used to tell cables from noise. Full text not read (closed access).",
+      "used_for": [
+        "drone scene: power lines are detectable in millimetre-wave radar, with ground clutter as the main difficulty"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "full text not read"
+      ]
+    },
+    {
+      "id": "itu-m1313-1",
+      "type": "standard",
+      "title": "Recommendation ITU-R M.1313-1: Technical characteristics of maritime radionavigation radars",
+      "authors": [
+        "ITU-R"
+      ],
+      "year": 2000,
+      "identifier": "ITU-R M.1313-1 (05/2000), status on the ITU page: withdrawn",
+      "url": "https://www.itu.int/rec/R-REC-M.1313-1-200005-W/en",
+      "accessed": "2026-12-16",
+      "verified_by": "PDF read (itu.int, English): 'maritime radar stations in the radionavigation service are operated in the 3, 5 and 9 GHz bands'; Annex 1 tables give 2 900-3 100 MHz, 5 470-5 650 MHz and 8 850-9 000 / 9 200-9 500 MHz, with example frequencies 9 445 +/- 30 and 9 375 +/- 30 MHz; 5 GHz radars are 'a relatively small percentage of the global total'. The ITU page lists this edition as withdrawn.",
+      "used_for": [
+        "harbour scene and lesson: ship radars work in the 3 and 9 GHz bands; the scene's radar is the 9 GHz (X-band) one"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "the recommendation is withdrawn; find the text in force that replaced it (or an IMO performance standard) and cite that instead"
+      ]
+    },
+    {
+      "id": "kim-2001",
+      "type": "paper",
+      "title": "Comparison of laser beam propagation at 785 nm and 1550 nm in fog and haze for optical wireless communications",
+      "authors": [
+        "I. I. Kim",
+        "B. McArthur",
+        "E. J. Korevaar"
+      ],
+      "year": 2001,
+      "identifier": "Proc. SPIE 4214, Optical Wireless Communications III, 26-37, doi:10.1117/12.417512",
+      "url": "https://doi.org/10.1117/12.417512",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record: title, authors (Kim, McArthur, Korevaar), proceedings, volume 4214, pages 26-37, year 2001. The paper was not read (closed access). The model used in physics.js kimDbPerKm() matches the restatement in arXiv:2411.06832 (Adebusola, Owolawi, Ojo, Maswikaneng 2024), Eq. (6), attributed to Kim et al.: size exponent 1.6 for V > 50 km, 1.3 for 6-50 km, 0.16V + 0.34 for 1-6 km, V - 0.5 for 0.5-1 km, 0 below 0.5 km, with the extinction 3.912/V scaled by (lambda/550 nm)^-exponent (Eq. 4).",
+      "used_for": [
+        "LiDAR extinction in fog and dust at 905 nm (fog, snow, warehouse scenes; physics.js kimDbPerKm)"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "original paper not read; one secondary restatement so far"
+      ]
+    },
+    {
+      "id": "visibility-2pct",
+      "type": "definition",
+      "title": "Meteorological visibility at a 2 % contrast threshold: extinction = 3.912 / V (Koschmieder)",
+      "authors": [
+        "H. Koschmieder (original, 1924, not read)"
+      ],
+      "year": 2024,
+      "identifier": "secondary: arXiv:2411.06832 Eq. (2); arXiv:2208.00835 Eq. (3)",
+      "url": "https://arxiv.org/abs/2411.06832",
+      "accessed": "2026-12-16",
+      "verified_by": "arXiv:2411.06832 (read): 'The broadcast threshold, also known as the visual threshold, for optical wireless communication systems, is set at 2%', extinction = -ln(0.02)/V = 3.912/V. arXiv:2208.00835 (Seminara et al. 2022, read): visibility 'the distance at which the optical power of a propagating beam of visible green light (550 nm) decreases down to 2% of its original value', with 3.91/V in its Eq. (3). Koschmieder's 1924 paper itself was not found online.",
+      "used_for": [
+        "visibility to extinction in the fog, snow and warehouse scenes (fogDensity, kimDbPerKm)"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "Koschmieder (1924) original not read; cite a textbook or WMO guide if one becomes reachable"
+      ]
+    },
+    {
+      "id": "alland-2019",
+      "type": "paper",
+      "title": "Interference in Automotive Radar Systems: Characteristics, Mitigation Techniques, and Current and Future Research",
+      "authors": [
+        "S. Alland",
+        "W. E. Stark",
+        "M. Ali",
+        "M. V. Hegde"
+      ],
+      "year": 2019,
+      "identifier": "IEEE Signal Processing Magazine 36(5):45-59, doi:10.1109/MSP.2019.2908214",
+      "url": "https://doi.org/10.1109/MSP.2019.2908214",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record: journal, volume 36, issue 5, pages 45-59, year 2019. Abstract read through OpenAlex: the interference-to-noise ratio (INR) at the detector output measures a radar's susceptibility to interference; it depends on the positions of interfering and victim radars, transmit power, antenna gain and bandwidth; mitigation techniques are reviewed. Full text not read (closed access).",
+      "used_for": [
+        "tunnel scene: interference modelled through an interference-to-noise ratio that raises the noise floor"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "full text not read; the 12 dB mitigation value remains an assumption"
+      ]
+    },
+    {
+      "id": "chen-2006-microdoppler",
+      "type": "paper",
+      "title": "Micro-Doppler effect in radar: phenomenon, model, and simulation study",
+      "authors": [
+        "V. C. Chen",
+        "F. Li",
+        "S.-S. Ho",
+        "H. Wechsler"
+      ],
+      "year": 2006,
+      "identifier": "IEEE Transactions on Aerospace and Electronic Systems 42(1):2-21, doi:10.1109/TAES.2006.1603402",
+      "url": "https://doi.org/10.1109/TAES.2006.1603402",
+      "accessed": "2026-12-16",
+      "verified_by": "Crossref API record: journal, volume 42, issue 1, pages 2-21, year 2006, four authors. Abstract read through OpenAlex: besides the Doppler shift of the bulk motion, micro-motions of a target or its parts (vibration, rotation) induce Doppler modulations on the return, the micro-Doppler effect. Full text not read (closed access).",
+      "used_for": [
+        "night pedestrian scene: limb velocities shown as micro-Doppler arrows; the radar measures the component along its line of sight"
+      ],
+      "kind": "published",
+      "open_questions": [
+        "full text not read; the walking rig's limb speeds are from our assumed gait, not from the paper"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // Scene index: one card per scenario, numbers computed from the model (physics.js), never typed.
-import { SCENARIOS, ranges, weatherOf, stopping, hardText, VEHICLES } from "../../docs/assets/js/physics.js";
+import { SCENARIOS, ranges, weatherOf, stopping, hardText, VEHICLES } from "../assets/js/physics.js";
 
 const ORDER = ["highway-rain", "fog", "night-pedestrian", "occluded-child", "snow", "glare", "tunnel", "parking", "deer", "drone-wire", "harbour", "warehouse", "rail"];
 const NB = "\u202f", m = (v) => `${v < 10 && v > 0 ? v.toFixed(1) : Math.round(v)}<span class="unit">${NB}m</span>`; // one decimal below 10 m
@@ -13,7 +13,7 @@ for (const id of ORDER) {
     <img src="thumbs/${id}.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
     <div class="body">
       <span class="meta">${VEHICLES[s.vehicle].name} · ${s.speed}${NB}km/h</span>
-      <h2><a href="stage.html?scene=${id}">${s.title}</a></h2>
+      <h2><a href="scene.html?scene=${id}">${s.title}</a></h2>
       <p>${hardText(s)}</p>
       <div class="facts" role="list">
         <span role="listitem"><span class="k" style="--c:var(--camera)">Camera</span><b>${m(r.camera)}</b></span>
