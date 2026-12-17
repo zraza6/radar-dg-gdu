@@ -1,5 +1,6 @@
 # Handover — 2026-12-17 — scenes on the site, film, sources, micro-Doppler
-Branch: v2 (see git log). main untouched: merging needs Serafim's explicit "da" for main.
+Branch: v2. On 2026-12-17 Serafim said "da" and main was fast-forwarded to v2 at eb98ab8 (no force);
+the CI tests and the Pages deployment for that commit succeeded. Later changes need a new "da".
 Done:
 - Sources verified and registered: Kim et al. 2001 fog model (matches arXiv:2411.06832 Eq. 6
   exactly), the 2 % visibility definition 3.912/V (two arXiv papers read), Alland et al. 2019
@@ -21,5 +22,5 @@ Open / uncertain: Koschmieder's 1924 paper and the Kim, Alland, Chen papers read
 secondary sources or abstracts; ITU-R M.1313-1 withdrawn; snow attenuation is a stand-in; braking
 values assumed; the v1 home page still uses the older diorama images, which v2 is meant to replace.
 Not done (needs Serafim): voice and music for the film (paid generation needs a quote and "da"),
-merging v2 into main, the remaining questions from the brief (name, photos, GPU laptop, MATLAB).
+the remaining questions from the brief (name, photos, GPU laptop, MATLAB).
 Read first: CLAUDE.md, this note, scenes/ENGINE.md, video/film/README.md, research/SUMMARY.md.
